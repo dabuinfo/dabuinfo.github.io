@@ -551,51 +551,6 @@
             line-height: 1.35;
         }
 
-        .divider {
-            display: flex;
-            align-items: center;
-            text-align: center;
-            margin: 35px 0 25px 0;
-            color: var(--muted-text);
-            font-size: 0.9em;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-        .divider::before, .divider::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid var(--border-color);
-        }
-        .divider:not(:empty)::before { margin-right: 1em; }
-        .divider:not(:empty)::after { margin-left: 1em; }
-
-        .custom-order-layout {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 22px;
-        }
-
-        @media (min-width: 992px) {
-            .custom-order-layout {
-                grid-template-columns: 1fr 1.2fr;
-                align-items: start;
-            }
-        }
-
-        .info-box {
-            background-color: var(--info-bg);
-            border-left: 4px solid #d97706;
-            padding: 20px;
-            border-radius: 0 8px 8px 0;
-            font-size: 0.95em;
-            line-height: 1.6;
-        }
-        .info-box strong { display: block; margin-bottom: 10px; font-size: 1.05em; }
-        .info-box ul { margin: 0; padding-left: 20px; }
-        .info-box li { margin-bottom: 6px; }
-
-        .form-group { margin-bottom: 16px; }
         label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.95em; }
 
         input, select { 
@@ -908,59 +863,6 @@
                     </div>
                 </div>
 
-            </div>
-
-            <!-- SEKCJA: ZAMÓW PUNKTY POI POD NAWIGACJĘ / WŁASNĄ BAZĘ (WYCENA INDYWIDUALNA) -->
-            <div class="divider">LUB ZAMÓW PUNKTY POI POD NAWIGACJĘ / WŁASNĄ BAZĘ (WYCENA INDYWIDUALNA)</div>
-            
-            <div class="custom-order-layout">
-                <div class="info-box">
-                    <strong>📍 Punkty POI pod nawigację i dedykowane bazy B2B:</strong>
-                    <ul>
-                        <li>Gotowe pliki POI do wgrania w nawigację (GPX, KML, CSV, Google Maps, Garmin, TomTom)</li>
-                        <li>Nazwa firmy, kategoria, dokładny adres i współrzędne GPS</li>
-                        <li>Dowolna branża oraz obszar (kraj, land, miasto lub promień km)</li>
-                        <li>Każde zamówienie punktów POI pod nawigację wyceniamy indywidualnie</li>
-                    </ul>
-                    <p style="margin: 15px 0 0 0; font-size: 0.9em; color: var(--muted-text);">
-                        Zgłoszenie trafia bezpośrednio do zakładki <strong>Zamówienia</strong> w naszym systemie — wycenę odeślemy e-mailem lub SMS-em.
-                    </p>
-                </div>
-                
-                <div>
-                    <div class="form-group">
-                        <label>Czego szukasz (branża / kategoria punktów POI):</label>
-                        <input type="text" id="branza" placeholder="np. serwisy rowerowe, meble vintage, złomowiska, myjki..." required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Obszar wyszukiwania (kraj, miasto, kod lub promień):</label>
-                        <input type="text" id="obszar" placeholder="np. Niemcy NRW / Antwerpia + 50 km / Holandia" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Format punktów POI pod nawigację:</label>
-                        <select id="poiFormat">
-                            <option value="Google Maps / Linki + KML">Google Maps / KML</option>
-                            <option value="GPX (Garmin / OsmAnd / Nawigacje GPS)">GPX (Garmin / OsmAnd / Nawigacje GPS)</option>
-                            <option value="CSV / Excel z współrzędnymi GPS">CSV / Excel z współrzędnymi GPS</option>
-                            <option value="TomTom (OV2) / Inny format">TomTom (OV2) / Inny format</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div>
-                            <label>Telefon / WhatsApp:</label>
-                            <input type="tel" id="customPhone" placeholder="np. +48 600 000 000">
-                        </div>
-                        <div>
-                            <label>E-mail do wyceny:</label>
-                            <input type="email" id="customEmail" placeholder="np. jan@firma.pl">
-                        </div>
-                    </div>
-
-                    <button id="submitBtn" style="background:#d97706; color:#ffffff;" onclick="generujZamowienieNiestandardowe()">📍 Wyślij punkty POI / bazę do wyceny</button>
-                </div>
             </div>
 
             <!-- PODSUMOWANIE / STATUS ZAPISU DO ARKUSZA + WYSYŁKA SMS -->
@@ -1303,50 +1205,6 @@
                 loyaltyClientId: "",
                 isQuoteOnly: czyWycenaIndywidualna,
                 rawSummary: podsumowanieTekst
-            });
-        }
-
-        async function generujZamowienieNiestandardowe() {
-            const branza = document.getElementById('branza').value.trim();
-            const obszar = document.getElementById('obszar').value.trim();
-            const formatPoi = document.getElementById('poiFormat').value;
-            const telefon = document.getElementById('customPhone').value.trim();
-            const email = document.getElementById('customEmail').value.trim();
-
-            if (!branza || !obszar) {
-                alert('Proszę wypełnić branżę oraz obszar wyszukiwania punktów POI!');
-                return;
-            }
-            if (!telefon && !email) {
-                alert('Podaj numer telefonu/WhatsApp lub adres e-mail do wysyłki wyceny!');
-                return;
-            }
-
-            const nr = `POI-${pobierzKluczCzasu()}`;
-            const podsumowanie = `Punkty POI pod nawigację [${formatPoi}] | Branża: ${branza} | Obszar: ${obszar}`;
-            const trescSms = `Zapytanie o punkty POI pod nawigację (wycena indywidualna).\nNr: ${nr}\nBranża: ${branza}\nObszar: ${obszar}\nFormat: ${formatPoi}\nKontakt: ${telefon || email}`;
-
-            pokazPanelPotwierdzenia(nr, trescSms, false);
-
-            await wyslijDoArkuszaZamowien({
-                akcja: "zapisz_zamowienie",
-                spreadsheetId: TARGET_SPREADSHEET_ID,
-                orderId: nr,
-                clientId: telefon || "Brak",
-                clientEmail: email || "",
-                totalPrice: "Do wyceny",
-                finalPrice: "Do wyceny",
-                currency: "PLN",
-                totalDays: 0,
-                paymentMethod: "Wycena indywidualna (POI)",
-                reportTheme: formatPoi,
-                mapAddon: true,
-                regions: `POI Nawigacja: ${branza} (${obszar})`,
-                weeks: `Format: ${formatPoi}`,
-                isRegularCustomer: false,
-                loyaltyClientId: "",
-                isQuoteOnly: true,
-                rawSummary: podsumowanie
             });
         }
 
