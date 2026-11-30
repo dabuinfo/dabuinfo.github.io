@@ -526,7 +526,7 @@
         }
         @media (min-width: 768px) {
             .report-format-options-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(3, 1fr);
             }
         }
         .format-card-radio {
@@ -857,7 +857,7 @@
                 <div class="form-header">📄 3. Wybierz wariant pakietu:</div>
                 <div class="extra-options-group" id="formatBox" style="background: rgba(10, 14, 20, 0.45); border: 1px solid rgba(46, 204, 113, 0.35); border-radius: var(--radius-sm); padding: 12px;">
                     <div style="font-size: 0.86rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.4;">
-                        Otrzymujesz jeden uniwersalny plik z wbudowanym <b>przełącznikiem motywu ☀️ Jasny / 🌙 Ciemny</b> wewnątrz dokumentu. Możesz zamówić sam raport lub rozszerzyć go o Mapę Online (+100%):
+                        Wybierz sam <b>Raport PRO</b> (z przełącznikiem motywu ☀️ Jasny / 🌙 Ciemny) lub samą <b>Mapę Online</b> w cenie standardowej, albo zamów <b>obie wersje razem</b>:
                     </div>
 
                     <div class="report-format-options-grid">
@@ -873,17 +873,25 @@
                             </div>
                         </div>
 
-                        <!-- OPCJA 2: RAPORT + MAPA ONLINE (+100%) -->
-                        <div class="format-card-radio" onclick="wybierzFormat('Raport+Mapa', this)">
-                            <div class="format-card-header" style="justify-content: space-between; width: 100%;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <input type="radio" name="reportTheme" value="Raport+Mapa" style="accent-color: #38bdf8; margin: 0; width: 18px; height: 18px;">
-                                    <span style="color: #38bdf8;">🗺️ Raport PRO + Mapa Online</span>
-                                </div>
-                                <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #38bdf8; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: 800;">+100% ceny</span>
+                        <!-- OPCJA 2: TYLKO MAPA ONLINE (CENA STANDARDOWA) -->
+                        <div class="format-card-radio" onclick="wybierzFormat('Mapa Online', this)">
+                            <div class="format-card-header">
+                                <input type="radio" name="reportTheme" value="Mapa Online" style="accent-color: #2ecc71; margin: 0; width: 18px; height: 18px;">
+                                <span style="color: #2ecc71;">📍 Tylko Mapa Online (GPS)</span>
                             </div>
                             <div class="format-card-desc">
-                                Pełny pakiet: <b>Raport z przełącznikiem trybów + Interaktywna Mapa GPS</b> z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu.
+                                Interaktywna Mapa GPS z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu – bez pliku raportu (cena standardowa).
+                            </div>
+                        </div>
+
+                        <!-- OPCJA 3: RAPORT + MAPA ONLINE (DWIE WERSJE) -->
+                        <div class="format-card-radio" onclick="wybierzFormat('Raport+Mapa', this)">
+                            <div class="format-card-header">
+                                <input type="radio" name="reportTheme" value="Raport+Mapa" style="accent-color: #38bdf8; margin: 0; width: 18px; height: 18px;">
+                                <span style="color: #38bdf8;">🗺️ Raport PRO + Mapa Online</span>
+                            </div>
+                            <div class="format-card-desc">
+                                Pełny pakiet (2 wersje): <b>Raport z przełącznikiem trybów + Interaktywna Mapa GPS</b> z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu.
                             </div>
                         </div>
 
@@ -2323,7 +2331,7 @@
 
         // ========================================================
         // KALKULACJA - STAWKA BAZOWA (40 PLN / 10 EUR)
-        // Z WARIANTEM MAPY (+100%)
+        // Z WARIANTEM DWÓCH WERSJI (RAPORT + MAPA)
         // ========================================================
         function calculateActiveDaysAndPrice() {
             let selectedRegionNodes = document.querySelectorAll('.region-chk:checked');
@@ -2337,7 +2345,10 @@
             let currencySymbol = isEuro ? 'EUR' : 'PLN';
 
             let selectedThemeRadio = document.querySelector('input[name="reportTheme"]:checked');
-            let isMapSelected = selectedThemeRadio ? (selectedThemeRadio.value === 'Raport+Mapa' || selectedThemeRadio.value === 'Mapa Online') : false;
+            let selectedThemeVal = selectedThemeRadio ? selectedThemeRadio.value : 'Raport Interaktywny (Jasny/Ciemny)';
+            let isDualFormat = (selectedThemeVal === 'Raport+Mapa');
+            let isMapOnly = (selectedThemeVal === 'Mapa Online');
+            let isMapSelected = isDualFormat || isMapOnly;
 
             let pickupChk = document.getElementById('pickupOption');
             let isPickup = pickupChk ? pickupChk.checked : false;
@@ -2348,7 +2359,8 @@
                 return { 
                     totalDays: 0, totalRegionDaysSum: 0, isSingleCluster: false, isPickup: isPickup, totalPrice: 0, finalPrice: 0, 
                     regularPrice: 0, discountPercent: 0, savings: 0, ratePerDay: 0, currency: currencySymbol, 
-                    isMapSelected: isMapSelected, isPaypal: false, paypalFee: 0, loyaltyDeduction: 0, clustersCount: 0
+                    isMapSelected: isMapSelected, isDualFormat: isDualFormat, isMapOnly: isMapOnly,
+                    isPaypal: false, paypalFee: 0, loyaltyDeduction: 0, clustersCount: 0
                 };
             }
 
@@ -2442,8 +2454,8 @@
             // Stawka bazowa za dzień (baza 40 PLN / 10 EUR)
             let reportRateNoMap = Math.round((baseRateStandard * (1 - discountPercent / 100)) * 100) / 100;
 
-            // Dopłata +100% dla pakietu z Mapą (mnożnik 2.0)
-            let multiplier = isMapSelected ? 2.0 : 1.0;
+            // Dopłata za dwie wersje (Raport + Mapa, mnożnik 2.0)
+            let multiplier = isDualFormat ? 2.0 : 1.0;
             let ratePerDay = Math.round((reportRateNoMap * multiplier) * 100) / 100;
             let regularBaseReference = Math.round((baseRateStandard * multiplier) * 100) / 100;
 
@@ -2494,6 +2506,8 @@
                 ratePerDay: ratePerDay,
                 currency: currencySymbol,
                 isMapSelected: isMapSelected,
+                isDualFormat: isDualFormat,
+                isMapOnly: isMapOnly,
                 loyaltyDeduction: loyaltyDeduction
             };
         }
@@ -2632,6 +2646,18 @@
                 html += '</div>';
             });
 
+            var selectedThemeEl = document.querySelector('input[name="reportTheme"]:checked');
+            var selectedThemeVal = selectedThemeEl ? selectedThemeEl.value : 'Raport Interaktywny (Jasny/Ciemny)';
+            var variantInfoHtml = '';
+            if (selectedThemeVal === 'Raport+Mapa') {
+                variantInfoHtml = '🗺️ Wybrany wariant: <b style="color:#38bdf8;">Raport PRO + Mapa Online</b> — cena obejmuje <b>dopłatę za dwie wersje</b>';
+            } else if (selectedThemeVal === 'Mapa Online') {
+                variantInfoHtml = '📍 Wybrany wariant: <b style="color:#2ecc71;">Tylko Mapa Online (GPS)</b> — <b>cena standardowa</b>';
+            } else {
+                variantInfoHtml = '📑 Wybrany wariant: <b style="color:#2ecc71;">Raport PRO (Jasny/Ciemny)</b> — <b>cena standardowa</b>';
+            }
+            html += '<div style="margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.85rem; color: #e2e8f0;">' + variantInfoHtml + '</div>';
+
             details.innerHTML = html;
             box.style.display = 'block';
         }
@@ -2715,15 +2741,17 @@
                 }
                 
                 let loyaltyNotice = '';
-                if (calc.isMapSelected) {
-                    loyaltyNotice += ` | <b style="color:#38bdf8;">Pakiet: Raport+Mapa (+100%)</b>`;
+                if (calc.isDualFormat) {
+                    loyaltyNotice += ` | <b style="color:#38bdf8;">Dopłata za dwie wersje (Raport + Mapa)</b>`;
+                } else if (calc.isMapOnly) {
+                    loyaltyNotice += ` | <b style="color:#2ecc71;">Wariant: Tylko Mapa Online (cena standardowa)</b>`;
                 }
                 if (window.aktualnaProwizjaPayPal && window.aktualnaProwizjaPayPal > 0) {
                     let curr = (typeof currentCurrency !== 'undefined') ? currentCurrency : 'PLN';
                     loyaltyNotice += ` | <b style="color:#eab308;">Prowizja PayPal: +${window.aktualnaProwizjaPayPal.toFixed(2)} ${curr}</b>`;
                 }
                 if (activeLoyaltyDiscount && calc.loyaltyDeduction > 0) {
-                    loyaltyNotice = ` | <b style="color:#2ecc71;">Rabat z kodu: -${calc.loyaltyDeduction.toFixed(2)} ${calc.currency}</b>`;
+                    loyaltyNotice += ` | <b style="color:#2ecc71;">Rabat z kodu: -${calc.loyaltyDeduction.toFixed(2)} ${calc.currency}</b>`;
                 }
 
                 if (calc.isPaypal && calc.paypalFee > 0) {
