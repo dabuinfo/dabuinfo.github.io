@@ -18,13 +18,14 @@
 
         // ========================================================
         // KONFIGURACJA GODZIN KONTAKTU TELEFONICZNEGO I WHATSAPP
-        // Połączenia tylko Pn–Pt w godz. 16:00–20:00, poza tym SMS lub WhatsApp
+        // Połączenia: Pn, Śr–Pt w godz. 16:00–20:00, Wt w godz. 16:00–18:00, poza tym SMS lub WhatsApp
         // ========================================================
         const PHONE_RAW = '+48600812820';
         const WA_NUMBER = PHONE_RAW.replace(/\D/g, '');
         const WA_URL = `https://wa.me/${WA_NUMBER}`;
         const CALL_START_HOUR = 16; // od 16:00
         const CALL_END_HOUR = 20;   // do 20:00 (wyłącznie)
+        const CALL_END_HOUR_TUE = 18; // we wtorek do 18:00 (wyłącznie)
 
         // ========================================================
         // KONFIGURACJA PŁATNOŚCI (dane ukryte do czasu kliknięcia)
@@ -51,8 +52,9 @@
             const weekday = parts.find(p => p.type === 'weekday')?.value;
             const hour = parseInt(parts.find(p => p.type === 'hour')?.value, 10);
             const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(weekday);
+            const endHour = (weekday === 'Tue') ? CALL_END_HOUR_TUE : CALL_END_HOUR;
 
-            return isWeekday && hour >= CALL_START_HOUR && hour < CALL_END_HOUR;
+            return isWeekday && hour >= CALL_START_HOUR && hour < endHour;
         }
 
         // Wykrywanie języka przeglądarki
@@ -583,7 +585,7 @@
                         <ul class="dabu-footer-contact">
                             <li id="dabu-phone-contact"></li>
                             <li class="dabu-hours-note">
-                                <span>🕒 <strong>Tel:</strong> Pn–Pt 16:00–20:00</span>
+                                <span>🕒 <strong>Tel:</strong> Pn, Śr–Pt 16:00–20:00 | Wt 16:00–18:00</span>
                                 <span>💬 <strong>Poza godz. i weekendy:</strong> SMS lub WhatsApp</span>
                             </li>
                         </ul>
