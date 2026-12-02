@@ -333,7 +333,7 @@
     .holiday-regional { background-color: #4A2323 !important; color: #fecaca !important; cursor: help; }
     .today { background-color: #007bff !important; color: #fff !important; font-weight: 800; box-shadow: 0 0 10px rgba(0, 123, 255, 0.5); }
     
-    /* Dni aktywne do kliknięcia (od jutra w obrębie 2 tygodni) */
+    /* Dni aktywne do kliknięcia (od jutra w obrębie 4 tygodni) */
     .clickable-day:hover { background-color: #323a48 !important; outline: 2px solid #2ecc71; cursor: pointer; transform: translateY(-1px); }
 
     /* Dni zablokowane (od dziś wstecz) */
@@ -1816,7 +1816,7 @@
                 }
 
                 horizonEndSunday = new Date(baseMonday);
-                horizonEndSunday.setDate(baseMonday.getDate() + 13);
+                horizonEndSunday.setDate(baseMonday.getDate() + 27);
                 horizonEndSunday.setHours(23, 59, 59, 999);
 
                 const startYear = baseMonday.getFullYear();
@@ -1852,8 +1852,8 @@
                         : (hasSaturdayTerm ? '⏰ Wechsel am Freitag 18:00' : '⏰ Wechsel am Donnerstag 18:00'));
 
                 const rangeTitleText = isPolish
-                    ? `📅 2 najbliższe tygodnie: ${fmtRangeStart} – ${fmtRangeEnd} (Ty ${startWeekISO}–${endWeekISO})`
-                    : `📅 Nächste 2 Wochen: ${fmtRangeStart} – ${fmtRangeEnd} (KW ${startWeekISO}–${endWeekISO})`;
+                    ? `📅 4 najbliższe tygodnie: ${fmtRangeStart} – ${fmtRangeEnd} (Ty ${startWeekISO}–${endWeekISO})`
+                    : `📅 Nächste 4 Wochen: ${fmtRangeStart} – ${fmtRangeEnd} (KW ${startWeekISO}–${endWeekISO})`;
 
                 cardWrapper.innerHTML = `
                     <div class="four-weeks-topbar notranslate" translate="no">
@@ -1871,7 +1871,7 @@
                     <tr class="notranslate" translate="no"><th class="week-header notranslate" translate="no">${calData.wk}</th>${calData.d.map(d => `<th class="notranslate" translate="no">${d}</th>`).join('')}</tr>
                 </thead><tbody class="notranslate" translate="no">`;
 
-                for (let wIdx = 0; wIdx < 2; wIdx++) {
+                for (let wIdx = 0; wIdx < 4; wIdx++) {
                     const weekMonday = new Date(baseMonday);
                     weekMonday.setDate(baseMonday.getDate() + (wIdx * 7));
                     const wNum = getISOWeekNumber(weekMonday);
@@ -1931,8 +1931,8 @@
 
                 const inquiryText = encodeURIComponent(
                     isPolish
-                        ? "Dzień dobry, chciałbym zapytać o dostępność terminów zbiórek w innych tygodniach (poza najbliższymi 2 tygodniami)."
-                        : "Hallo, ich möchte nach Terminen für andere Wochen (außerhalb der nächsten 2 Wochen) fragen."
+                        ? "Dzień dobry, chciałbym zapytać o dostępność terminów zbiórek w innych tygodniach (poza najbliższymi 4 tygodniami)."
+                        : "Hallo, ich möchte nach Terminen für andere Wochen (außerhalb der nächsten 4 Wochen) fragen."
                 );
                 const stripHtml = `
                     <div class="other-weeks-inquiry-strip">
