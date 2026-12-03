@@ -712,6 +712,11 @@
             'schalksmühle', 'schalksmuehle', 'werdohl'
         ];
 
+        const GMINY_METTMANN = [
+            'erkrath', 'haan', 'heiligenhaus', 'monheim', 'monheim am rhein',
+            'ratingen', 'wülfrath', 'wuelfrath'
+        ];
+
         const SPECIAL_REGIONS_LAND_MAP = {
             'hildesheim': 'Niedersachsen', 'kreis hildesheim': 'Niedersachsen', 'hildesheim kreis': 'Niedersachsen',
             'landkreis hildesheim': 'Niedersachsen',
@@ -770,7 +775,8 @@
             'kleve': 'Nordrhein-Westfalen', 'kreis kleve': 'Nordrhein-Westfalen', 'kleve kreis': 'Nordrhein-Westfalen',
             'korschenbroich': 'Nordrhein-Westfalen', 'köln': 'Nordrhein-Westfalen', 'krefeld': 'Nordrhein-Westfalen', 'leverkusen': 'Nordrhein-Westfalen',
             'mechernich': 'Nordrhein-Westfalen', 'meerbusch': 'Nordrhein-Westfalen', 'menden': 'Nordrhein-Westfalen',
-            'merzenich': 'Nordrhein-Westfalen', 'moers': 'Nordrhein-Westfalen', 'monheim am rhein': 'Nordrhein-Westfalen', 'münster': 'Nordrhein-Westfalen',
+            'merzenich': 'Nordrhein-Westfalen', 'mettmann': 'Nordrhein-Westfalen', 'kreis mettmann': 'Nordrhein-Westfalen', 'mettmann kreis': 'Nordrhein-Westfalen',
+            'moers': 'Nordrhein-Westfalen', 'monheim am rhein': 'Nordrhein-Westfalen', 'münster': 'Nordrhein-Westfalen',
             'nachrodt-wiblingwerde': 'Nordrhein-Westfalen', 'nettetal': 'Nordrhein-Westfalen',
             'neukirchen-vluyn': 'Nordrhein-Westfalen', 'neuss': 'Nordrhein-Westfalen',
             'rhein-kreis neuss': 'Nordrhein-Westfalen', 'rhein kreis neuss': 'Nordrhein-Westfalen', 'neuss kreis': 'Nordrhein-Westfalen', 'kreis neuss': 'Nordrhein-Westfalen',
@@ -865,7 +871,7 @@
             "märkischer kreis": [51.2167, 7.6333], "kreis märkischer": [51.2167, 7.6333], "märkischer": [51.2167, 7.6333],
             "maerkischer kreis": [51.2167, 7.6333], "maerkischer": [51.2167, 7.6333],
             "mayen-koblenz": [50.3569, 7.3789], "mechernich": [50.5953, 6.6528], "meerbusch": [51.2647, 6.6694],
-            "menden": [51.4367, 7.7944], "merzenich": [50.8283, 6.5261], "mettmann": [51.2500, 6.9667],
+            "menden": [51.4367, 7.7944], "merzenich": [50.8283, 6.5261], "mettmann": [51.2500, 6.9667], "kreis mettmann": [51.2500, 6.9667], "mettmann kreis": [51.2500, 6.9667],
             "moers": [51.4508, 6.6264], "monachium-południowy wschód": [48.0667, 11.6833], "monheim am rhein": [51.0917, 6.8917],
             "münster": [51.9607, 7.6261], "nachrodt-wiblingwerde": [51.3333, 7.6333], "nettetal": [51.3167, 6.2833],
             "neukirchen-vluyn": [51.4428, 6.5583],
@@ -1183,6 +1189,7 @@
                 let grossGerauGroup = null;
                 let weselGroup = null;
                 let maerkischerGroup = null;
+                let mettmannGroup = null;
 
                 function dodajDoGrupy(groupObj, datyStr, frakcjaStr, parsedInfo, dniSet, gminaNazwa) {
                     let dLines = (datyStr && datyStr !== "-") ? datyStr.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean) : [];
@@ -1361,6 +1368,21 @@
                         return;
                     }
 
+                    const czyMettmann = cleanKey === 'mettmann' || cleanKey === 'kreis mettmann' ||
+                                        cleanKey === 'mettmann kreis' ||
+                                        GMINY_METTMANN.includes(cleanKey) || GMINY_METTMANN.includes(strippedKey);
+                    if (czyMettmann) {
+                        if (!mettmannGroup) {
+                            mettmannGroup = {
+                                rejon: "Kreis Mettmann", land: "Nordrhein-Westfalen", pairs: [], frakcjeSet: new Set(),
+                                hasCall: false, hasFixed: false, freqSet: new Set(), dniSet: new Set(), gminySet: new Set(),
+                                lat: KOORDYNATY_CENTRA["kreis mettmann"][0], lon: KOORDYNATY_CENTRA["kreis mettmann"][1]
+                            };
+                        }
+                        dodajDoGrupy(mettmannGroup, datyStr, rawFrakcja, parsedInfo, dniSet, rName);
+                        return;
+                    }
+
                     let land = (typeof item === 'object' && (item.land || item.Land)) 
                         ? item.land 
                         : (SPECIAL_REGIONS_LAND_MAP[cleanKey] || SPECIAL_REGIONS_LAND_MAP[strippedKey] || "Niemcy");
@@ -1381,7 +1403,7 @@
                     });
                 });
 
-                [mainTaunusGroup, mainKinzigGroup, hochtaunusGroup, monachiumGroup, grossGerauGroup, weselGroup, maerkischerGroup].forEach(grp => {
+                [mainTaunusGroup, mainKinzigGroup, hochtaunusGroup, monachiumGroup, grossGerauGroup, weselGroup, maerkischerGroup, mettmannGroup].forEach(grp => {
                     if (grp) {
                         let dateToFractions = new Map();
                         let fallbackFractions = new Set();
