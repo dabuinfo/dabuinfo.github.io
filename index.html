@@ -884,6 +884,132 @@
             font-size: 0.72rem;
             opacity: 0.72;
         }
+        .qo-region-days {
+            font-size: 0.72rem;
+            color: #93c5fd;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+        .qo-region-pill.active .qo-region-days {
+            color: #052e16;
+            opacity: 0.85;
+        }
+        .qo-region-pill.is-nearby {
+            border: 1px dashed rgba(46, 204, 113, 0.7);
+            background: rgba(46, 204, 113, 0.08);
+        }
+        .qo-region-pill.is-nearby:hover {
+            border-style: solid;
+            border-color: #2ecc71;
+        }
+        .qo-corridor-summary {
+            margin-bottom: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #e0f2fe;
+        }
+        .qo-corridor-summary.is-merged {
+            background: rgba(46, 204, 113, 0.12);
+            border: 1px solid rgba(46, 204, 113, 0.6);
+            color: #dcfce7;
+        }
+        .qo-corridor-summary.is-split {
+            background: rgba(245, 158, 11, 0.11);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #fef3c7;
+        }
+        .qo-corridor-title {
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+        .qo-corridor-meta {
+            font-size: 0.81rem;
+            opacity: 0.94;
+        }
+        .qo-corridor-list {
+            margin: 6px 0 4px 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .qo-corridor-item {
+            font-size: 0.81rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: rgba(11, 16, 23, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .qo-nearby-box {
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            background: rgba(46, 204, 113, 0.09);
+            border: 1px dashed rgba(46, 204, 113, 0.55);
+            border-radius: 9px;
+        }
+        .qo-nearby-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .qo-nearby-title {
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #a7f3d0;
+        }
+        .qo-nearby-add-all {
+            background: #2ecc71;
+            color: #05140b;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            transition: filter 0.14s ease;
+        }
+        .qo-nearby-add-all:hover {
+            filter: brightness(1.08);
+        }
+        .qo-nearby-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .qo-nearby-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #10241b;
+            border: 1px solid rgba(46, 204, 113, 0.55);
+            color: #d1fae5;
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color 0.14s ease, background 0.14s ease;
+        }
+        .qo-nearby-chip:hover {
+            border-color: #2ecc71;
+            background: #153124;
+        }
+        .qo-nearby-note {
+            margin-top: 7px;
+            font-size: 0.76rem;
+            color: #9fb0c4;
+            line-height: 1.35;
+        }
         .qo-services-picker {
             margin-top: 14px;
             background: #0b1017;
@@ -971,6 +1097,14 @@
             .quick-order-card { padding: 20px 14px; }
             .qo-step { padding: 14px 12px; }
             .qo-regions-list { max-height: 185px; }
+            .qo-nearby-header {
+                align-items: flex-start;
+            }
+            .qo-nearby-add-all {
+                max-width: 100%;
+                white-space: normal;
+                text-align: left;
+            }
             .cta-btn-primary-large, .cta-btn-data {
                 max-width: 100%;
                 box-sizing: border-box;
@@ -1059,7 +1193,7 @@
                 <span class="qo-step-label">2. Wybierz termin, rejon docelowy i kontakt</span>
 
                 <div id="qoScheduleBlock">
-                    <span class="qo-sub-label">Kiedy planujesz wyjazd?</span>
+                    <span class="qo-sub-label">Wybierz tydzień lub kilka tygodni (możesz zaznaczyć więcej niż jeden):</span>
                     <div class="qo-pills-row" id="qoWeeksRow"></div>
 
                     <span class="qo-sub-label">Ile dni w trasie?</span>
@@ -1068,21 +1202,23 @@
                         <button type="button" class="qo-day-btn active" data-days="2">2 dni</button>
                         <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                         <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
-                        <button type="button" class="qo-day-btn" data-days="tydzien">Cały tydzień (taniej)</button>
+                        <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień (taniej)</button>
                     </div>
                 </div>
 
                 <!-- WYBÓR DOCELOWEGO REJONU (WYŁĄCZNIE Z DOSTĘPNYCH W WYBRANYM TYGODNIU) -->
                 <div id="qoRegionsBlock" style="margin-top: 14px;">
-                    <span class="qo-sub-label" style="margin-top: 0;">Wybierz docelowy rejon z dostępnych w wybranym tygodniu (obowiązkowe):</span>
+                    <span class="qo-sub-label" style="margin-top: 0;">Wybierz docelowy rejon z dostępnych w wybranych tygodniach (obowiązkowe):</span>
                     <div class="qo-selected-tags" id="qoSelectedRegionsTags"></div>
+                    <div class="qo-corridor-summary" id="qoCorridorSummary" style="display: none;"></div>
+                    <div class="qo-nearby-box" id="qoNearbyBox" style="display: none;"></div>
                     <div class="qo-region-picker-box">
                         <input type="text" id="qoRegionSearch" class="qo-input" placeholder="🔍 Szukaj wśród dostępnych rejonów (wpisz miasto, powiat lub land)..." autocomplete="off">
                         <div class="qo-region-status" id="qoRegionStatus">⏳ Ładowanie dostępnych rejonów na wybrany tydzień...</div>
                         <div class="qo-regions-list notranslate" translate="no" id="qoRegionsList"></div>
                     </div>
                     <div class="qo-responsibility-note">
-                        ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranym tygodniu</strong> — nie doradzamy ani nie wybieramy rejonów za klienta.
+                        ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. Sąsiadujące ze sobą rejony łączą się automatycznie w jeden korytarz wspólny (nakładające się dni liczone są tylko raz).
                     </div>
                 </div>
 
@@ -1254,7 +1390,8 @@
                 "düren": "düren kreis",
                 "fulda": "fulda miasto",
                 "mettmann": "mettmann kreis",
-                "kreis mettmann": "mettmann kreis"
+                "kreis mettmann": "mettmann kreis",
+                "märkischer kreis": "märkischer"
             };
 
             var REGION_SUB_AREAS_MAP = {
@@ -1330,8 +1467,7 @@
             ];
 
             var selectedService = "wystawki";
-            var selectedWeekId = "0";
-            var selectedWhenLabel = "Ten tydzień";
+            var selectedWeekIds = new Set();
             var selectedDays = "2";
             var selectedCountry = "Niemcy";
             var selectedOverlays = new Set();
@@ -1351,8 +1487,11 @@
 
             var scheduleBlock = document.getElementById("qoScheduleBlock");
             var weeksRow = document.getElementById("qoWeeksRow");
+            var weekPackBtn = document.getElementById("qoWeekPackBtn");
             var regionsBlock = document.getElementById("qoRegionsBlock");
             var selectedTagsEl = document.getElementById("qoSelectedRegionsTags");
+            var corridorSummaryEl = document.getElementById("qoCorridorSummary");
+            var nearbyBoxEl = document.getElementById("qoNearbyBox");
             var regionSearchInput = document.getElementById("qoRegionSearch");
             var regionStatusEl = document.getElementById("qoRegionStatus");
             var regionsListEl = document.getElementById("qoRegionsList");
@@ -1398,6 +1537,242 @@
                     SUB_TO_PARENT_MAP[cleanNameForCompare(sub)] = parentKey;
                 });
             });
+
+            var NEIGHBOR_CLUSTERS_MAP = {
+                "märkischer kreis": ["olpe", "oberberg", "iserlohn", "hagen", "ennepetal", "dortmund", "plettenberg"],
+                "märkischer": ["olpe", "oberberg", "iserlohn", "hagen", "ennepetal", "dortmund", "plettenberg"],
+                "main-taunus-kreis": ["frankfurt", "gross-gerau", "wiesbaden-naurod", "glashütten", "königstein am taunus", "kronberg am taunus", "rheingau-taunus"],
+                "main-kinzig-kreis": ["frankfurt", "fulda miasto", "hersfeld-rotenburg"],
+                "calw": ["freudenstadt", "karlsruhe kreis", "zollernalb"],
+                "freudenstadt": ["calw", "ortenau", "zollernalb", "tuttlingen"],
+                "heidelberg": ["rhein-neckar-kreis", "karlsruhe kreis", "heilbronn"],
+                "heilbronn": ["heidelberg", "rhein-neckar-kreis", "karlsruhe kreis"],
+                "karlsruhe kreis": ["karlsruhe stadt", "heidelberg", "rhein-neckar-kreis", "calw"],
+                "karlsruhe stadt": ["karlsruhe kreis", "rhein-neckar-kreis", "calw"],
+                "konstanz": ["tuttlingen", "zollernalb"],
+                "ortenau": ["freudenstadt", "karlsruhe kreis", "calw"],
+                "rhein-neckar-kreis": ["heidelberg", "karlsruhe kreis", "karlsruhe stadt", "heilbronn"],
+                "tuttlingen": ["konstanz", "zollernalb", "freudenstadt"],
+                "zollernalb": ["tuttlingen", "freudenstadt", "calw", "konstanz"],
+                "amberg": ["regensburg", "neustadt a.d. waldnaab", "bayreuth", "fürth"],
+                "augsburg kreis": ["augsburg stadt", "gräfelfing", "kirchheim", "monachium-południowy wschód"],
+                "augsburg stadt": ["augsburg kreis", "gräfelfing", "kirchheim", "monachium-południowy wschód"],
+                "bamberg": ["bayreuth", "kulmbach", "fürth", "amberg"],
+                "bayreuth": ["kulmbach", "bamberg", "amberg", "neustadt a.d. waldnaab"],
+                "fürth": ["bamberg", "amberg", "bayreuth"],
+                "gräfelfing": ["kirchheim", "monachium-południowy wschód", "augsburg kreis", "augsburg stadt"],
+                "kirchheim": ["gräfelfing", "monachium-południowy wschód", "augsburg kreis"],
+                "kulmbach": ["bayreuth", "bamberg", "neustadt a.d. waldnaab"],
+                "monachium-południowy wschód": ["kirchheim", "gräfelfing", "regensburg", "augsburg kreis", "augsburg stadt"],
+                "neustadt a.d. waldnaab": ["amberg", "bayreuth", "regensburg", "kulmbach"],
+                "regensburg": ["straubing-bogen", "amberg", "neustadt a.d. waldnaab", "monachium-południowy wschód"],
+                "straubing-bogen": ["regensburg", "amberg", "monachium-południowy wschód"],
+                "berlin": ["barnim", "oder-spree"],
+                "barnim": ["berlin", "oder-spree", "schwedt/oder"],
+                "elbe-elster": ["spree-neiße", "nordsachsen", "leipzig"],
+                "oder-spree": ["berlin", "barnim", "spree-neiße", "schwedt/oder"],
+                "schwedt/oder": ["barnim", "oder-spree"],
+                "spree-neiße": ["oder-spree", "elbe-elster"],
+                "bad homburg": ["friedrichsdorf", "oberursel am taunus", "steinbach", "frankfurt", "usingen"],
+                "bad orb": ["bad soden-salmünster", "biebergemünd", "gelnhausen", "jossgrund", "flörsbachtal"],
+                "bad soden-salmünster": ["bad orb", "schlüchtern", "sinntal", "biebergemünd", "gelnhausen"],
+                "biebergemünd": ["gelnhausen", "bad orb", "flörsbachtal", "linsengericht", "jossgrund"],
+                "bruchköbel": ["schöneck", "niederdorfelden", "nidderau", "rodenbach", "ronneburg", "frankfurt"],
+                "eppstein": ["hofheim am taunus", "kelkheim am taunus", "glashütten", "wiesbaden-naurod"],
+                "eschwege": ["werra-meissner", "hersfeld-rotenburg", "fulda miasto"],
+                "flörsbachtal": ["jossgrund", "biebergemünd", "bad orb", "sinntal"],
+                "flörsheim am main": ["hattersheim am main", "hofheim am taunus", "gross-gerau"],
+                "frankfurt": ["bad homburg", "oberursel am taunus", "steinbach", "hattersheim am main", "gross-gerau", "niederdorfelden", "schöneck"],
+                "freigericht": ["hasselroth", "gelnhausen", "rodenbach", "linsengericht"],
+                "friedrichsdorf": ["bad homburg", "rosbach", "usingen", "wehrheim"],
+                "fulda miasto": ["hersfeld-rotenburg", "schlüchtern", "sinntal", "bad soden-salmünster"],
+                "gelnhausen": ["linsengericht", "gründau", "biebergemünd", "bad orb", "hasselroth"],
+                "giessen": ["giessen stadt", "hersfeld-rotenburg", "limburg-weilburg", "usingen"],
+                "giessen stadt": ["giessen", "usingen", "limburg-weilburg"],
+                "glashütten": ["königstein am taunus", "schmitten", "schmitten am taunus", "eppstein"],
+                "grävenwiesbach": ["usingen", "weilrod", "wehrheim", "schmitten"],
+                "gross-gerau": ["walldorf-mörfelden", "frankfurt", "flörsheim am main", "hattersheim am main"],
+                "gründau": ["gelnhausen", "nidderau", "ronneburg", "hasselroth", "linsengericht"],
+                "hasselroth": ["freigericht", "gelnhausen", "gründau", "rodenbach", "linsengericht"],
+                "hattersheim am main": ["hofheim am taunus", "kelkheim am taunus", "flörsheim am main", "frankfurt"],
+                "hersfeld-rotenburg": ["fulda miasto", "werra-meissner", "eschwege", "giessen"],
+                "hofheim am taunus": ["hattersheim am main", "kelkheim am taunus", "eppstein", "flörsheim am main", "wiesbaden-naurod"],
+                "jossgrund": ["bad orb", "flörsbachtal", "biebergemünd", "sinntal"],
+                "kelkheim am taunus": ["hofheim am taunus", "königstein am taunus", "hattersheim am main", "eppstein", "kronberg am taunus"],
+                "königstein am taunus": ["kronberg am taunus", "kelkheim am taunus", "schwalbach", "glashütten"],
+                "kronberg am taunus": ["königstein am taunus", "schwalbach", "steinbach", "oberursel am taunus"],
+                "liederbach": ["kelkheim am taunus", "bad soden am taunus", "frankfurt", "sulzbach"],
+                "limburg-weilburg": ["weilrod", "usingen", "giessen", "rheingau-taunus", "westerwald"],
+                "linsengericht": ["gelnhausen", "biebergemünd", "freigericht", "hasselroth"],
+                "neu-anspach": ["usingen", "wehrheim", "schmitten", "bad homburg"],
+                "nidderau": ["gründau", "ronneburg", "rodenbach", "frankfurt", "schöneck", "bruchköbel", "niederdorfelden"],
+                "niederdorfelden": ["schöneck", "bruchköbel", "nidderau", "frankfurt"],
+                "oberursel am taunus": ["bad homburg", "steinbach", "kronberg am taunus", "frankfurt"],
+                "rheingau-taunus": ["wiesbaden-naurod", "limburg-weilburg", "eppstein"],
+                "rodenbach": ["ronneburg", "freigericht", "hasselroth", "nidderau", "gelnhausen", "bruchköbel"],
+                "ronneburg": ["gründau", "rodenbach", "nidderau", "gelnhausen", "bruchköbel"],
+                "schlüchtern": ["sinntal", "bad soden-salmünster", "fulda miasto", "bad orb"],
+                "schmitten": ["schmitten am taunus", "weilrod", "usingen", "glashütten", "königstein am taunus"],
+                "schmitten am taunus": ["schmitten", "weilrod", "usingen", "glashütten", "königstein am taunus"],
+                "schöneck": ["niederdorfelden", "bruchköbel", "nidderau", "frankfurt"],
+                "schwalbach": ["eschborn", "kronberg am taunus", "königstein am taunus", "sulzbach", "frankfurt"],
+                "sinntal": ["schlüchtern", "bad soden-salmünster", "jossgrund", "flörsbachtal", "fulda miasto"],
+                "steinbach": ["oberursel am taunus", "kronberg am taunus", "frankfurt", "schwalbach"],
+                "usingen": ["neu-anspach", "wehrheim", "grävenwiesbach", "weilrod", "schmitten"],
+                "walldorf-mörfelden": ["gross-gerau", "frankfurt", "flörsheim am main"],
+                "wehrheim": ["usingen", "neu-anspach", "friedrichsdorf", "bad homburg"],
+                "weilrod": ["usingen", "schmitten", "grävenwiesbach", "limburg-weilburg"],
+                "werra-meissner": ["eschwege", "hersfeld-rotenburg", "göttingen"],
+                "wiesbaden-naurod": ["hofheim am taunus", "eppstein", "rheingau-taunus"],
+                "braunschweig": ["wolfsburg", "gifhorn", "hannover"],
+                "diepholz": ["osnabrück", "hannover"],
+                "emsland": ["osnabrück"],
+                "gifhorn": ["wolfsburg", "braunschweig", "hannover", "heidekreis"],
+                "göttingen": ["holzminden", "werra-meissner", "eschwege"],
+                "hannover": ["braunschweig", "heidekreis", "diepholz", "gifhorn"],
+                "harburg": ["lüneburg", "heidekreis", "stade"],
+                "heidekreis": ["hannover", "harburg", "lüneburg", "gifhorn"],
+                "holzminden": ["göttingen", "hannover"],
+                "lüneburg": ["harburg", "heidekreis"],
+                "osnabrück": ["diepholz", "emsland", "münster"],
+                "stade": ["harburg", "lüneburg"],
+                "wolfsburg": ["gifhorn", "braunschweig", "altmarkkreis-salzwedel"],
+                "aldenhoven": ["jülich", "merzenich", "eschweiler", "geilenkirchen", "baesweiler", "düren kreis"],
+                "alpen": ["rheinberg", "issum", "sonsbeck", "xanten", "kamp-lintfort", "wesel kreis"],
+                "altena": ["werdohl", "nachrodt-wiblingwerde", "iserlohn", "plettenberg", "ludenscheid"],
+                "bad-münstereifel": ["euskirchen stadt", "mechernich", "zülpich", "blankenheim", "euskirchen kreis"],
+                "balve": ["menden", "iserlohn", "neuenrade", "sundern", "arnsberg"],
+                "bedburg-hau": ["kleve", "kalkar", "goch", "emmerich am rhein", "kranenburg", "kleve kreis"],
+                "blankenheim": ["dahlem", "nettersheim", "schleiden", "bad-münstereifel", "kall", "euskirchen kreis"],
+                "bonn": ["rhein-sieg", "brühl", "bornheim", "alfter", "wesseling", "euskirchen kreis"],
+                "breckerfeld": ["ennepetal", "schwelm", "hagen", "halver"],
+                "brühl": ["wesseling", "hürth", "erftstadt", "bonn", "köln", "euskirchen kreis"],
+                "dahlem": ["blankenheim", "hellenthal", "schleiden", "kall", "euskirchen kreis"],
+                "dormagen": ["neuss", "rommerskirchen", "pulheim", "köln", "monheim am rhein", "rhein-kreis neuss"],
+                "dortmund": ["bochum", "castrop-rauxel", "lünen", "schwerte", "unna", "witten"],
+                "dülmen": ["haltern am see", "coesfeld", "lüdinghausen", "münster", "wesel kreis"],
+                "düsseldorf": ["meerbusch", "ratingen", "neuss", "erkrath", "hilden", "dormagen", "duisburg", "rhein-kreis neuss", "mettmann kreis"],
+                "düren kreis": ["euskirchen kreis", "heinsberg kreis", "euskirchen stadt", "merzenich", "jülich", "aldenhoven", "zülpich", "aachen", "rhein-erft-kreis"],
+                "euskirchen kreis": ["düren kreis", "euskirchen stadt", "bad-münstereifel", "mechernich", "zülpich", "weilerswist", "kall", "schleiden", "blankenheim", "dahlem", "hellenthal", "rhein-sieg", "brühl", "erftstadt", "bonn"],
+                "emmerich am rhein": ["rees", "kleve", "bedburg-hau", "kleve kreis"],
+                "ennepetal": ["schwelm", "gevelsberg", "breckerfeld", "sprockhövel"],
+                "erftstadt": ["hürth", "brühl", "kerpen", "zülpich", "weilerswist", "euskirchen kreis", "düren kreis"],
+                "erkrath": ["düsseldorf", "haan", "mettmann kreis", "hilden", "wülfrath", "rhein-kreis neuss"],
+                "euskirchen stadt": ["weilerswist", "bad-münstereifel", "zülpich", "mechernich", "rhein-sieg", "euskirchen kreis", "düren kreis"],
+                "geilenkirchen": ["übach-palenberg", "heinsberg kreis", "hückelhoven", "gangelt", "aldenhoven", "düren kreis"],
+                "geldern": ["kevelaer", "straelen", "issum", "kerken", "sonsbeck", "kleve kreis", "wesel kreis"],
+                "goch": ["bedburg-hau", "kleve", "uedem", "weeze", "kevelaer", "kleve kreis"],
+                "grefrath": ["nettetal", "kempen", "tönisvorst", "viersen kreis"],
+                "grevenbroich": ["jüchen", "rommerskirchen", "neuss", "bedburg", "korschenbroich", "rhein-kreis neuss"],
+                "haan": ["solingen", "hilden", "erkrath", "mettmann kreis", "wuppertal"],
+                "heiligenhaus": ["velbert", "ratingen", "wülfrath", "essen", "mettmann kreis"],
+                "heinsberg kreis": ["düren kreis", "viersen kreis", "rhein-kreis neuss", "geilenkirchen", "hückelhoven", "selfkant", "waldfeucht", "wassenberg", "aldenhoven", "jülich", "aachen", "mönchengladbach"],
+                "hellenthal": ["schleiden", "kall", "dahlem", "blankenheim", "euskirchen kreis"],
+                "hückelhoven": ["heinsberg kreis", "geilenkirchen", "erkelenz", "wassenberg", "jüchen", "rhein-kreis neuss"],
+                "hürth": ["köln", "brühl", "erftstadt", "frechen"],
+                "iserlohn": ["menden", "hemer", "schwerte", "altena", "nachrodt-wiblingwerde"],
+                "issum": ["geldern", "kamp-lintfort", "alpen", "kerken", "sonsbeck", "wesel kreis", "kleve kreis"],
+                "jüchen": ["grevenbroich", "korschenbroich", "mönchengladbach", "bedburg", "rhein-kreis neuss"],
+                "jülich": ["aldenhoven", "titz", "linnich", "niederzier", "merzenich", "düren kreis", "heinsberg kreis"],
+                "kaarst": ["neuss", "meerbusch", "korschenbroich", "willich", "krefeld", "rhein-kreis neuss", "viersen kreis"],
+                "kall": ["mechernich", "schleiden", "hellenthal", "blankenheim", "nettersheim", "euskirchen kreis"],
+                "kamp-lintfort": ["moers", "neukirchen-vluyn", "rheinberg", "issum", "alpen", "wesel kreis"],
+                "kerken": ["geldern", "straelen", "kempen", "wachtendonk", "issum", "kleve kreis", "wesel kreis"],
+                "kevelaer": ["geldern", "weeze", "sonsbeck", "straelen", "goch", "kleve kreis", "wesel kreis"],
+                "kleve kreis": ["wesel kreis", "viersen kreis", "geldern", "kevelaer", "goch", "weeze", "uedem", "straelen", "kerken", "bedburg-hau", "emmerich am rhein", "rees"],
+                "korschenbroich": ["mönchengladbach", "kaarst", "jüchen", "neuss", "willich", "rhein-kreis neuss", "viersen kreis"],
+                "köln": ["leverkusen", "bergisch gladbach", "hürth", "brühl", "pulheim", "dormagen", "rhein-kreis neuss"],
+                "krefeld": ["moers", "meerbusch", "tönisvorst", "willich", "duisburg", "viersen kreis", "rhein-kreis neuss", "wesel kreis"],
+                "leverkusen": ["köln", "monheim am rhein", "leichlingen", "burscheid", "bergisch gladbach", "mettmann kreis"],
+                "mechernich": ["euskirchen stadt", "kall", "zülpich", "bad-münstereifel", "schleiden", "euskirchen kreis"],
+                "meerbusch": ["düsseldorf", "krefeld", "kaarst", "neuss", "duisburg", "rhein-kreis neuss"],
+                "menden": ["iserlohn", "hemer", "fröndenberg", "wickede"],
+                "merzenich": ["düren kreis", "nörvenich", "jülich", "aldenhoven"],
+                "mettmann kreis": ["düsseldorf", "wuppertal", "solingen", "leverkusen", "köln", "rhein-kreis neuss", "rheinisch-bergischer", "sprockhövel", "essen", "duisburg", "mülheim an der ruhr", "erkrath", "haan", "heiligenhaus", "monheim am rhein", "ratingen", "wülfrath", "hilden", "langenfeld", "velbert"],
+                "monheim am rhein": ["leverkusen", "düsseldorf", "dormagen", "langenfeld", "hilden", "rhein-kreis neuss", "mettmann kreis"],
+                "münster": ["greven", "telgte", "everswinkel", "senden", "dülmen"],
+                "nachrodt-wiblingwerde": ["altena", "iserlohn", "lüdenscheid", "werdohl"],
+                "nettetal": ["viersen kreis", "grefrath", "schwalmtal", "brüggen", "kleve kreis"],
+                "neukirchen-vluyn": ["kamp-lintfort", "moers", "krefeld", "rheurdt", "wesel kreis"],
+                "neuss": ["düsseldorf", "dormagen", "kaarst", "meerbusch", "korschenbroich", "grevenbroich", "rhein-kreis neuss"],
+                "oberberg": ["gummersbach", "wiehl", "wipperfürth", "lindlar", "rheinisch-bergischer"],
+                "olpe": ["attendorn", "drolshagen", "lennestadt", "kreuztal", "plettenberg"],
+                "plettenberg": ["attendorn", "finnentrop", "werdohl", "altena", "olpe"],
+                "pulheim": ["köln", "bergheim", "rommerskirchen", "dormagen", "frechen", "rhein-kreis neuss"],
+                "ratingen": ["düsseldorf", "heiligenhaus", "mülheim an der ruhr", "duisburg", "mettmann kreis"],
+                "rees": ["emmerich am rhein", "kalkar", "wesel kreis", "haldern", "bocholt", "kleve kreis"],
+                "rhein-kreis neuss": ["neuss", "grevenbroich", "dormagen", "kaarst", "korschenbroich", "jüchen", "rommerskirchen", "meerbusch", "viersen kreis", "heinsberg kreis", "düsseldorf", "mönchengladbach", "krefeld", "köln", "mettmann kreis"],
+                "rhein-sieg": ["bonn", "troisdorf", "sankt augustin", "hennef", "euskirchen stadt", "euskirchen kreis", "neuwied"],
+                "rheinisch-bergischer": ["bergisch gladbach", "overath", "leverkusen", "köln", "oberberg", "mettmann kreis"],
+                "rheurdt": ["neukirchen-vluyn", "kamp-lintfort", "kerken", "issum", "wesel kreis"],
+                "rommerskirchen": ["dormagen", "grevenbroich", "pulheim", "bedburg", "köln", "rhein-kreis neuss"],
+                "schleiden": ["hellenthal", "kall", "simmerath", "heimbach", "blankenheim", "euskirchen kreis"],
+                "selfkant": ["waldfeucht", "gangelt", "heinsberg kreis"],
+                "solingen": ["remscheid", "wuppertal", "haan", "hilden", "leichlingen", "mettmann kreis"],
+                "sonsbeck": ["xanten", "geldern", "kevelaer", "alpen", "issum", "wesel kreis", "kleve kreis"],
+                "sprockhövel": ["hattingen", "gevelsberg", "wuppertal", "witten", "ennepetal", "mettmann kreis"],
+                "straelen": ["wachtendonk", "geldern", "kerken", "nettetal", "kleve kreis", "viersen kreis"],
+                "tönisvorst": ["krefeld", "kempen", "viersen kreis", "willich", "grefrath"],
+                "übach-palenberg": ["geilenkirchen", "baesweiler", "herzogenrath", "aldenhoven", "heinsberg kreis"],
+                "uedem": ["goch", "weeze", "kalkar", "sonsbeck", "xanten", "kleve kreis", "wesel kreis"],
+                "viersen kreis": ["kleve kreis", "wesel kreis", "rhein-kreis neuss", "heinsberg kreis", "nettetal", "grefrath", "tönisvorst", "straelen", "krefeld", "mönchengladbach", "willich", "schwalmtal"],
+                "voerde": ["dinslaken", "wesel kreis", "hünxe", "rheinberg"],
+                "weeze": ["kevelaer", "goch", "uedem", "geldern", "kleve kreis"],
+                "weilerswist": ["erftstadt", "brühl", "euskirchen stadt", "zülpich", "bornheim", "euskirchen kreis"],
+                "werdohl": ["altena", "plettenberg", "neuenrade", "lüdenscheid"],
+                "wesel kreis": ["kleve kreis", "viersen kreis", "alpen", "sonsbeck", "xanten", "voerde", "rees", "kamp-lintfort", "issum", "neukirchen-vluyn", "rheurdt", "krefeld", "duisburg", "oberhausen", "dülmen", "borken", "recklinghausen"],
+                "wesseling": ["brühl", "köln", "bonn", "niederkassel"],
+                "wülfrath": ["velbert", "mettmann kreis", "heiligenhaus", "wuppertal"],
+                "wuppertal": ["solingen", "remscheid", "schwelm", "sprockhövel", "haan", "mettmann kreis"],
+                "xanten": ["sonsbeck", "alpen", "wesel kreis", "kalkar", "uedem", "kleve kreis"],
+                "zülpich": ["euskirchen stadt", "mechernich", "weilerswist", "nörvenich", "erftstadt", "düren kreis", "euskirchen kreis"],
+                "alzey-worms": ["worms", "bad-kreuznach", "mainz-bingen"],
+                "altenkirchen (westerwald)": ["westerwald", "neuwied", "rhein-sieg"],
+                "bad-kreuznach": ["alzey-worms", "birkenfeld", "rhein-hunsrück", "mainz-bingen"],
+                "bernkastel-wittlich": ["cochem-zell", "trier-saarburg", "vulkaneifel", "eifelkreis bitburg-prüm"],
+                "cochem-zell": ["bernkastel-wittlich", "mayen-koblenz", "rhein-hunsrück", "vulkaneifel"],
+                "eifelkreis bitburg-prüm": ["vulkaneifel", "trier-saarburg", "bernkastel-wittlich"],
+                "mayen-koblenz": ["koblenz", "neuwied", "cochem-zell", "ahrweiler", "rhein-lahn"],
+                "neuwied": ["altenkirchen (westerwald)", "westerwald", "mayen-koblenz", "rhein-sieg", "koblenz", "ahrweiler"],
+                "trier-saarburg": ["trier-stadt", "bernkastel-wittlich", "eifelkreis bitburg-prüm"],
+                "trier-stadt": ["trier-saarburg", "bernkastel-wittlich", "eifelkreis bitburg-prüm"],
+                "vulkaneifel": ["eifelkreis bitburg-prüm", "bernkastel-wittlich", "cochem-zell", "ahrweiler"],
+                "westerwald": ["altenkirchen (westerwald)", "neuwied", "mayen-koblenz", "limburg-weilburg"],
+                "altmarkkreis-salzwedel": ["wolfsburg", "stendal", "lüchow-dannenberg"],
+                "burgenland": ["leipzig", "weissenfels", "naumburg", "zeitz", "nordsachsen"],
+                "leipzig": ["nordsachsen", "burgenland", "elbe-elster"],
+                "nordsachsen": ["leipzig", "torgau", "oschatz", "delitzsch", "elbe-elster", "burgenland"],
+                "lübeck": ["ostholstein", "herzogtum lauenburg", "stormarn", "nordwestmecklenburg"],
+                "rendsburg-eckernförde": ["kiel", "schleswig-flensburg", "dithmarschen", "steinburg", "neumünster"]
+            };
+
+            function canonicalRegionKey(str) {
+                var c = cleanNameForCompare(str);
+                return SUB_TO_PARENT_MAP[c] || c;
+            }
+
+            var CANONICAL_NEIGHBORS_MAP = {};
+            function addCanonicalNeighborEdge(a, b) {
+                if (!a || !b || a === b) return;
+                if (!CANONICAL_NEIGHBORS_MAP[a]) CANONICAL_NEIGHBORS_MAP[a] = new Set();
+                if (!CANONICAL_NEIGHBORS_MAP[b]) CANONICAL_NEIGHBORS_MAP[b] = new Set();
+                CANONICAL_NEIGHBORS_MAP[a].add(b);
+                CANONICAL_NEIGHBORS_MAP[b].add(a);
+            }
+            Object.keys(NEIGHBOR_CLUSTERS_MAP).forEach(function(key) {
+                var ca = canonicalRegionKey(key);
+                (NEIGHBOR_CLUSTERS_MAP[key] || []).forEach(function(nb) {
+                    addCanonicalNeighborEdge(ca, canonicalRegionKey(nb));
+                });
+            });
+
+            function areRegionsNeighbors(rA, rB) {
+                var ca = canonicalRegionKey(rA);
+                var cb = canonicalRegionKey(rB);
+                if (!ca || !cb) return false;
+                if (ca === cb) return true;
+                return Boolean(CANONICAL_NEIGHBORS_MAP[ca] && CANONICAL_NEIGHBORS_MAP[ca].has(cb));
+            }
 
             function getISOWeekInfo(dateObj) {
                 var d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
@@ -1474,30 +1849,58 @@
                 return list;
             }
 
+            function getActiveSelectedWeeks() {
+                if (!weeksOptions || weeksOptions.length === 0) {
+                    weeksOptions = buildFourNearestWeeks();
+                }
+                var active = weeksOptions.filter(function(w) { return selectedWeekIds.has(w.id); });
+                if (active.length === 0 && weeksOptions.length > 0) {
+                    selectedWeekIds.clear();
+                    selectedWeekIds.add(weeksOptions[0].id);
+                    active = [weeksOptions[0]];
+                }
+                return active;
+            }
+
             function renderWeekButtons() {
                 if (!weeksRow) return;
                 weeksOptions = buildFourNearestWeeks();
-                var foundCurrent = weeksOptions.some(function(w) { return w.id === selectedWeekId; });
+                var activeWeeks = getActiveSelectedWeeks();
+                var activeIds = new Set(activeWeeks.map(function(w) { return w.id; }));
                 var html = "";
-                weeksOptions.forEach(function(w, idx) {
-                    var isActive = (foundCurrent && w.id === selectedWeekId) || (!foundCurrent && idx === 0);
-                    if (isActive) {
-                        selectedWeekId = w.id;
-                        selectedWhenLabel = w.fullLabel;
-                    }
-                    html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '" data-when="' + w.fullLabel + '">' + w.btnText + '</button>';
+                weeksOptions.forEach(function(w) {
+                    var isActive = activeIds.has(w.id);
+                    var mark = isActive ? "☑ " : "☐ ";
+                    html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '">' + mark + w.btnText + '</button>';
                 });
                 weeksRow.innerHTML = html;
 
+                if (weekPackBtn) {
+                    weekPackBtn.textContent = activeWeeks.length >= 2
+                        ? "Całe wybrane tygodnie (" + activeWeeks.length + " tyg. — taniej)"
+                        : "Cały tydzień (taniej)";
+                }
+
                 weeksRow.querySelectorAll(".qo-when-btn").forEach(function(btn) {
                     btn.addEventListener("click", function() {
-                        weeksRow.querySelectorAll(".qo-when-btn").forEach(function(b) { b.classList.remove("active"); });
-                        btn.classList.add("active");
-                        selectedWeekId = btn.getAttribute("data-week-id") || weeksOptions[0].id;
-                        selectedWhenLabel = btn.getAttribute("data-when") || weeksOptions[0].fullLabel;
+                        var wId = btn.getAttribute("data-week-id");
+                        if (!wId) return;
+                        if (selectedWeekIds.has(wId)) {
+                            if (selectedWeekIds.size <= 1) return;
+                            selectedWeekIds.delete(wId);
+                        } else {
+                            selectedWeekIds.add(wId);
+                            if (selectedWeekIds.size >= 2 && selectedDays !== "tydzien") {
+                                selectedDays = "tydzien";
+                                document.querySelectorAll(".qo-day-btn").forEach(function(b) {
+                                    b.classList.toggle("active", b.getAttribute("data-days") === "tydzien");
+                                });
+                            }
+                        }
                         clearError();
+                        renderWeekButtons();
                         pruneSelectedRegionsToCurrentWeek();
-                        renderRegionsList();
+                        refreshRegionSelectionUI();
                     });
                 });
             }
@@ -1509,6 +1912,8 @@
                             key: cleanNameForCompare(item.name),
                             name: item.name,
                             land: item.land,
+                            dates: new Set(),
+                            hasParsedDates: false,
                             searchText: (item.name + " " + item.land).toLowerCase()
                         };
                     });
@@ -1516,42 +1921,372 @@
 
                 if (!isApiLoaded || !availabilityMatrixAll) return [];
 
-                var items = Array.isArray(availabilityMatrixAll[selectedWeekId]) ? availabilityMatrixAll[selectedWeekId] : [];
+                var now = new Date();
+                var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+                var currentWeekId = String(getISOWeekInfo(now).week);
 
                 var regionsMap = new Map();
-                items.forEach(function(item) {
-                    var rawName = typeof item === "string" ? item : (item && item.nazwa ? item.nazwa : "");
-                    if (!rawName) return;
-                    var cleanKey = cleanNameForCompare(rawName);
-                    var parentKey = SUB_TO_PARENT_MAP[cleanKey];
-                    var finalKey = parentKey || cleanKey;
-                    var rawIsAlias = Boolean(REGION_NAME_ALIASES[rawCleanName(rawName)]);
-                    var displayName = parentKey
-                        ? formatNazwaRejonu(parentKey)
-                        : formatNazwaRejonu(rawIsAlias ? finalKey : rawName);
-                    var land = (typeof item === "object" && (item.land || item.Land))
-                        ? String(item.land || item.Land).trim()
-                        : "";
+                getActiveSelectedWeeks().forEach(function(w) {
+                    var weekItems = availabilityMatrixAll[w.id];
+                    if (!Array.isArray(weekItems)) return;
 
-                    if (!regionsMap.has(finalKey)) {
-                        var subWords = REGION_SUB_AREAS_MAP[finalKey] ? REGION_SUB_AREAS_MAP[finalKey].join(" ") : "";
-                        regionsMap.set(finalKey, {
-                            key: finalKey,
-                            name: displayName,
-                            land: land,
-                            searchText: (displayName + " " + land + " " + rawName + " " + subWords).toLowerCase()
-                        });
-                    } else if (parentKey) {
-                        var ex = regionsMap.get(finalKey);
-                        if (ex.searchText.indexOf(rawName.toLowerCase()) === -1) {
-                            ex.searchText += " " + rawName.toLowerCase();
+                    weekItems.forEach(function(item) {
+                        var rawName = typeof item === "string" ? item : (item && item.nazwa ? item.nazwa : "");
+                        if (!rawName) return;
+                        var cleanKey = cleanNameForCompare(rawName);
+                        var parentKey = SUB_TO_PARENT_MAP[cleanKey];
+                        var finalKey = parentKey || cleanKey;
+                        var rawIsAlias = Boolean(REGION_NAME_ALIASES[rawCleanName(rawName)]);
+                        var displayName = parentKey
+                            ? formatNazwaRejonu(parentKey)
+                            : formatNazwaRejonu(rawIsAlias ? finalKey : rawName);
+                        var land = (typeof item === "object" && (item.land || item.Land))
+                            ? String(item.land || item.Land).trim()
+                            : "";
+
+                        var itemDates = new Set();
+                        var itemHasParsedDates = false;
+                        var dStr = (typeof item === "object" && item)
+                            ? String(item.daty || item["DATA (PN-SOB)"] || "")
+                            : "";
+                        if (dStr && dStr !== "-") {
+                            var datyArr = dStr.split(/[\r\n,]+/).map(function(x) { return x.trim(); }).filter(function(x) { return x; });
+                            datyArr.forEach(function(d) {
+                                var m = d.match(/(\d{4})-(\d{2})-(\d{2})/);
+                                if (!m) return;
+                                itemHasParsedDates = true;
+                                var dObj = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+                                if (w.id !== currentWeekId || dObj >= tomorrow) {
+                                    itemDates.add(m[0]);
+                                }
+                            });
+                        }
+
+                        if (!regionsMap.has(finalKey)) {
+                            var subWords = REGION_SUB_AREAS_MAP[finalKey] ? REGION_SUB_AREAS_MAP[finalKey].join(" ") : "";
+                            regionsMap.set(finalKey, {
+                                key: finalKey,
+                                name: displayName,
+                                land: land,
+                                dates: itemDates,
+                                hasParsedDates: itemHasParsedDates,
+                                searchText: (displayName + " " + land + " " + rawName + " " + subWords).toLowerCase()
+                            });
+                        } else {
+                            var ex = regionsMap.get(finalKey);
+                            itemDates.forEach(function(dt) { ex.dates.add(dt); });
+                            if (itemHasParsedDates) ex.hasParsedDates = true;
+                            if (!ex.land && land) ex.land = land;
+                            if (parentKey && ex.searchText.indexOf(rawName.toLowerCase()) === -1) {
+                                ex.searchText += " " + rawName.toLowerCase();
+                            }
+                        }
+                    });
+                });
+
+                return Array.from(regionsMap.values())
+                    .filter(function(entry) {
+                        return !(entry.hasParsedDates && entry.dates.size === 0);
+                    })
+                    .sort(function(a, b) {
+                        return a.name.localeCompare(b.name, "pl", { sensitivity: "base" });
+                    });
+            }
+
+            function formatDayWord(n) {
+                return n === 1 ? "dzień" : "dni";
+            }
+
+            function computeSelectedCorridors(availableList) {
+                var list = availableList || getCurrentAvailableRegions();
+                var availableByKey = new Map();
+                list.forEach(function(r) { availableByKey.set(r.key, r); });
+
+                var selectedKeys = Array.from(selectedRegions.keys());
+                if (selectedKeys.length === 0) {
+                    return {
+                        clusters: [],
+                        clustersCount: 0,
+                        totalBillableDays: 0,
+                        totalRawDaysSum: 0,
+                        totalSavedDays: 0,
+                        uniqueCalendarDays: 0,
+                        isMergedSingleCorridor: false,
+                        hasAnyMergedCorridor: false,
+                        hasSeparateCorridors: false
+                    };
+                }
+
+                var unassigned = selectedKeys.slice();
+                var rawClusters = [];
+                while (unassigned.length > 0) {
+                    var seed = unassigned.shift();
+                    var currentCluster = [seed];
+                    var changed = true;
+                    while (changed) {
+                        changed = false;
+                        for (var i = 0; i < unassigned.length; i++) {
+                            var candidate = unassigned[i];
+                            var canJoin = currentCluster.some(function(inCluster) {
+                                return areRegionsNeighbors(inCluster, candidate);
+                            });
+                            if (canJoin) {
+                                currentCluster.push(candidate);
+                                unassigned.splice(i, 1);
+                                changed = true;
+                                break;
+                            }
                         }
                     }
+                    rawClusters.push(currentCluster);
+                }
+
+                var totalBillableDays = 0;
+                var totalRawDaysSum = 0;
+                var allUniqueDates = new Set();
+
+                var clusters = rawClusters.map(function(clusterKeys) {
+                    var datesUnion = new Set();
+                    var rawDaysSum = 0;
+                    var names = [];
+
+                    clusterKeys.forEach(function(k) {
+                        var regInfo = selectedRegions.get(k);
+                        var availInfo = availableByKey.get(k);
+                        names.push((regInfo && regInfo.name) || (availInfo && availInfo.name) || formatNazwaRejonu(k));
+                        if (availInfo && availInfo.dates) {
+                            rawDaysSum += availInfo.dates.size;
+                            availInfo.dates.forEach(function(dt) {
+                                datesUnion.add(dt);
+                                allUniqueDates.add(dt);
+                            });
+                        }
+                    });
+
+                    var billableDays = datesUnion.size;
+                    totalBillableDays += billableDays;
+                    totalRawDaysSum += rawDaysSum;
+
+                    return {
+                        keys: clusterKeys,
+                        names: names,
+                        dates: datesUnion,
+                        billableDays: billableDays,
+                        rawDaysSum: rawDaysSum,
+                        savedDays: Math.max(0, rawDaysSum - billableDays)
+                    };
                 });
 
-                return Array.from(regionsMap.values()).sort(function(a, b) {
-                    return a.name.localeCompare(b.name, "pl", { sensitivity: "base" });
+                var totalSavedDays = Math.max(0, totalRawDaysSum - totalBillableDays);
+
+                return {
+                    clusters: clusters,
+                    clustersCount: clusters.length,
+                    totalBillableDays: totalBillableDays,
+                    totalRawDaysSum: totalRawDaysSum,
+                    totalSavedDays: totalSavedDays,
+                    uniqueCalendarDays: allUniqueDates.size,
+                    isMergedSingleCorridor: selectedKeys.length > 1 && clusters.length === 1,
+                    hasAnyMergedCorridor: clusters.some(function(c) { return c.keys.length > 1; }),
+                    hasSeparateCorridors: clusters.length > 1
+                };
+            }
+
+            function getNearbyAvailableRegions(availableList) {
+                if (selectedService === "rok2027" || selectedService === "serwisy" || selectedRegions.size === 0 || !isApiLoaded) {
+                    return [];
+                }
+                var list = availableList || getCurrentAvailableRegions();
+                var availableByKey = new Map();
+                list.forEach(function(r) { availableByKey.set(r.key, r); });
+
+                var nearbyKeys = new Set();
+                selectedRegions.forEach(function(_, selKey) {
+                    var nSet = CANONICAL_NEIGHBORS_MAP[selKey];
+                    if (!nSet) return;
+                    nSet.forEach(function(nKey) {
+                        if (!selectedRegions.has(nKey) && availableByKey.has(nKey)) {
+                            nearbyKeys.add(nKey);
+                        }
+                    });
                 });
+
+                return Array.from(nearbyKeys)
+                    .map(function(k) { return availableByKey.get(k); })
+                    .sort(function(a, b) {
+                        return a.name.localeCompare(b.name, "pl", { sensitivity: "base" });
+                    });
+            }
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function wrapNoTranslateName(name) {
+                return '<span class="notranslate" translate="no">' + escapeHtml(name) + '</span>';
+            }
+
+            function renderCorridorAndNearbyUI(availableList) {
+                var hideAll = (selectedService === "rok2027" || selectedService === "serwisy" || !isApiLoaded || selectedRegions.size === 0);
+                if (hideAll) {
+                    if (corridorSummaryEl) {
+                        corridorSummaryEl.style.display = "none";
+                        corridorSummaryEl.innerHTML = "";
+                    }
+                    if (nearbyBoxEl) {
+                        nearbyBoxEl.style.display = "none";
+                        nearbyBoxEl.innerHTML = "";
+                    }
+                    return;
+                }
+
+                var list = availableList || getCurrentAvailableRegions();
+                var corridors = computeSelectedCorridors(list);
+
+                if (corridorSummaryEl) {
+                    if (corridors.clustersCount === 0) {
+                        corridorSummaryEl.style.display = "none";
+                        corridorSummaryEl.innerHTML = "";
+                    } else if (selectedRegions.size === 1) {
+                        var onlyCluster = corridors.clusters[0];
+                        corridorSummaryEl.className = "qo-corridor-summary is-single";
+                        var singleHtml = '<div class="qo-corridor-title">🗺️ Wybrana trasa: ' + wrapNoTranslateName(onlyCluster.names[0]);
+                        if (corridors.totalBillableDays > 0) {
+                            singleHtml += ' — <strong>' + corridors.totalBillableDays + ' ' + formatDayWord(corridors.totalBillableDays) + ' zbiórek</strong> w wybranym terminie';
+                        }
+                        singleHtml += '</div>';
+                        corridorSummaryEl.innerHTML = singleHtml;
+                        corridorSummaryEl.style.display = "block";
+                    } else if (corridors.isMergedSingleCorridor) {
+                        var mergedCluster = corridors.clusters[0];
+                        corridorSummaryEl.className = "qo-corridor-summary is-merged";
+                        var mergedTitle = '✅ Korytarz wspólny (1 wspólna trasa';
+                        if (corridors.totalBillableDays > 0) {
+                            mergedTitle += ' • ' + corridors.totalBillableDays + ' ' + formatDayWord(corridors.totalBillableDays) + ' zbiórek';
+                        }
+                        mergedTitle += ')';
+                        var mergedNamesHtml = mergedCluster.names.map(wrapNoTranslateName).join(" + ");
+                        var mergedMeta = 'Połączone sąsiadujące rejony: ' + mergedNamesHtml;
+                        if (corridors.totalSavedDays > 0) {
+                            mergedMeta += ' • Nakładające się dni liczone tylko raz (oszczędzasz ' + corridors.totalSavedDays + ' ' + formatDayWord(corridors.totalSavedDays) + ').';
+                        } else {
+                            mergedMeta += ' • Jedna wspólna trasa bez duplikowania wspólnych dni.';
+                        }
+                        corridorSummaryEl.innerHTML =
+                            '<div class="qo-corridor-title">' + mergedTitle + '</div>' +
+                            '<div class="qo-corridor-meta">' + mergedMeta + '</div>';
+                        corridorSummaryEl.style.display = "block";
+                    } else {
+                        corridorSummaryEl.className = "qo-corridor-summary is-split";
+                        var splitTitle = '🔀 Wykryto ' + corridors.clustersCount + ' osobne trasy';
+                        if (corridors.totalBillableDays > 0) {
+                            splitTitle += ' (' + corridors.totalBillableDays + ' ' + formatDayWord(corridors.totalBillableDays) + ' łącznie w bazie)';
+                        }
+                        var itemsHtml = corridors.clusters.map(function(c, idx) {
+                            var namesHtml = c.names.map(wrapNoTranslateName).join(" + ");
+                            var infoParts = [];
+                            if (c.billableDays > 0) {
+                                infoParts.push(c.billableDays + ' ' + formatDayWord(c.billableDays));
+                            }
+                            if (c.keys.length > 1) {
+                                infoParts.push("korytarz wspólny");
+                            }
+                            return '<li class="qo-corridor-item"><strong>Trasa ' + (idx + 1) + ':</strong> ' + namesHtml + (infoParts.length ? ' (' + infoParts.join(' — ') + ')' : '') + '</li>';
+                        }).join("");
+                        corridorSummaryEl.innerHTML =
+                            '<div class="qo-corridor-title">' + splitTitle + '</div>' +
+                            '<ul class="qo-corridor-list">' + itemsHtml + '</ul>' +
+                            '<div class="qo-corridor-meta">Wybrane rejony nie sąsiadują ze sobą — każda osobna trasa liczona jest oddzielnie.</div>';
+                        corridorSummaryEl.style.display = "block";
+                    }
+                }
+
+                if (nearbyBoxEl) {
+                    var nearby = getNearbyAvailableRegions(list);
+                    if (nearby.length === 0) {
+                        nearbyBoxEl.style.display = "none";
+                        nearbyBoxEl.innerHTML = "";
+                    } else {
+                        nearbyBoxEl.innerHTML = "";
+
+                        var header = document.createElement("div");
+                        header.className = "qo-nearby-header";
+
+                        var title = document.createElement("div");
+                        title.className = "qo-nearby-title";
+                        title.textContent = "📍 Dostępne w okolicy w wybranym terminie (ten sam korytarz):";
+                        header.appendChild(title);
+
+                        if (nearby.length >= 2) {
+                            var addAllBtn = document.createElement("button");
+                            addAllBtn.type = "button";
+                            addAllBtn.className = "qo-nearby-add-all";
+                            addAllBtn.textContent = "+ Dodaj wszystkie w okolicy (" + nearby.length + ")";
+                            addAllBtn.addEventListener("click", function() {
+                                nearby.forEach(function(item) {
+                                    selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
+                                });
+                                clearError();
+                                refreshRegionSelectionUI();
+                            });
+                            header.appendChild(addAllBtn);
+                        }
+
+                        var chips = document.createElement("div");
+                        chips.className = "qo-nearby-chips";
+                        nearby.forEach(function(item) {
+                            var chip = document.createElement("button");
+                            chip.type = "button";
+                            chip.className = "qo-nearby-chip";
+
+                            var plusSpan = document.createElement("span");
+                            plusSpan.textContent = "+";
+                            chip.appendChild(plusSpan);
+
+                            var nameSpan = document.createElement("span");
+                            nameSpan.className = "notranslate";
+                            nameSpan.setAttribute("translate", "no");
+                            nameSpan.textContent = item.name;
+                            chip.appendChild(nameSpan);
+
+                            if (item.dates && item.dates.size > 0) {
+                                var dSpan = document.createElement("span");
+                                dSpan.style.opacity = "0.85";
+                                dSpan.textContent = "(" + item.dates.size + " " + formatDayWord(item.dates.size) + ")";
+                                chip.appendChild(dSpan);
+                            }
+
+                            chip.addEventListener("click", function() {
+                                selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
+                                clearError();
+                                refreshRegionSelectionUI();
+                            });
+
+                            chips.appendChild(chip);
+                        });
+
+                        var note = document.createElement("div");
+                        note.className = "qo-nearby-note";
+                        note.textContent = "Kliknięcie dodaje rejon do wspólnego korytarza — nakładające się dni liczą się tylko raz (wybór należy do Ciebie).";
+
+                        nearbyBoxEl.appendChild(header);
+                        nearbyBoxEl.appendChild(chips);
+                        nearbyBoxEl.appendChild(note);
+                        nearbyBoxEl.style.display = "block";
+                    }
+                }
+            }
+
+            function refreshRegionSelectionUI() {
+                renderSelectedTags();
+                var avail = getCurrentAvailableRegions();
+                renderCorridorAndNearbyUI(avail);
+                renderRegionsList(avail);
+                updateServiceVisibilityAndPrice(avail);
             }
 
             function pruneSelectedRegionsToCurrentWeek() {
@@ -1575,6 +2310,8 @@
                     var tag = document.createElement("span");
                     tag.className = "qo-tag";
                     var labelNode = document.createElement("span");
+                    labelNode.className = "notranslate";
+                    labelNode.setAttribute("translate", "no");
                     labelNode.textContent = reg.name;
                     tag.appendChild(labelNode);
 
@@ -1585,17 +2322,16 @@
                     rmBtn.textContent = "×";
                     rmBtn.addEventListener("click", function() {
                         selectedRegions.delete(key);
-                        renderSelectedTags();
-                        renderRegionsList();
+                        refreshRegionSelectionUI();
                     });
                     tag.appendChild(rmBtn);
                     selectedTagsEl.appendChild(tag);
                 });
             }
 
-            function renderRegionsList() {
+            function renderRegionsList(precomputedList) {
                 if (!regionsListEl || !regionStatusEl) return;
-                var list = getCurrentAvailableRegions();
+                var list = precomputedList || getCurrentAvailableRegions();
                 var q = regionSearchInput ? regionSearchInput.value.trim().toLowerCase() : "";
 
                 var filtered = q
@@ -1609,7 +2345,13 @@
                 } else if (!isApiLoaded) {
                     regionStatusEl.textContent = "⚠️ Nie udało się pobrać listy dostępnych rejonów.";
                 } else {
-                    regionStatusEl.textContent = "🟢 Dostępne w wybranym tygodniu (" + selectedWhenLabel + "): " + filtered.length + " rejonów";
+                    var activeWeeks = getActiveSelectedWeeks();
+                    if (activeWeeks.length === 1) {
+                        regionStatusEl.textContent = "🟢 Dostępne w wybranym tygodniu (" + activeWeeks[0].fullLabel + "): " + filtered.length + " rejonów";
+                    } else {
+                        var kwSummary = activeWeeks.map(function(w) { return "KW " + w.weekNum; }).join(", ");
+                        regionStatusEl.textContent = "🟢 Dostępne w wybranych tygodniach (" + activeWeeks.length + " tyg.: " + kwSummary + "): " + filtered.length + " rejonów";
+                    }
                 }
 
                 regionsListEl.innerHTML = "";
@@ -1637,11 +2379,14 @@
                     return;
                 }
 
+                var nearbyKeySet = new Set(getNearbyAvailableRegions(list).map(function(r) { return r.key; }));
+
                 filtered.forEach(function(item) {
                     var btn = document.createElement("button");
                     btn.type = "button";
                     var isSelected = selectedRegions.has(item.key);
-                    btn.className = "qo-region-pill" + (isSelected ? " active" : "");
+                    var isNearby = !isSelected && nearbyKeySet.has(item.key);
+                    btn.className = "qo-region-pill" + (isSelected ? " active" : (isNearby ? " is-nearby" : ""));
 
                     var dot = document.createElement("span");
                     dot.className = "qo-region-dot";
@@ -1659,6 +2404,13 @@
                         btn.appendChild(landSpan);
                     }
 
+                    if (selectedService !== "rok2027" && item.dates && item.dates.size > 0) {
+                        var daysSpan = document.createElement("span");
+                        daysSpan.className = "qo-region-days";
+                        daysSpan.textContent = "• " + item.dates.size + " " + formatDayWord(item.dates.size);
+                        btn.appendChild(daysSpan);
+                    }
+
                     btn.addEventListener("click", function() {
                         if (selectedRegions.has(item.key)) {
                             selectedRegions.delete(item.key);
@@ -1666,8 +2418,7 @@
                             selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
                         }
                         clearError();
-                        renderSelectedTags();
-                        renderRegionsList();
+                        refreshRegionSelectionUI();
                     });
 
                     regionsListEl.appendChild(btn);
@@ -1680,10 +2431,12 @@
                 });
             }
 
-            function getEstimateData() {
+            function getEstimateData(availableList) {
                 if (selectedService === "rok2027") {
                     return {
                         isExact: false,
+                        hasExactDbDays: false,
+                        corridors: null,
                         pln: 0,
                         eur: 0,
                         daysNum: 0,
@@ -1693,97 +2446,234 @@
                     };
                 }
 
+                var weeksCount = Math.max(1, getActiveSelectedWeeks().length);
                 var isWeekPack = (selectedDays === "tydzien");
-                var daysNum = isWeekPack ? 5 : (parseInt(selectedDays, 10) || 2);
-                var dayWord = daysNum === 1 ? "dzień" : "dni";
+                var requestedDays = parseInt(selectedDays, 10) || 2;
                 var overlayCount = selectedOverlays.size;
+                var weekPackTitle = weeksCount === 1 ? "Pakiet tygodniowy" : ("Pakiet " + weeksCount + " tygodni");
+                var weekPackGenitive = weeksCount === 1 ? "pakiet tygodniowy" : ("pakiet " + weeksCount + " tygodni");
 
                 if (selectedService === "serwisy") {
+                    var srvOnlyDays = isWeekPack ? (5 * weeksCount) : requestedDays;
+                    var srvDayWord = formatDayWord(srvOnlyDays);
                     if (overlayCount === 0) {
                         return {
                             isExact: false,
+                            hasExactDbDays: false,
+                            corridors: null,
                             pln: 0,
                             eur: 0,
-                            daysNum: daysNum,
+                            daysNum: srvOnlyDays,
                             label: "40 zł / 10 € za dzień za każdą wybraną listę serwisów",
                             mainHtml: "💰 40 zł (10 €) / dzień za każdą wybraną listę serwisów",
                             subHtml: "Zaznacz powyżej co najmniej 1 listę serwisów / hal (" + selectedCountry + ") — kwota wyliczy się automatycznie."
                         };
                     }
-                    var totalSrvPln = daysNum * overlayCount * 40;
-                    var totalSrvEur = daysNum * overlayCount * 10;
-                    var srvDesc = isWeekPack ? "5 dni (cały tydzień)" : (daysNum + " " + dayWord);
+                    var totalSrvPln = srvOnlyDays * overlayCount * 40;
+                    var totalSrvEur = srvOnlyDays * overlayCount * 10;
+                    var srvDesc = isWeekPack
+                        ? (srvOnlyDays + " dni (" + (weeksCount === 1 ? "cały tydzień" : (weeksCount + " tyg.")) + ")")
+                        : (srvOnlyDays + " " + srvDayWord);
                     return {
                         isExact: true,
+                        hasExactDbDays: false,
+                        corridors: null,
                         pln: totalSrvPln,
                         eur: totalSrvEur,
-                        daysNum: daysNum,
+                        daysNum: srvOnlyDays,
                         label: totalSrvPln + " zł (" + totalSrvEur + " €)",
                         mainHtml: "💰 Orientacyjny koszt: " + totalSrvPln + " zł (" + totalSrvEur + " €)",
                         subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × 40 zł / 10 € (" + selectedCountry + ") • Płacisz dopiero po potwierdzeniu."
                     };
                 }
 
+                var corridors = (isApiLoaded && selectedRegions.size > 0) ? computeSelectedCorridors(availableList) : null;
+                var hasDbDays = Boolean(corridors && corridors.totalBillableDays > 0);
+                var clustersCount = corridors ? corridors.clustersCount : 0;
+
+                var wystDays = 0;
+                var srvDays = 0;
+                var wasCapped = false;
+                var perClusterDays = [];
+
+                if (isWeekPack) {
+                    if (hasDbDays) {
+                        wystDays = corridors.totalBillableDays;
+                        srvDays = Math.max(1, corridors.uniqueCalendarDays);
+                        perClusterDays = corridors.clusters.map(function(c) { return c.billableDays; });
+                    } else {
+                        var mult = Math.max(1, clustersCount);
+                        wystDays = 5 * weeksCount * mult;
+                        srvDays = 5 * weeksCount;
+                    }
+                } else if (corridors && clustersCount >= 1) {
+                    perClusterDays = corridors.clusters.map(function(c) {
+                        if (c.billableDays > 0 && requestedDays > c.billableDays) {
+                            wasCapped = true;
+                            return c.billableDays;
+                        }
+                        return requestedDays;
+                    });
+                    wystDays = perClusterDays.reduce(function(acc, val) { return acc + val; }, 0);
+                    srvDays = (clustersCount === 1 && corridors.uniqueCalendarDays > 0)
+                        ? Math.min(requestedDays, corridors.uniqueCalendarDays)
+                        : requestedDays;
+                } else {
+                    wystDays = requestedDays;
+                    srvDays = requestedDays;
+                }
+
+                var effectiveLists = Math.max(1, overlayCount);
+                var listWord = effectiveLists === 1 ? "lista" : "listy/list";
+
+                var splitBreakdownText = "";
+                if (corridors && corridors.hasSeparateCorridors) {
+                    splitBreakdownText = corridors.clusters.map(function(c, idx) {
+                        var cDays = perClusterDays[idx] !== undefined ? perClusterDays[idx] : (c.billableDays || requestedDays);
+                        return "Trasa " + (idx + 1) + ": " + cDays + " " + formatDayWord(cDays);
+                    }).join(" + ");
+                }
+
                 if (selectedService === "wystawki") {
                     if (isWeekPack) {
+                        var wpPln = wystDays * 40;
+                        var wpEur = wystDays * 10;
+                        if (hasDbDays) {
+                            var mainTitleWp = "💰 Koszt (" + weekPackGenitive + "): " + wpPln + " zł (" + wpEur + " €)";
+                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + " zbiórek w bazie × 40 zł / 10 €"];
+                            if (corridors.isMergedSingleCorridor) {
+                                mainTitleWp = "💰 Koszt (korytarz wspólny): " + wpPln + " zł (" + wpEur + " €)";
+                                subPartsWp.push(corridors.totalSavedDays > 0
+                                    ? ("1 wspólna trasa — nakładające się dni liczone raz (oszczędzasz " + corridors.totalSavedDays + " " + formatDayWord(corridors.totalSavedDays) + ")")
+                                    : "1 wspólna trasa dla wybranych sąsiednich rejonów");
+                            } else if (corridors.hasSeparateCorridors) {
+                                mainTitleWp = "💰 Koszt (" + corridors.clustersCount + " osobne trasy): " + wpPln + " zł (" + wpEur + " €)";
+                                subPartsWp.push(splitBreakdownText);
+                            }
+                            subPartsWp.push("Oszczędzasz 20 zł / 5 € na każdym dniu (zamiast 60 zł / 15 €).");
+                            return {
+                                isExact: true,
+                                hasExactDbDays: true,
+                                corridors: corridors,
+                                pln: wpPln,
+                                eur: wpEur,
+                                daysNum: wystDays,
+                                label: wpPln + " zł (" + wpEur + " €) — " + wystDays + " " + formatDayWord(wystDays) + " × 40 zł / 10 €",
+                                mainHtml: mainTitleWp,
+                                subHtml: subPartsWp.join(" • ")
+                            };
+                        }
                         return {
                             isExact: true,
-                            pln: 200,
-                            eur: 50,
-                            daysNum: 5,
-                            label: "40 zł / 10 € za dzień (pakiet tygodniowy, ok. 200 zł / 50 € za 5 dni)",
-                            mainHtml: "💰 Pakiet tygodniowy: 40 zł / 10 € za dzień (ok. 200 zł / 50 € za 5 dni)",
-                            subHtml: "Oszczędzasz 20 zł / 5 € na każdym dniu (zamiast 60 zł / 15 €). Płacisz tylko za faktyczne dni zbiórek w wybranych rejonach."
+                            hasExactDbDays: false,
+                            corridors: corridors,
+                            pln: wpPln,
+                            eur: wpEur,
+                            daysNum: wystDays,
+                            label: "40 zł / 10 € za dzień (" + weekPackGenitive + ", ok. " + wpPln + " zł / " + wpEur + " € za " + wystDays + " dni)",
+                            mainHtml: "💰 " + weekPackTitle + ": 40 zł / 10 € za dzień (ok. " + wpPln + " zł / " + wpEur + " € za " + wystDays + " dni)",
+                            subHtml: "Wybierz rejon z listy powyżej, aby system policzył dokładną liczbę dni zbiórek z bazy • Oszczędzasz 20 zł / 5 € na każdym dniu (zamiast 60 zł / 15 €)."
                         };
                     }
-                    var totalWystPln = daysNum * 60;
-                    var totalWystEur = daysNum * 15;
+
+                    var totalWystPln = wystDays * 60;
+                    var totalWystEur = wystDays * 15;
+                    var singleMain = "💰 Orientacyjny koszt: " + totalWystPln + " zł (" + totalWystEur + " €)";
+                    if (corridors && corridors.isMergedSingleCorridor) {
+                        singleMain = "💰 Orientacyjny koszt (korytarz wspólny): " + totalWystPln + " zł (" + totalWystEur + " €)";
+                    } else if (corridors && corridors.hasSeparateCorridors) {
+                        singleMain = "💰 Orientacyjny koszt (" + corridors.clustersCount + " osobne trasy): " + totalWystPln + " zł (" + totalWystEur + " €)";
+                    }
+                    var singleSubParts = [];
+                    if (corridors && corridors.hasSeparateCorridors) {
+                        singleSubParts.push(splitBreakdownText + " = " + wystDays + " " + formatDayWord(wystDays) + " × 60 zł / 15 €");
+                    } else {
+                        singleSubParts.push(wystDays + " " + formatDayWord(wystDays) + " × 60 zł / 15 € (pojedyncze dni)");
+                    }
+                    if (corridors && corridors.isMergedSingleCorridor) {
+                        singleSubParts.push("1 wspólna trasa dla sąsiednich rejonów");
+                    }
+                    if (wasCapped) {
+                        singleSubParts.push("Wybrany rejon ma mniej dni zbiórek w bazie niż zaznaczono, więc liczono faktyczne dni");
+                    }
+                    singleSubParts.push("W pakiecie na cały tydzień taniej: 40 zł / 10 € za dzień.");
                     return {
                         isExact: true,
+                        hasExactDbDays: hasDbDays,
+                        corridors: corridors,
                         pln: totalWystPln,
                         eur: totalWystEur,
-                        daysNum: daysNum,
+                        daysNum: wystDays,
                         label: totalWystPln + " zł (" + totalWystEur + " €)",
-                        mainHtml: "💰 Orientacyjny koszt: " + totalWystPln + " zł (" + totalWystEur + " €)",
-                        subHtml: daysNum + " " + dayWord + " × 60 zł / 15 € (pojedyncze dni) • W pakiecie na cały tydzień taniej: 40 zł / 10 € za dzień."
+                        mainHtml: singleMain,
+                        subHtml: singleSubParts.join(" • ")
                     };
                 }
 
                 // selectedService === "oba"
-                var effectiveLists = Math.max(1, overlayCount);
                 var wystRatePln = isWeekPack ? 40 : 60;
                 var wystRateEur = isWeekPack ? 10 : 15;
-                var srvRatePln = effectiveLists * 40;
-                var srvRateEur = effectiveLists * 10;
-                var comboDailyPln = wystRatePln + srvRatePln;
-                var comboDailyEur = wystRateEur + srvRateEur;
-                var totalComboPln = daysNum * comboDailyPln;
-                var totalComboEur = daysNum * comboDailyEur;
+                var wystPln = wystDays * wystRatePln;
+                var wystEur = wystDays * wystRateEur;
+                var srvPln = srvDays * effectiveLists * 40;
+                var srvEur = srvDays * effectiveLists * 10;
+                var totalComboPln = wystPln + srvPln;
+                var totalComboEur = wystEur + srvEur;
+
+                var routeLabel = "1 trasa";
+                if (corridors && corridors.isMergedSingleCorridor) {
+                    routeLabel = "korytarz wspólny";
+                } else if (corridors && corridors.hasSeparateCorridors) {
+                    routeLabel = corridors.clustersCount + " osobne trasy";
+                }
 
                 if (isWeekPack) {
+                    if (hasDbDays) {
+                        var comboWpMain = "💰 Koszt (" + weekPackGenitive + ", " + routeLabel + "): " + totalComboPln + " zł (" + totalComboEur + " €)";
+                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + " × 40 zł / 10 € (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × 40 zł / 10 €" + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + ".";
+                        return {
+                            isExact: overlayCount > 0,
+                            hasExactDbDays: true,
+                            corridors: corridors,
+                            pln: totalComboPln,
+                            eur: totalComboEur,
+                            daysNum: wystDays,
+                            label: totalComboPln + " zł (" + totalComboEur + " €) — wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays),
+                            mainHtml: comboWpMain,
+                            subHtml: comboWpSub
+                        };
+                    }
+                    var fallbackDailyPln = 40 + (effectiveLists * 40);
+                    var fallbackDailyEur = 10 + (effectiveLists * 10);
                     return {
                         isExact: overlayCount > 0,
+                        hasExactDbDays: false,
+                        corridors: corridors,
                         pln: totalComboPln,
                         eur: totalComboEur,
-                        daysNum: 5,
-                        label: comboDailyPln + " zł / " + comboDailyEur + " € za dzień (pakiet tygodniowy wystawki + " + effectiveLists + " lista serwisów, ok. " + totalComboPln + " zł / " + totalComboEur + " € za 5 dni)",
-                        mainHtml: "💰 Pakiet tygodniowy (wystawki + serwisy): " + comboDailyPln + " zł / " + comboDailyEur + " € za dzień (ok. " + totalComboPln + " zł / " + totalComboEur + " € za 5 dni)",
-                        subHtml: "40 zł / 10 € wystawki + " + srvRatePln + " zł / " + srvRateEur + " € serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz powyżej") + ") dziennie."
+                        daysNum: wystDays,
+                        label: fallbackDailyPln + " zł / " + fallbackDailyEur + " € za dzień (" + weekPackGenitive + " wystawki + " + effectiveLists + " " + listWord + " serwisów, ok. " + totalComboPln + " zł / " + totalComboEur + " € za " + wystDays + " dni)",
+                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + fallbackDailyPln + " zł / " + fallbackDailyEur + " € za dzień (ok. " + totalComboPln + " zł / " + totalComboEur + " € za " + wystDays + " dni)",
+                        subHtml: "40 zł / 10 € wystawki + " + (effectiveLists * 40) + " zł / " + (effectiveLists * 10) + " € serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz powyżej") + ") dziennie • Wybierz rejon, aby policzyć dokładne dni z bazy."
                     };
                 }
 
+                var comboSingleMain = "💰 Orientacyjny koszt" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + totalComboPln + " zł (" + totalComboEur + " €)";
+                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + " × 60 zł / 15 €" + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × 40 zł / 10 €" + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "") + ".";
                 return {
                     isExact: overlayCount > 0,
+                    hasExactDbDays: hasDbDays,
+                    corridors: corridors,
                     pln: totalComboPln,
                     eur: totalComboEur,
-                    daysNum: daysNum,
+                    daysNum: wystDays,
                     label: totalComboPln + " zł (" + totalComboEur + " €)",
-                    mainHtml: "💰 Orientacyjny koszt: " + totalComboPln + " zł (" + totalComboEur + " €)",
-                    subHtml: daysNum + " " + dayWord + " × " + comboDailyPln + " zł / " + comboDailyEur + " € (60 zł / 15 € wystawki + " + srvRatePln + " zł / " + srvRateEur + " € serwisy" + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + ")."
+                    mainHtml: comboSingleMain,
+                    subHtml: comboSingleSub
                 };
             }
 
-            function updateServiceVisibilityAndPrice() {
+            function updateServiceVisibilityAndPrice(availableList) {
                 if (scheduleBlock) {
                     scheduleBlock.style.display = (selectedService === "rok2027") ? "none" : "block";
                 }
@@ -1793,7 +2683,7 @@
                 if (servicesBlock) {
                     servicesBlock.style.display = (selectedService === "serwisy" || selectedService === "oba") ? "block" : "none";
                 }
-                var est = getEstimateData();
+                var est = getEstimateData(availableList);
                 if (priceMainEl) priceMainEl.innerHTML = est.mainHtml;
                 if (priceSubEl) priceSubEl.innerHTML = est.subHtml;
             }
@@ -1804,9 +2694,8 @@
                     btn.classList.add("active");
                     selectedService = btn.getAttribute("data-service") || "wystawki";
                     clearError();
-                    updateServiceVisibilityAndPrice();
                     pruneSelectedRegionsToCurrentWeek();
-                    renderRegionsList();
+                    refreshRegionSelectionUI();
                 });
             });
 
@@ -1893,12 +2782,38 @@
                     return;
                 }
 
-                var whenText = selectedWhenLabel;
+                var activeWeeks = getActiveSelectedWeeks();
+                var weeksCount = activeWeeks.length;
+                var whenText = activeWeeks.map(function(w) { return w.fullLabel; }).join(", ");
                 var est = getEstimateData();
                 var serviceName = SERVICE_LABELS[selectedService] || SERVICE_LABELS.wystawki;
-                var daysText = (selectedService === "rok2027")
-                    ? "Cały rok 2027"
-                    : (selectedDays === "tydzien" ? "Cały tydzień (5 dni)" : (est.daysNum + (est.daysNum === 1 ? " dzień" : " dni")));
+                var daysText = "";
+                if (selectedService === "rok2027") {
+                    daysText = "Cały rok 2027";
+                } else if (selectedDays === "tydzien") {
+                    if (est.hasExactDbDays) {
+                        daysText = (weeksCount === 1 ? "Cały tydzień" : ("Całe wybrane tygodnie (" + weeksCount + " tyg.)")) +
+                            " — " + est.daysNum + " " + formatDayWord(est.daysNum) + " zbiórek w bazie";
+                    } else {
+                        daysText = (weeksCount === 1)
+                            ? "Cały tydzień (5 dni)"
+                            : ("Całe wybrane tygodnie (" + weeksCount + " tyg. / ok. " + est.daysNum + " dni)");
+                    }
+                } else {
+                    daysText = est.daysNum + " " + formatDayWord(est.daysNum);
+                }
+
+                var corridorInfoText = "";
+                if (needsRegions && selectedService !== "rok2027" && est.corridors && est.corridors.clustersCount > 0) {
+                    if (est.corridors.isMergedSingleCorridor) {
+                        corridorInfoText = "Korytarz wspólny (1 wspólna trasa" +
+                            (est.corridors.totalBillableDays > 0 ? ", " + est.corridors.totalBillableDays + " " + formatDayWord(est.corridors.totalBillableDays) + " zbiórek w bazie" : "") + ")";
+                    } else if (est.corridors.hasSeparateCorridors) {
+                        corridorInfoText = est.corridors.clustersCount + " osobne trasy: " + est.corridors.clusters.map(function(c, i) {
+                            return "Trasa " + (i + 1) + ": " + c.names.join(" + ") + (c.billableDays > 0 ? " (" + c.billableDays + " " + formatDayWord(c.billableDays) + ")" : "");
+                        }).join("; ");
+                    }
+                }
 
                 var regionsArr = [];
                 selectedRegions.forEach(function(reg) {
@@ -1916,11 +2831,14 @@
                 if (needsRegions && regionsText) {
                     msgLines.push("Wybrane rejony (" + selectedRegions.size + "): " + regionsText);
                 }
+                if (corridorInfoText) {
+                    msgLines.push("Układ tras: " + corridorInfoText);
+                }
                 if (needsOverlays) {
                     msgLines.push("Serwisy (" + selectedCountry + "): " + overlaysText);
                 }
                 if (selectedService !== "rok2027") {
-                    msgLines.push("Termin: " + whenText);
+                    msgLines.push((weeksCount > 1 ? "Terminy (" + weeksCount + " tyg.): " : "Termin: ") + whenText);
                     msgLines.push("Liczba dni: " + daysText);
                 }
                 msgLines.push("Orientacyjny koszt: " + est.label);
@@ -1957,11 +2875,12 @@
                     mapAddon: needsOverlays,
                     paypalFee: 0,
                     regions: payloadRegions,
-                    weeks: (selectedService === "rok2027") ? ["Pakiet roczny 2027"] : [whenText + " (" + daysText + ")"],
+                    weeks: (selectedService === "rok2027") ? ["Pakiet roczny 2027"] : activeWeeks.map(function(w) { return w.fullLabel; }),
                     isRegularCustomer: false,
                     loyaltyClientId: "",
                     rawSummary: "Szybkie zamówienie ze strony głównej (" + channel.toUpperCase() + ") | " + serviceName +
                         (needsRegions ? (" | Rejony: " + regionsText) : "") +
+                        (corridorInfoText ? (" | Układ tras: " + corridorInfoText) : "") +
                         (needsOverlays ? (" | Serwisy (" + selectedCountry + "): " + overlaysText) : "") +
                         " | Termin: " + whenText + " (" + daysText + ")" +
                         (notesVal ? (" | Uwagi: " + notesVal) : "") +
@@ -2051,7 +2970,7 @@
                         isApiLoading = false;
                         renderWeekButtons();
                         pruneSelectedRegionsToCurrentWeek();
-                        renderRegionsList();
+                        refreshRegionSelectionUI();
                     });
             }
 
