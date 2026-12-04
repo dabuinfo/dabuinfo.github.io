@@ -91,16 +91,30 @@
           "offers": [
             {
               "@type": "Offer",
+              "price": "60.00",
+              "priceCurrency": "PLN",
+              "description": "Pojedyncze terminy wywozu Sperrmüll (1 dzień, Polska)",
+              "url": "https://dabu-info.com/kalendarz.html"
+            },
+            {
+              "@type": "Offer",
+              "price": "15.00",
+              "priceCurrency": "EUR",
+              "description": "Einzeltermine für Sperrmüll (1 Tag, Europa)",
+              "url": "https://dabu-info.com/kalendarz.html"
+            },
+            {
+              "@type": "Offer",
               "price": "40.00",
               "priceCurrency": "PLN",
-              "description": "Dostęp do terminów wywozu lub bazy serwisów na 1 dzień (Polska)",
+              "description": "Pakiet tygodniowy Sperrmüll lub mapa serwisów na 1 dzień (Polska)",
               "url": "https://dabu-info.com/zestaw.html"
             },
             {
               "@type": "Offer",
               "price": "10.00",
               "priceCurrency": "EUR",
-              "description": "Tageszugang zu Sperrmüll-Terminen oder B2B-Datenbanken (Europa)",
+              "description": "Wochenpaket Sperrmüll oder B2B-Servicekarte pro Tag (Europa)",
               "url": "https://dabu-info.com/zestaw.html"
             }
           ]
@@ -827,7 +841,7 @@
         </div>
 
         <div class="trust-pills">
-            <div class="trust-pill">💰 <strong>Od 40 zł / 10 € za dzień</strong> (bez abonamentu)</div>
+            <div class="trust-pill">💰 <strong>60 zł / 15 €</strong> (pojedynczy dzień) • <strong>40 zł / 10 €</strong> (cały tydzień / serwisy)</div>
             <div class="trust-pill">📍 <strong>Gotowe ulice w telefonie</strong> (klikasz i jedziesz)</div>
             <div class="trust-pill">💳 <strong>Płatność:</strong> BLIK, przelew lub PayPal</div>
         </div>
@@ -907,13 +921,13 @@
                         <button type="button" class="qo-day-btn active" data-days="2">2 dni</button>
                         <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                         <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
-                        <button type="button" class="qo-day-btn" data-days="5+">5+ dni</button>
+                        <button type="button" class="qo-day-btn" data-days="tydzien">Cały tydzień (taniej)</button>
                     </div>
                 </div>
 
                 <div class="qo-price-box" id="qoPriceBox">
-                    <div class="qo-price-main" id="qoPriceMain">💰 Orientacyjny koszt: 80 zł (20 €)</div>
-                    <div class="qo-price-sub" id="qoPriceSub">2 dni × 40 zł / 10 € • Płacisz (BLIK / przelew / PayPal) dopiero po potwierdzeniu dostępnych terminów.</div>
+                    <div class="qo-price-main" id="qoPriceMain">💰 Orientacyjny koszt: 120 zł (30 €)</div>
+                    <div class="qo-price-sub" id="qoPriceSub">2 dni × 60 zł / 15 € (pojedyncze dni) • W pakiecie na cały tydzień taniej: 40 zł / 10 € za dzień. Płacisz dopiero po potwierdzeniu terminów.</div>
                 </div>
 
                 <div class="qo-inputs-grid">
@@ -1091,39 +1105,72 @@
                     };
                 }
 
-                var ratePln = (selectedService === "oba") ? 80 : 40;
-                var rateEur = (selectedService === "oba") ? 20 : 10;
-                var rateDetail = (selectedService === "oba")
-                    ? "80 zł / 20 € dziennie (40 zł wystawki + 40 zł mapa serwisów)"
-                    : "40 zł / 10 € za dzień";
+                var isWeekPack = (selectedDays === "tydzien");
+                var daysNum = isWeekPack ? 5 : (parseInt(selectedDays, 10) || 2);
+                var dayWord = daysNum === 1 ? "dzień" : "dni";
 
-                if (selectedDays === "5+") {
-                    var minPln = 5 * ratePln;
-                    var minEur = 5 * rateEur;
+                if (selectedService === "serwisy") {
+                    var totalSrvPln = daysNum * 40;
+                    var totalSrvEur = daysNum * 10;
+                    var srvDesc = isWeekPack ? "5 dni (cały tydzień)" : (daysNum + " " + dayWord);
                     return {
-                        isExact: false,
-                        pln: minPln,
-                        eur: minEur,
-                        daysNum: 5,
-                        label: "od " + minPln + " zł (" + minEur + " €) — wycena indywidualna",
-                        mainHtml: "💰 Orientacyjny koszt: od " + minPln + " zł (" + minEur + " €) — wycena indywidualna",
-                        subHtml: "Dla 5+ dni (" + rateDetail + ") przygotujemy dopasowaną wycenę. Płacisz dopiero po potwierdzeniu terminów."
+                        isExact: true,
+                        pln: totalSrvPln,
+                        eur: totalSrvEur,
+                        daysNum: daysNum,
+                        label: totalSrvPln + " zł (" + totalSrvEur + " €)",
+                        mainHtml: "💰 Orientacyjny koszt: " + totalSrvPln + " zł (" + totalSrvEur + " €)",
+                        subHtml: srvDesc + " × 40 zł / 10 € za dzień (1 kraj i 1 lista serwisów) • Płacisz dopiero po potwierdzeniu."
                     };
                 }
 
-                var daysNum = parseInt(selectedDays, 10) || 2;
-                var totalPln = daysNum * ratePln;
-                var totalEur = daysNum * rateEur;
-                var dayWord = daysNum === 1 ? "dzień" : "dni";
+                if (selectedService === "wystawki") {
+                    if (isWeekPack) {
+                        return {
+                            isExact: true,
+                            pln: 200,
+                            eur: 50,
+                            daysNum: 5,
+                            label: "40 zł / 10 € za dzień (pakiet tygodniowy, ok. 200 zł / 50 € za 5 dni)",
+                            mainHtml: "💰 Pakiet tygodniowy: 40 zł / 10 € za dzień (ok. 200 zł / 50 € za 5 dni)",
+                            subHtml: "Oszczędzasz 20 zł / 5 € na każdym dniu (zamiast 60 zł / 15 €). Płacisz tylko za faktyczne dni zbiórek — po potwierdzeniu terminów."
+                        };
+                    }
+                    var totalWystPln = daysNum * 60;
+                    var totalWystEur = daysNum * 15;
+                    return {
+                        isExact: true,
+                        pln: totalWystPln,
+                        eur: totalWystEur,
+                        daysNum: daysNum,
+                        label: totalWystPln + " zł (" + totalWystEur + " €)",
+                        mainHtml: "💰 Orientacyjny koszt: " + totalWystPln + " zł (" + totalWystEur + " €)",
+                        subHtml: daysNum + " " + dayWord + " × 60 zł / 15 € (pojedyncze dni) • W pakiecie na cały tydzień taniej: 40 zł / 10 € za dzień. Płacisz dopiero po potwierdzeniu terminów."
+                    };
+                }
 
+                if (isWeekPack) {
+                    return {
+                        isExact: true,
+                        pln: 400,
+                        eur: 100,
+                        daysNum: 5,
+                        label: "80 zł / 20 € za dzień (pakiet tygodniowy wystawki + serwisy, ok. 400 zł / 100 € za 5 dni)",
+                        mainHtml: "💰 Pakiet tygodniowy (wystawki + serwisy): 80 zł / 20 € za dzień (ok. 400 zł / 100 € za 5 dni)",
+                        subHtml: "40 zł / 10 € wystawki (pakiet tygodniowy) + 40 zł / 10 € mapa serwisów dziennie • Płacisz dopiero po potwierdzeniu terminów."
+                    };
+                }
+
+                var totalComboPln = daysNum * 100;
+                var totalComboEur = daysNum * 25;
                 return {
                     isExact: true,
-                    pln: totalPln,
-                    eur: totalEur,
+                    pln: totalComboPln,
+                    eur: totalComboEur,
                     daysNum: daysNum,
-                    label: totalPln + " zł (" + totalEur + " €)",
-                    mainHtml: "💰 Orientacyjny koszt: " + totalPln + " zł (" + totalEur + " €)",
-                    subHtml: daysNum + " " + dayWord + " × " + rateDetail + " • Płacisz (BLIK / przelew / PayPal) dopiero po potwierdzeniu dostępnych terminów."
+                    label: totalComboPln + " zł (" + totalComboEur + " €)",
+                    mainHtml: "💰 Orientacyjny koszt: " + totalComboPln + " zł (" + totalComboEur + " €)",
+                    subHtml: daysNum + " " + dayWord + " × 100 zł / 25 € (60 zł / 15 € wystawki + 40 zł / 10 € serwisy) • W pakiecie tygodniowym taniej: 80 zł / 20 € za dzień."
                 };
             }
 
@@ -1213,7 +1260,7 @@
                 var areaText = areaVal || "Dobierzcie najlepszą trasę";
                 var daysText = (selectedService === "rok2027")
                     ? "Cały rok 2027"
-                    : (selectedDays === "5+" ? "5+ dni" : (est.daysNum + (est.daysNum === 1 ? " dzień" : " dni")));
+                    : (selectedDays === "tydzien" ? "Cały tydzień (5 dni)" : (est.daysNum + (est.daysNum === 1 ? " dzień" : " dni")));
 
                 var orderId = buildOrderId();
 
