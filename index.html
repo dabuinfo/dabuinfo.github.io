@@ -1057,6 +1057,43 @@
             font-size: 0.84rem;
             line-height: 1.45;
         }
+        .qo-proposed-rate-box {
+            margin-top: 12px;
+            padding: 11px 13px;
+            background: #0b1017;
+            border: 1.5px solid #2c3b4f;
+            border-radius: 10px;
+        }
+        .qo-proposed-rate-row {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+        }
+        .qo-proposed-rate-row .qo-input {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            flex: 1;
+        }
+        .qo-proposed-rate-unit {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 13px;
+            background: #141c27;
+            border: 1.5px solid #2c3b4f;
+            border-left: none;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            color: #facc15;
+            font-weight: 800;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .qo-proposed-rate-hint {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: #9fb0c4;
+            line-height: 1.4;
+        }
 
         /* SEPARATOR NAD KARTAMI SAMODZIELNEGO WYBORU */
         .self-service-heading {
@@ -1190,7 +1227,7 @@
 
             <!-- KROK 2: TERMIN, REJON DOCELOWY, SERWISY I CENA -->
             <div class="qo-step">
-                <span class="qo-step-label">2. Wybierz termin, rejon docelowy i kontakt</span>
+                <span class="qo-step-label" id="qoStep2Label">2. Wybierz termin, rejon docelowy i kontakt</span>
 
                 <div id="qoScheduleBlock">
                     <span class="qo-sub-label">Wybierz tydzień lub kilka tygodni (możesz zaznaczyć więcej niż jeden):</span>
@@ -1208,7 +1245,7 @@
 
                 <!-- WYBÓR DOCELOWEGO REJONU (WYŁĄCZNIE Z DOSTĘPNYCH W WYBRANYM TYGODNIU) -->
                 <div id="qoRegionsBlock" style="margin-top: 14px;">
-                    <span class="qo-sub-label" style="margin-top: 0;">Wybierz docelowy rejon z dostępnych w wybranych tygodniach (obowiązkowe):</span>
+                    <span class="qo-sub-label" id="qoRegionsSubLabel" style="margin-top: 0;">Wybierz docelowy rejon z dostępnych w wybranych tygodniach (obowiązkowe):</span>
                     <div class="qo-selected-tags" id="qoSelectedRegionsTags"></div>
                     <div class="qo-corridor-summary" id="qoCorridorSummary" style="display: none;"></div>
                     <div class="qo-nearby-box" id="qoNearbyBox" style="display: none;"></div>
@@ -1217,7 +1254,7 @@
                         <div class="qo-region-status" id="qoRegionStatus">⏳ Ładowanie dostępnych rejonów na wybrany tydzień...</div>
                         <div class="qo-regions-list notranslate" translate="no" id="qoRegionsList"></div>
                     </div>
-                    <div class="qo-responsibility-note">
+                    <div class="qo-responsibility-note" id="qoResponsibilityNote">
                         ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. Sąsiadujące ze sobą rejony łączą się automatycznie w jeden korytarz wspólny (nakładające się dni liczone są tylko raz).
                     </div>
                 </div>
@@ -1243,6 +1280,15 @@
                         <button type="button" class="qo-overlay-btn" data-overlay="Wacker Neuson">🏗️ Wacker Neuson</button>
                         <button type="button" class="qo-overlay-btn" data-overlay="Kringloop (NL/BE)">🏬 Kringloop (NL/BE)</button>
                     </div>
+                </div>
+
+                <div id="qoProposedRateBlock" class="qo-proposed-rate-box" style="display: none;">
+                    <label class="qo-sub-label" for="qoProposedRateInput" style="margin-top: 0;">💡 Twoja propozycja ceny za 1 dzień wywozu w 2027 r. (opcjonalnie):</label>
+                    <div class="qo-proposed-rate-row">
+                        <input type="number" id="qoProposedRateInput" class="qo-input" min="0" step="0.5" placeholder="np. 10 (lub zostaw puste — wycenimy indywidualnie)">
+                        <span class="qo-proposed-rate-unit" id="qoProposedRateUnit">zł / dzień</span>
+                    </div>
+                    <div class="qo-proposed-rate-hint">Opcjonalnie podaj proponowaną stawkę za dzień — automatycznie przeliczymy ją w wysyłanej do nas wiadomości (na stronie nie pokazujemy sztywnych cen rocznych).</div>
                 </div>
 
                 <div class="qo-price-box" id="qoPriceBox">
@@ -1272,7 +1318,7 @@
                     <button type="button" class="qo-send-btn qo-btn-sms" id="btnQoSms">📱 Wyślij SMS</button>
                     <button type="button" class="qo-send-btn qo-btn-direct" id="btnQoDirect">📩 Wyślij zgłoszenie ze strony</button>
                 </div>
-                <p class="qo-contact-hint">Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.</p>
+                <p class="qo-contact-hint" id="qoContactHint">Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.</p>
 
                 <div class="qo-success-box" id="qoSuccessBox">
                     <div class="qo-success-title" id="qoSuccessId">Zgłoszenie zostało zapisane!</div>
@@ -1479,6 +1525,17 @@
             var isApiLoading = true;
             var weeksOptions = [];
 
+            var annual2027DaysMap = {};
+            var isAnnual2027Loaded = false;
+            var isAnnual2027Loading = true;
+            var ANNUAL_2027_ALIASES = {
+                "bitburg-prüm": "eifelkreis bitburg-prüm",
+                "rendsburg-eckenförde": "rendsburg-eckernförde"
+            };
+            var qoUserLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
+            var qoIsPolish = (qoUserLang === "pl");
+            var qoCurrencySymbol = qoIsPolish ? "zł" : "€";
+
             var SERVICE_LABELS = {
                 wystawki: "Wystawki w Niemczech (Sperrmüll)",
                 serwisy: "Serwisy i sklepy po drodze",
@@ -1486,21 +1543,28 @@
                 rok2027: "Pakiet roczny 2027"
             };
 
+            var step2LabelEl = document.getElementById("qoStep2Label");
             var scheduleBlock = document.getElementById("qoScheduleBlock");
             var weeksRow = document.getElementById("qoWeeksRow");
             var weekPackBtn = document.getElementById("qoWeekPackBtn");
             var regionsBlock = document.getElementById("qoRegionsBlock");
+            var regionsSubLabelEl = document.getElementById("qoRegionsSubLabel");
             var selectedTagsEl = document.getElementById("qoSelectedRegionsTags");
             var corridorSummaryEl = document.getElementById("qoCorridorSummary");
             var nearbyBoxEl = document.getElementById("qoNearbyBox");
             var regionSearchInput = document.getElementById("qoRegionSearch");
             var regionStatusEl = document.getElementById("qoRegionStatus");
             var regionsListEl = document.getElementById("qoRegionsList");
+            var responsibilityNoteEl = document.getElementById("qoResponsibilityNote");
             var servicesBlock = document.getElementById("qoServicesBlock");
+            var proposedRateBlock = document.getElementById("qoProposedRateBlock");
+            var proposedRateInput = document.getElementById("qoProposedRateInput");
+            var proposedRateUnitEl = document.getElementById("qoProposedRateUnit");
             var priceMainEl = document.getElementById("qoPriceMain");
             var priceSubEl = document.getElementById("qoPriceSub");
             var contactInput = document.getElementById("qoContact");
             var notesInput = document.getElementById("qoNotes");
+            var contactHintEl = document.getElementById("qoContactHint");
             var errorBox = document.getElementById("qoErrorMsg");
             var successBox = document.getElementById("qoSuccessBox");
             var successIdEl = document.getElementById("qoSuccessId");
@@ -1510,6 +1574,21 @@
             var btnWa = document.getElementById("btnQoWhatsApp");
             var btnSms = document.getElementById("btnQoSms");
             var btnDirect = document.getElementById("btnQoDirect");
+
+            if (proposedRateUnitEl) {
+                proposedRateUnitEl.textContent = qoCurrencySymbol + " / dzień";
+            }
+            if (proposedRateInput) {
+                proposedRateInput.addEventListener("input", function() {
+                    clearError();
+                    updateServiceVisibilityAndPrice();
+                });
+            }
+
+            function cleanAnnual2027Key(str) {
+                var norm = cleanNameForCompare(str);
+                return ANNUAL_2027_ALIASES[norm] || norm;
+            }
 
             function rawCleanName(str) {
                 return (str || "").toLowerCase().replace(/[\u2010-\u2015\-]/g, "-").replace(/\s+/g, " ").trim();
@@ -1908,15 +1987,63 @@
 
             function getCurrentAvailableRegions() {
                 if (selectedService === "rok2027") {
-                    return REGION_2027_LIST.map(function(item) {
-                        return {
-                            key: cleanNameForCompare(item.name),
+                    if (isAnnual2027Loading) return [];
+
+                    var known2027Map = new Map();
+                    REGION_2027_LIST.forEach(function(item) {
+                        var k = cleanAnnual2027Key(item.name);
+                        known2027Map.set(k, {
+                            key: k,
                             name: item.name,
-                            land: item.land,
+                            land: item.land || ""
+                        });
+                    });
+
+                    if (isAnnual2027Loaded && annual2027DaysMap && Object.keys(annual2027DaysMap).length > 0) {
+                        var live2027Map = new Map();
+                        Object.keys(annual2027DaysMap).forEach(function(rawKey) {
+                            var dni = Number(annual2027DaysMap[rawKey]) || 0;
+                            if (dni <= 0) return;
+
+                            var cleanKey = cleanAnnual2027Key(rawKey);
+                            var known = known2027Map.get(cleanKey);
+                            var displayName = known ? known.name : formatNazwaRejonu(rawKey);
+                            var land = known ? known.land : "";
+
+                            if (!live2027Map.has(cleanKey)) {
+                                live2027Map.set(cleanKey, {
+                                    key: cleanKey,
+                                    name: displayName,
+                                    land: land,
+                                    annualDays: dni,
+                                    dates: new Set(),
+                                    hasParsedDates: false,
+                                    searchText: (displayName + " " + land + " " + rawKey).toLowerCase()
+                                });
+                            } else {
+                                var exAnnual = live2027Map.get(cleanKey);
+                                if (dni > exAnnual.annualDays) exAnnual.annualDays = dni;
+                            }
+                        });
+
+                        return Array.from(live2027Map.values()).sort(function(a, b) {
+                            return a.name.localeCompare(b.name, "pl", { sensitivity: "base" });
+                        });
+                    }
+
+                    return REGION_2027_LIST.map(function(item) {
+                        var k = cleanAnnual2027Key(item.name);
+                        return {
+                            key: k,
+                            name: item.name,
+                            land: item.land || "",
+                            annualDays: 0,
                             dates: new Set(),
                             hasParsedDates: false,
                             searchText: (item.name + " " + item.land).toLowerCase()
                         };
+                    }).sort(function(a, b) {
+                        return a.name.localeCompare(b.name, "pl", { sensitivity: "base" });
                     });
                 }
 
@@ -2131,8 +2258,94 @@
                 return '<span class="notranslate" translate="no">' + escapeHtml(name) + '</span>';
             }
 
+            function getAnnual2027Summary(availableList) {
+                var list = availableList || getCurrentAvailableRegions();
+                var byKey = new Map();
+                list.forEach(function(r) { byKey.set(r.key, r); });
+
+                var totalAnnualDays = 0;
+                var perRegionDays = [];
+                selectedRegions.forEach(function(reg, k) {
+                    var avail = byKey.get(k);
+                    var dni = (avail && avail.annualDays) ? Number(avail.annualDays) : 0;
+                    totalAnnualDays += dni;
+                    perRegionDays.push({
+                        key: k,
+                        name: (avail && avail.name) || reg.name,
+                        days: dni
+                    });
+                });
+
+                var rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(",", ".") : "";
+                var parsedProposed = rawProposed !== "" ? parseFloat(rawProposed) : NaN;
+                var isInvalid = rawProposed !== "" && (isNaN(parsedProposed) || parsedProposed <= 0);
+                var hasProposedRate = !isNaN(parsedProposed) && parsedProposed > 0;
+
+                var fmtMoney = function(v) {
+                    return Number(v).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                };
+
+                var proposedRateStr = "";
+                var proposedTotalVal = 0;
+                var proposedTotalStr = "";
+                var perRegionCalcBreakdown = [];
+
+                if (hasProposedRate) {
+                    proposedRateStr = fmtMoney(parsedProposed) + " " + qoCurrencySymbol + "/dzień";
+                    if (totalAnnualDays > 0) {
+                        proposedTotalVal = Math.round(parsedProposed * totalAnnualDays * 100) / 100;
+                        proposedTotalStr = fmtMoney(proposedTotalVal) + " " + qoCurrencySymbol;
+                        perRegionCalcBreakdown = perRegionDays.map(function(item) {
+                            var sub = Math.round(item.days * parsedProposed * 100) / 100;
+                            return item.name + ": " + item.days + " " + formatDayWord(item.days) + " × " + fmtMoney(parsedProposed) + " " + qoCurrencySymbol + " = " + fmtMoney(sub) + " " + qoCurrencySymbol;
+                        });
+                    }
+                }
+
+                return {
+                    totalAnnualDays: totalAnnualDays,
+                    perRegionDays: perRegionDays,
+                    isInvalid: isInvalid,
+                    hasProposedRate: hasProposedRate,
+                    parsedProposed: parsedProposed,
+                    proposedRateStr: proposedRateStr,
+                    proposedTotalVal: proposedTotalVal,
+                    proposedTotalStr: proposedTotalStr,
+                    perRegionCalcBreakdown: perRegionCalcBreakdown
+                };
+            }
+
             function renderCorridorAndNearbyUI(availableList) {
-                var hideAll = (selectedService === "rok2027" || selectedService === "serwisy" || !isApiLoaded || selectedRegions.size === 0);
+                if (selectedService === "rok2027") {
+                    if (nearbyBoxEl) {
+                        nearbyBoxEl.style.display = "none";
+                        nearbyBoxEl.innerHTML = "";
+                    }
+                    if (!corridorSummaryEl) return;
+                    if (selectedRegions.size === 0 || isAnnual2027Loading) {
+                        corridorSummaryEl.style.display = "none";
+                        corridorSummaryEl.innerHTML = "";
+                        return;
+                    }
+                    var annualSummary = getAnnual2027Summary(availableList);
+                    corridorSummaryEl.className = "qo-corridor-summary is-single";
+                    var annualTitle = "📆 Wybrane rejony roczne 2027 (" + selectedRegions.size + " rej.";
+                    if (annualSummary.totalAnnualDays > 0) {
+                        annualTitle += ", łącznie <strong>" + annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + "</strong> w 2027 r.";
+                    }
+                    annualTitle += ")";
+                    var annualListHtml = annualSummary.perRegionDays.map(function(item) {
+                        var nHtml = wrapNoTranslateName(item.name);
+                        return item.days > 0 ? (nHtml + " (<strong>" + item.days + " " + formatDayWord(item.days) + "</strong>)") : nHtml;
+                    }).join(", ");
+                    corridorSummaryEl.innerHTML =
+                        '<div class="qo-corridor-title">' + annualTitle + "</div>" +
+                        '<div class="qo-corridor-meta">' + annualListHtml + "</div>";
+                    corridorSummaryEl.style.display = "block";
+                    return;
+                }
+
+                var hideAll = (selectedService === "serwisy" || !isApiLoaded || selectedRegions.size === 0);
                 if (hideAll) {
                     if (corridorSummaryEl) {
                         corridorSummaryEl.style.display = "none";
@@ -2292,6 +2505,7 @@
 
             function pruneSelectedRegionsToCurrentWeek() {
                 if (selectedService === "serwisy") return;
+                if (selectedService === "rok2027" && isAnnual2027Loading) return;
                 if (selectedService !== "rok2027" && !isApiLoaded) return;
                 var validKeys = new Set(getCurrentAvailableRegions().map(function(r) { return r.key; }));
                 var changed = false;
@@ -2340,7 +2554,13 @@
                     : list;
 
                 if (selectedService === "rok2027") {
-                    regionStatusEl.textContent = "🟢 Rejony całoroczne 2027 (" + filtered.length + ") — kliknij, aby wybrać do indywidualnej wyceny:";
+                    if (isAnnual2027Loading) {
+                        regionStatusEl.textContent = "⏳ Ładowanie dostępnych rejonów na cały rok 2027 z bazy...";
+                    } else if (isAnnual2027Loaded) {
+                        regionStatusEl.textContent = "🟢 Dostępne rejony na cały rok 2027 (" + filtered.length + ") — przy każdym widzisz liczbę dni zbiórek w 2027 r.:";
+                    } else {
+                        regionStatusEl.textContent = "🟢 Rejony roczne 2027 (" + filtered.length + ") — kliknij, aby wybrać do indywidualnej wyceny:";
+                    }
                 } else if (isApiLoading) {
                     regionStatusEl.textContent = "⏳ Ładowanie dostępnych rejonów na wybrany tydzień...";
                 } else if (!isApiLoaded) {
@@ -2372,10 +2592,12 @@
                     return;
                 }
 
-                if (filtered.length === 0 && !isApiLoading) {
+                if (filtered.length === 0 && !isApiLoading && !(selectedService === "rok2027" && isAnnual2027Loading)) {
                     var emptyInfo = document.createElement("div");
                     emptyInfo.style.cssText = "font-size:0.84rem; color:#94a3b8; padding:4px 2px;";
-                    emptyInfo.textContent = "Brak dopasowanego rejonu w tym tygodniu — sprawdź inny tydzień powyżej lub wyczyść wyszukiwarkę.";
+                    emptyInfo.textContent = (selectedService === "rok2027")
+                        ? "Brak dopasowanego rejonu w ofercie rocznej 2027 — wyczyść wyszukiwarkę, aby zobaczyć wszystkie dostępne powiaty."
+                        : "Brak dopasowanego rejonu w tym tygodniu — sprawdź inny tydzień powyżej lub wyczyść wyszukiwarkę.";
                     regionsListEl.appendChild(emptyInfo);
                     return;
                 }
@@ -2405,10 +2627,13 @@
                         btn.appendChild(landSpan);
                     }
 
-                    if (selectedService !== "rok2027" && item.dates && item.dates.size > 0) {
+                    var displayDaysCount = (selectedService === "rok2027")
+                        ? (item.annualDays || 0)
+                        : (item.dates ? item.dates.size : 0);
+                    if (displayDaysCount > 0) {
                         var daysSpan = document.createElement("span");
                         daysSpan.className = "qo-region-days";
-                        daysSpan.textContent = "• " + item.dates.size + " " + formatDayWord(item.dates.size);
+                        daysSpan.textContent = "• " + displayDaysCount + " " + formatDayWord(displayDaysCount);
                         btn.appendChild(daysSpan);
                     }
 
@@ -2434,16 +2659,28 @@
 
             function getEstimateData(availableList) {
                 if (selectedService === "rok2027") {
+                    var annualSummary = getAnnual2027Summary(availableList);
+                    var mainAnnual = "📆 Pakiet roczny 2027";
+                    if (annualSummary.totalAnnualDays > 0) {
+                        mainAnnual += " (" + annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + " łącznie)";
+                    }
+                    mainAnnual += " — indywidualna wycena";
+                    if (annualSummary.hasProposedRate) {
+                        mainAnnual += " (Twoja propozycja: " + annualSummary.proposedRateStr + ")";
+                    }
                     return {
                         isExact: false,
-                        hasExactDbDays: false,
+                        hasExactDbDays: annualSummary.totalAnnualDays > 0,
                         corridors: null,
+                        annualSummary: annualSummary,
                         pln: 0,
                         eur: 0,
-                        daysNum: 0,
-                        label: "Do indywidualnej wyceny (pakiet roczny 2027)",
-                        mainHtml: "📆 Pakiet roczny 2027 — indywidualna wycena (bez sztywnych cen)",
-                        subHtml: 'Standardowe ceny podstawowe to 60 zł / 15 € (poj. dzień) lub 40 zł / 10 € (pakiet tyg.), a pakiet roczny wyceniamy indywidualnie — możesz podać swoją propozycję stawki za dzień w uwagach lub na stronie 2027. <a href="https://dabu-info.com/2027.html">Sprawdź liczbę dni każdego rejonu i wyślij do wyceny »</a>'
+                        daysNum: annualSummary.totalAnnualDays,
+                        label: annualSummary.hasProposedRate
+                            ? ("Do indywidualnej wyceny (propozycja: " + annualSummary.proposedRateStr + ")")
+                            : "Do indywidualnej wyceny (pakiet roczny 2027)",
+                        mainHtml: mainAnnual,
+                        subHtml: 'Standardowe ceny podstawowe to 60 zł / 15 € (poj. dzień) lub 40 zł / 10 € (pakiet tyg.), a pakiet roczny wyceniamy indywidualnie — wpisz opcjonalną stawkę powyżej lub <a href="https://dabu-info.com/2027.html">otwórz dedykowany formularz 2027 »</a>'
                     };
                 }
 
@@ -2675,19 +2912,54 @@
             }
 
             function updateServiceVisibilityAndPrice(availableList) {
+                var isAnnual = (selectedService === "rok2027");
+                var isSrvOnly = (selectedService === "serwisy");
+
+                if (step2LabelEl) {
+                    if (isAnnual) {
+                        step2LabelEl.textContent = "2. Wybierz rejony na cały rok 2027 i kontakt";
+                    } else if (isSrvOnly) {
+                        step2LabelEl.textContent = "2. Wybierz termin, listy serwisów i kontakt";
+                    } else {
+                        step2LabelEl.textContent = "2. Wybierz termin, rejon docelowy i kontakt";
+                    }
+                }
                 if (scheduleBlock) {
-                    scheduleBlock.style.display = (selectedService === "rok2027") ? "none" : "block";
+                    scheduleBlock.style.display = isAnnual ? "none" : "block";
                 }
                 if (regionsBlock) {
-                    regionsBlock.style.display = (selectedService === "serwisy") ? "none" : "block";
+                    regionsBlock.style.display = isSrvOnly ? "none" : "block";
+                }
+                if (regionsSubLabelEl) {
+                    regionsSubLabelEl.textContent = isAnnual
+                        ? "Wybierz rejony dostępne w pakiecie rocznym 2027 (obowiązkowe):"
+                        : "Wybierz docelowy rejon z dostępnych w wybranych tygodniach (obowiązkowe):";
+                }
+                if (regionSearchInput) {
+                    regionSearchInput.placeholder = isAnnual
+                        ? "🔍 Szukaj wśród dostępnych rejonów rocznych 2027 (wpisz powiat, miasto lub land)..."
+                        : "🔍 Szukaj wśród dostępnych rejonów (wpisz miasto, powiat lub land)...";
+                }
+                if (responsibilityNoteEl) {
+                    responsibilityNoteEl.innerHTML = isAnnual
+                        ? 'ℹ️ <strong>Rejony na cały rok 2027 wybierasz samodzielnie z dostępnych w bazie</strong> — pakiet roczny wyceniamy indywidualnie (bez pokazywania sztywnych kwot). Poniżej możesz opcjonalnie wpisać swoją propozycję ceny za 1 dzień.'
+                        : 'ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. Sąsiadujące ze sobą rejony łączą się automatycznie w jeden korytarz wspólny (nakładające się dni liczone są tylko raz).';
                 }
                 if (servicesBlock) {
-                    servicesBlock.style.display = (selectedService === "serwisy" || selectedService === "oba") ? "block" : "none";
+                    servicesBlock.style.display = (isSrvOnly || selectedService === "oba") ? "block" : "none";
+                }
+                if (proposedRateBlock) {
+                    proposedRateBlock.style.display = isAnnual ? "block" : "none";
                 }
                 if (notesInput) {
-                    notesInput.placeholder = (selectedService === "rok2027")
-                        ? "np. moja propozycja ceny: 10 zł / dzień"
+                    notesInput.placeholder = isAnnual
+                        ? "np. interesuje mnie Raport + Mapa GPS lub dodatkowe uwagi"
                         : "np. interesują mnie tylko czwartek i piątek";
+                }
+                if (contactHintEl) {
+                    contactHintEl.textContent = isAnnual
+                        ? "Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać indywidualną wycenę pakietu rocznego 2027."
+                        : "Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.";
                 }
                 var est = getEstimateData(availableList);
                 if (priceMainEl) priceMainEl.innerHTML = est.mainHtml;
@@ -2767,8 +3039,13 @@
                 var needsRegions = (selectedService !== "serwisy");
                 var needsOverlays = (selectedService === "serwisy" || selectedService === "oba");
 
-                if (needsRegions && selectedRegions.size === 0) {
+                if (needsRegions && selectedService !== "rok2027" && selectedRegions.size === 0) {
                     showError("Zaznacz co najmniej jeden dostępny rejon z listy dla wybranego tygodnia — wybór rejonu zawsze należy do Ciebie.");
+                    if (regionSearchInput) regionSearchInput.focus();
+                    return;
+                }
+                if (selectedService === "rok2027" && selectedRegions.size === 0) {
+                    showError("Zaznacz co najmniej jeden dostępny rejon roczny 2027 z listy — wybór rejonu zawsze należy do Ciebie.");
                     if (regionSearchInput) regionSearchInput.focus();
                     return;
                 }
@@ -2776,6 +3053,13 @@
                 if (needsOverlays && selectedOverlays.size === 0) {
                     showError("Zaznacz co najmniej jedną listę serwisów / hal, które chcesz otrzymać na mapie.");
                     if (servicesBlock) servicesBlock.scrollIntoView({ behavior: "smooth", block: "center" });
+                    return;
+                }
+
+                var est = getEstimateData();
+                if (selectedService === "rok2027" && est.annualSummary && est.annualSummary.isInvalid) {
+                    showError("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
+                    if (proposedRateInput) proposedRateInput.focus();
                     return;
                 }
 
@@ -2791,11 +3075,12 @@
                 var activeWeeks = getActiveSelectedWeeks();
                 var weeksCount = activeWeeks.length;
                 var whenText = activeWeeks.map(function(w) { return w.fullLabel; }).join(", ");
-                var est = getEstimateData();
                 var serviceName = SERVICE_LABELS[selectedService] || SERVICE_LABELS.wystawki;
                 var daysText = "";
                 if (selectedService === "rok2027") {
-                    daysText = "Cały rok 2027";
+                    daysText = (est.daysNum > 0)
+                        ? ("Cały rok 2027 — " + est.daysNum + " " + formatDayWord(est.daysNum) + " zbiórek")
+                        : "Cały rok 2027";
                 } else if (selectedDays === "tydzien") {
                     if (est.hasExactDbDays) {
                         daysText = (weeksCount === 1 ? "Cały tydzień" : ("Całe wybrane tygodnie (" + weeksCount + " tyg.)")) +
@@ -2826,15 +3111,39 @@
                     regionsArr.push(reg.name);
                 });
                 var regionsText = regionsArr.join(", ");
+                var annualRegionsWithDaysText = "";
+                if (selectedService === "rok2027" && est.annualSummary && est.annualSummary.perRegionDays.length > 0) {
+                    annualRegionsWithDaysText = est.annualSummary.perRegionDays.map(function(item) {
+                        return item.days > 0 ? (item.name + " (" + item.days + " " + formatDayWord(item.days) + ")") : item.name;
+                    }).join(", ");
+                }
                 var overlaysText = Array.from(selectedOverlays).join(", ");
 
                 var orderId = buildOrderId();
 
                 var msgLines = [
-                    "Dzień dobry, zamawiam trasę [#" + orderId + "].",
+                    selectedService === "rok2027"
+                        ? ("Dzień dobry, proszę o wycenę pakietu rocznego 2027 [#" + orderId + "].")
+                        : ("Dzień dobry, zamawiam trasę [#" + orderId + "]."),
                     "Usługa: " + serviceName
                 ];
-                if (needsRegions && regionsText) {
+                if (selectedService === "rok2027" && annualRegionsWithDaysText) {
+                    msgLines.push("Wybrane rejony (" + selectedRegions.size + "): " + annualRegionsWithDaysText);
+                    if (est.daysNum > 0) {
+                        msgLines.push("Łączna liczba dni w 2027 r.: " + est.daysNum + " " + formatDayWord(est.daysNum));
+                    }
+                    if (est.annualSummary && est.annualSummary.hasProposedRate) {
+                        msgLines.push("Propozycja ceny klienta za dzień: " + est.annualSummary.proposedRateStr);
+                        if (est.daysNum > 0) {
+                            msgLines.push("Przeliczenie wg propozycji klienta: " + est.annualSummary.proposedRateStr + " × " + est.daysNum + " " + formatDayWord(est.daysNum) + " = " + est.annualSummary.proposedTotalStr);
+                            if (est.annualSummary.perRegionCalcBreakdown.length > 1) {
+                                msgLines.push("Rozbicie wg propozycji: " + est.annualSummary.perRegionCalcBreakdown.join("; "));
+                            }
+                        }
+                    } else {
+                        msgLines.push("Propozycja ceny klienta za dzień: brak — proszę o indywidualną wycenę");
+                    }
+                } else if (needsRegions && regionsText) {
                     msgLines.push("Wybrane rejony (" + selectedRegions.size + "): " + regionsText);
                 }
                 if (corridorInfoText) {
@@ -2846,8 +3155,8 @@
                 if (selectedService !== "rok2027") {
                     msgLines.push((weeksCount > 1 ? "Terminy (" + weeksCount + " tyg.): " : "Termin: ") + whenText);
                     msgLines.push("Liczba dni: " + daysText);
+                    msgLines.push("Orientacyjny koszt: " + est.label);
                 }
-                msgLines.push("Orientacyjny koszt: " + est.label);
                 if (notesVal) {
                     msgLines.push("Uwagi: " + notesVal);
                 }
@@ -2859,12 +3168,21 @@
                 var userLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
                 var isPolish = (userLang === "pl");
                 var currencyCode = isPolish ? "PLN" : "EUR";
-                var priceValue = est.isExact ? (isPolish ? est.pln : est.eur) : "Do wyceny";
+                var priceValue = (selectedService === "rok2027") ? "Do wyceny" : (est.isExact ? (isPolish ? est.pln : est.eur) : "Do wyceny");
                 var isEmail = contactVal.indexOf("@") !== -1;
 
                 var payloadRegions = needsRegions
                     ? regionsArr
                     : [selectedCountry + " — " + overlaysText];
+
+                var summaryWhenPart = (selectedService === "rok2027")
+                    ? ("Termin: Cały rok 2027 (" + daysText + ")")
+                    : ("Termin: " + whenText + " (" + daysText + ")");
+                var annualProposedSummaryPart = (selectedService === "rok2027" && est.annualSummary)
+                    ? (est.annualSummary.hasProposedRate
+                        ? (" | Propozycja: " + est.annualSummary.proposedRateStr + (est.annualSummary.proposedTotalStr ? (" = " + est.annualSummary.proposedTotalStr) : ""))
+                        : " | Propozycja: brak (do wyceny)")
+                    : "";
 
                 var orderPayload = {
                     akcja: "zapisz_zamowienie",
@@ -2874,6 +3192,8 @@
                     channel: channel,
                     totalPrice: priceValue,
                     finalPrice: priceValue,
+                    proposedRatePerDay: (selectedService === "rok2027" && est.annualSummary) ? est.annualSummary.proposedRateStr : "",
+                    proposedTotal: (selectedService === "rok2027" && est.annualSummary) ? est.annualSummary.proposedTotalStr : "",
                     currency: currencyCode,
                     totalDays: est.daysNum,
                     paymentMethod: "Do ustalenia po potwierdzeniu (BLIK / przelew / PayPal)",
@@ -2885,10 +3205,11 @@
                     isRegularCustomer: false,
                     loyaltyClientId: "",
                     rawSummary: "Szybkie zamówienie ze strony głównej (" + channel.toUpperCase() + ") | " + serviceName +
-                        (needsRegions ? (" | Rejony: " + regionsText) : "") +
+                        (needsRegions ? (" | Rejony: " + (annualRegionsWithDaysText || regionsText)) : "") +
                         (corridorInfoText ? (" | Układ tras: " + corridorInfoText) : "") +
                         (needsOverlays ? (" | Serwisy (" + selectedCountry + "): " + overlaysText) : "") +
-                        " | Termin: " + whenText + " (" + daysText + ")" +
+                        " | " + summaryWhenPart +
+                        annualProposedSummaryPart +
                         (notesVal ? (" | Uwagi: " + notesVal) : "") +
                         " | Szacunek: " + est.label
                 };
@@ -2980,10 +3301,36 @@
                     });
             }
 
+            function loadAnnual2027Availability() {
+                isAnnual2027Loading = true;
+                if (selectedService === "rok2027") {
+                    renderRegionsList();
+                }
+                fetch(API_URL + "?action=pobierz_wycene_roczna&rok=2027")
+                    .then(function(res) { return res.json(); })
+                    .then(function(json) {
+                        if (json && json.status === "OK" && json.dni) {
+                            annual2027DaysMap = json.dni;
+                            isAnnual2027Loaded = true;
+                        }
+                    })
+                    .catch(function() {
+                        isAnnual2027Loaded = false;
+                    })
+                    .finally(function() {
+                        isAnnual2027Loading = false;
+                        if (selectedService === "rok2027") {
+                            pruneSelectedRegionsToCurrentWeek();
+                            refreshRegionSelectionUI();
+                        }
+                    });
+            }
+
             renderWeekButtons();
             updateServiceVisibilityAndPrice();
             renderRegionsList();
             loadAvailability();
+            loadAnnual2027Availability();
         })();
     </script>
 
