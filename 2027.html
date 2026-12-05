@@ -241,6 +241,18 @@
             margin-top: 3px;
             line-height: 1.25;
         }
+        .region-days-badge {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--accent-green);
+            font-weight: 700;
+            margin-top: 3px;
+            line-height: 1.25;
+        }
+        .region-days-badge.is-pending {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
 
         /* PODSUMOWANIE I KOSZYK */
         .cart-summary { 
@@ -318,6 +330,48 @@
             margin-bottom: 14px; 
         }
         .email-field-input:focus { border-color: var(--accent-blue); }
+        .proposed-rate-input-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            margin-bottom: 6px;
+        }
+        .proposed-rate-input-wrap .email-field-input {
+            margin-bottom: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            flex: 1;
+        }
+        .proposed-rate-suffix {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 14px;
+            background: #181818;
+            border: 1px solid #444;
+            border-left: none;
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+        .proposed-rate-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+        .selected-regions-breakdown {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #2d2d2d;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin: 8px 0;
+            line-height: 1.5;
+        }
 
         .pin-box-container {
             display: none;
@@ -361,12 +415,52 @@
         .btn-order:hover:not(:disabled) { background-color: #2980b9; }
         .btn-order:active { transform: scale(0.99); }
         .btn-order:disabled { background-color: #555; cursor: not-allowed; opacity: 0.75; }
+        .direct-msg-divider {
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 14px 0 10px 0;
+        }
+        .direct-msg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .btn-msg-channel {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            padding: 13px 12px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 0.94rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+        .btn-msg-channel:hover {
+            filter: brightness(1.08);
+        }
+        .btn-msg-channel:active {
+            transform: scale(0.99);
+        }
+        .btn-msg-wa {
+            background: linear-gradient(90deg, #2ecc71, #22c55e);
+            color: #05140b;
+        }
+        .btn-msg-sms {
+            background: linear-gradient(90deg, #38bdf8, #0284c7);
+            color: #ffffff;
+        }
 
         @media (max-width: 650px) {
             .order-module { padding: 12px; }
             .format-selector-grid { grid-template-columns: 1fr; }
             .payment-selector-grid { grid-template-columns: 1fr; }
             .regions-grid { grid-template-columns: 1fr; }
+            .direct-msg-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -416,7 +510,7 @@
                     Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.
                 </div>
                 <div class="plan-surcharge-badge" id="badgeReportPrice" style="border-color: var(--accent-green); color: var(--accent-green); background: rgba(46, 204, 113, 0.12);">
-                    Ładowanie aktualnej stawki...
+                    Cena podstawowa: 60 zł / poj. dzień • 40 zł / dzień (pakiet tyg.)
                 </div>
             </label>
 
@@ -427,7 +521,7 @@
                     Pełny raport cyfrowy rozszerzony o interaktywną wizualizację punktów i sektorów wywozu na mapie GPS dzień po dniu.
                 </div>
                 <div class="plan-surcharge-badge" id="badgeMapSurcharge">
-                    Ładowanie aktualnej dopłaty...
+                    Cena podstawowa (2×): 120 zł / poj. dzień • 80 zł / dzień (pakiet tyg.)
                 </div>
             </label>
         </div>
@@ -437,21 +531,21 @@
             <div class="annual-banner-header">
                 <div>
                     <div class="annual-banner-title">
-                        <span>⭐</span> Abonament Roczny (Cały rocznik 2027)
+                        <span>⭐</span> Abonament Roczny 2027 — Zamówienie do Indywidualnej Wyceny
                     </div>
                     <div id="annualBannerSubtitle" style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-                        🔥 Cena rośnie codziennie aż do końca stycznia 2027 r., po czym akcja sprzedażowa rocznych terminów zostanie zakończona.
+                        📊 Ceny podstawowe za dzień: 60 zł / poj. dzień lub 40 zł / dzień w pakiecie tygodniowym (Raport + Mapa: 2×). Pakiet roczny 2027 wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
                     </div>
                 </div>
                 <div class="annual-rate-tag" id="labelPriceYear">
-                    ...
+                    💬 Do indywidualnej wyceny
                 </div>
             </div>
 
             <!-- KLAUZULA REGULAMINOWA -->
             <div style="font-size: 0.83rem; color: #bbb; border-top: 1px dashed rgba(46, 204, 113, 0.4); padding-top: 10px; margin-top: 8px; line-height: 1.5;">
-                📌 <b>Zasada rozliczenia (Pełna Licencja Roczna):</b><br>
-                Abonament stanowi jednorazową opłatę licencyjną za kompletny rocznik bazy 2027 (wycena obejmuje wszystkie zaplanowane dni w roku z gwarancją bezpłatnych aktualizacji i korekt urzędowych). Cena nie podlega podziałowi na miesiące ani odliczeniom za miniony okres. Mniejsze pakiety tygodniowe zamawiane są w <a href="https://dabu-info.com/zestaw.html" target="_blank" style="color: var(--accent-green); font-weight: bold; text-decoration: underline;">Konfiguratorze Zestawu Tygodniowego</a>.
+                📌 <b>Zasada zapytania i licencji rocznej:</b><br>
+                Zapytanie dotyczy kompletnego rocznika bazy 2027 (obejmuje wszystkie zaplanowane dni wywozu w wybranym rejonie wraz z bezpłatnymi aktualizacjami i korektami urzędowymi). Wycena przygotowywana jest indywidualnie na podstawie liczby dni oraz zakresu zamówienia — możesz też wpisać własną propozycję stawki za dzień. Mniejsze pakiety tygodniowe zamawiane są w <a href="https://dabu-info.com/zestaw.html" target="_blank" style="color: var(--accent-green); font-weight: bold; text-decoration: underline;">Konfiguratorze Zestawu Tygodniowego</a>.
             </div>
         </div>
 
@@ -464,7 +558,7 @@
         </div>
 
         <div class="land-header">📍 Wybierz powiat / miasto (2027):</div>
-        <div class="group-desc" id="regionsGroupDesc">Zaznacz interesujące Cię rejony poniżej:</div>
+        <div class="group-desc" id="regionsGroupDesc">Zaznacz interesujące Cię rejony poniżej — przy każdym rejonie widzisz liczbę dni zbiórek w 2027 r.:</div>
 
         <div class="regions-grid" id="regionsGrid"></div>
 
@@ -477,27 +571,45 @@
                 </div>
                 <div class="price-line">
                     <span>Wybrany model:</span>
-                    <b id="calcPlanName" style="color: #fff;">Abonament roczny (2027)</b>
+                    <b id="calcPlanName" style="color: #fff;">Abonament roczny (2027) — do indywidualnej wyceny</b>
                 </div>
                 <div class="price-line">
                     <span>Liczba wybranych rejonów:</span>
                     <b id="calcCount">0</b>
                 </div>
+                <div class="price-line">
+                    <span>Łączna liczba dni wywozu (2027):</span>
+                    <b id="calcTotalDays" style="color: var(--accent-green);">0 dni</b>
+                </div>
+                <div id="selectedRegionsBreakdown" class="selected-regions-breakdown" style="display: none;"></div>
                 <div class="price-line" id="unitPriceRow">
-                    <span>Dzisiejsza stawka jednostkowa:</span>
+                    <span>Standardowe ceny podstawowe za dzień:</span>
                     <span id="calcUnitPrice" style="color: var(--accent-green); text-align: right;">...</span>
                 </div>
-                <div id="specialPromoInfoRow" style="display: block; font-size: 0.82rem; color: var(--accent-orange); background: rgba(230, 126, 34, 0.12); border: 1px solid rgba(230, 126, 34, 0.4); border-radius: 6px; padding: 8px 10px; margin-top: 8px; line-height: 1.4;"></div>
+                <div id="specialPromoInfoRow" style="display: block; font-size: 0.82rem; color: #bae6fd; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.35); border-radius: 6px; padding: 8px 10px; margin-top: 8px; line-height: 1.4;">
+                    💬 <b>Zamówienie do indywidualnej wyceny:</b> Nie pokazujemy sztywnej kwoty końcowej — wycenę dla całego rocznika 2027 prześlemy po otrzymaniu zgłoszenia. Poniżej możesz opcjonalnie wpisać swoją propozycję ceny za 1 dzień.
+                </div>
                 <div class="price-total-line">
-                    <span>ŁĄCZNA KWOTA:</span>
-                    <span id="calcTotalPrice">0 zł</span>
+                    <span>WYCENA PAKIETU ROCZNEGO:</span>
+                    <span id="calcTotalPrice">💬 Do wyceny</span>
                 </div>
                 <div id="orderLimitAlertBox" class="limit-alert-box"></div>
             </div>
 
+            <div>
+                <label class="field-label" for="clientProposedRateInput">💡 Twoja propozycja ceny za 1 dzień wywozu (opcjonalnie):</label>
+                <div class="proposed-rate-input-wrap">
+                    <input type="number" id="clientProposedRateInput" class="email-field-input" min="0" step="0.5" placeholder="np. 10 (lub zostaw puste — wycenimy indywidualnie)">
+                    <span class="proposed-rate-suffix" id="proposedRateSuffix">zł / dzień</span>
+                </div>
+                <div class="proposed-rate-hint">
+                    Opcjonalnie wpisz stawkę za dzień, jaką proponujesz przy zakupie pakietu rocznego 2027. Jeśli pole zostawisz puste, prześlemy naszą indywidualną wycenę.
+                </div>
+            </div>
+
             <!-- WYBÓR METODY PŁATNOŚCI -->
             <div style="margin-bottom: 18px;">
-                <label class="field-label">💳 Wybierz metodę płatności:</label>
+                <label class="field-label">💳 Preferowana metoda płatności (po akceptacji wyceny):</label>
                 <div class="payment-selector-grid">
                     <label class="payment-card active" id="payBlik">
                         <input type="radio" name="paymentMethodRadio" value="BLIK na telefon (+48 733 035 301)" checked>
@@ -526,7 +638,7 @@
             </div>
 
             <div>
-                <label class="field-label">Twój adres e-mail (do przesłania kodów i dostępu):</label>
+                <label class="field-label">Twój adres e-mail (do przesłania kodu PIN oraz indywidualnej wyceny):</label>
                 <input type="email" id="clientEmailInput" class="email-field-input" placeholder="Wpisz swój adres e-mail..." required>
             </div>
 
@@ -549,7 +661,12 @@
                 </div>
             </div>
 
-            <button id="submitOrderBtn" class="btn-order">📩 1. Pobierz kod PIN i potwierdź</button>
+            <button id="submitOrderBtn" class="btn-order">📩 1. Pobierz kod PIN i wyślij do wyceny</button>
+            <div class="direct-msg-divider">lub wyślij gotowe zapytanie bezpośrednio wiadomością (bez kodu PIN):</div>
+            <div class="direct-msg-grid">
+                <button type="button" id="btnSendQuoteWa" class="btn-msg-channel btn-msg-wa">💬 Wyślij przez WhatsApp</button>
+                <button type="button" id="btnSendQuoteSms" class="btn-msg-channel btn-msg-sms">📱 Wyślij SMS</button>
+            </div>
         </div>
     </div>
 </div>
@@ -557,6 +674,8 @@
 <script>
     (function() {
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPgIdADbokUR4ww2B6AytMt4B3JNQgmxamU5-VW5asuDk8TDMDWV5yzIT34XemPKf0HA/exec";
+        const PHONE_WA = "48600812820";
+        const PHONE_SMS = "+48600812820";
         
         // --- ZAKOŃCZENIE AKCJI SPRZEDAŻOWEJ ROCZNYCH TERMINÓW PO 31 STYCZNIA 2027 ---
         const SALES_END_DATE = new Date('2027-02-01T00:00:00');
@@ -573,28 +692,6 @@
         const currencyCode = isPolish ? 'PLN' : 'EUR';
         const currencySymbol = isPolish ? 'zł' : '€';
 
-        // --- CICHA KONTROLA LIMITÓW (MAKS. 5 000,00 ZŁ / 1 150,00 € NA ZAMÓWIENIE, MAKS. 2 REJONY) ---
-        const BASE_MAX_SINGLE_ORDER_PLN = 5000.00;
-        const BASE_MAX_SINGLE_ORDER_EUR = 1150.00;
-        let MAX_SINGLE_ORDER = isPolish ? BASE_MAX_SINGLE_ORDER_PLN : BASE_MAX_SINGLE_ORDER_EUR;
-        const MAX_REGIONS_PER_ORDER = 4;
-        const EUR_TO_PLN_SAFE_RATE = 4.40;
-
-        let quarterLimitPln = 9500.00;
-        let quarterUsedPln = 0.00;
-        let quarterRemainingPln = 9500.00;
-        let quarterSalesClosed = false;
-        let nextQuarterStartText = "";
-
-        function przeliczDynamicznyLimitKoszyka() {
-            const maxAllowedInQuarterDisplay = isPolish
-                ? quarterRemainingPln
-                : Math.floor((quarterRemainingPln / EUR_TO_PLN_SAFE_RATE) * 100) / 100;
-
-            const baseMax = isPolish ? BASE_MAX_SINGLE_ORDER_PLN : BASE_MAX_SINGLE_ORDER_EUR;
-            MAX_SINGLE_ORDER = Math.max(0, Math.min(baseMax, maxAllowedInQuarterDisplay));
-        }
-
         function formatMoney(val) {
             return Number(val).toLocaleString('pl-PL', {
                 minimumFractionDigits: 2,
@@ -602,64 +699,46 @@
             });
         }
 
-        // --- WZROST STAWKI DZIENNEJ 4 -> 25 ZŁ (1 -> 6 €) DO 31.01.2027 (BEZ SUFITU NA REJON) ---
-        const START_DATE = new Date(2026, 10, 14); // 14 listopada 2026
-        const LAST_PROMO_DAY = new Date(2027, 0, 31); // 31 stycznia 2027
-        const TODAY_MIDNIGHT = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        // --- STANDARDOWE CENY PODSTAWOWE ZA DZIEŃ (JAKO PUNKT ODNIESIENIA) ---
+        const BASE_SINGLE_DAY = isPolish ? 60 : 15;
+        const BASE_WEEK_DAY = isPolish ? 40 : 10;
+        const MAP_SINGLE_DAY = isPolish ? 120 : 30;
+        const MAP_WEEK_DAY = isPolish ? 80 : 20;
 
-        const MS_PER_DAY = 24 * 60 * 60 * 1000;
-        const totalRampDays = Math.round((LAST_PROMO_DAY - START_DATE) / MS_PER_DAY); // 78 dni
-        const rawElapsedDays = Math.round((TODAY_MIDNIGHT - START_DATE) / MS_PER_DAY);
-        const clampedDayIndex = Math.max(0, Math.min(totalRampDays, rawElapsedDays));
-        const nextDayIndex = Math.min(totalRampDays, clampedDayIndex + 1);
+        const baseSingleStr = `${BASE_SINGLE_DAY} ${currencySymbol}`;
+        const baseWeekStr = `${BASE_WEEK_DAY} ${currencySymbol}`;
+        const mapSingleStr = `${MAP_SINGLE_DAY} ${currencySymbol}`;
+        const mapWeekStr = `${MAP_WEEK_DAY} ${currencySymbol}`;
 
-        const MIN_RATE = isPolish ? 4.00 : 1.00;
-        const MAX_RATE = isPolish ? 25.00 : 6.00;
-
-        function getRateForDayIndex(dayIdx) {
-            const raw = MIN_RATE + ((MAX_RATE - MIN_RATE) * (dayIdx / totalRampDays));
-            return Math.round(raw * 100) / 100;
-        }
-
-        const BASE_RATE_DAY = getRateForDayIndex(clampedDayIndex);
-        const MAP_SURCHARGE_DAY = BASE_RATE_DAY;
-        const TOMORROW_BASE_RATE = getRateForDayIndex(nextDayIndex);
-        const isLastDay = clampedDayIndex >= totalRampDays;
-
-        const todayStr = formatMoney(BASE_RATE_DAY);
-        const todayComboStr = formatMoney(BASE_RATE_DAY + MAP_SURCHARGE_DAY);
-        const tomorrowStr = formatMoney(TOMORROW_BASE_RATE);
-        const maxStr = formatMoney(MAX_RATE);
-
-        // Aktualizacja opisów i etykiet cenowych
+        // Aktualizacja opisów i etykiet cen podstawowych (bez wyliczania ceny rocznej)
         const badgeReportPrice = document.getElementById('badgeReportPrice');
         const badgeMapSurcharge = document.getElementById('badgeMapSurcharge');
         const descFormatReport = document.getElementById('descFormatReport');
         const descFormatMap = document.getElementById('descFormatMap');
         const labelPriceYear = document.getElementById('labelPriceYear');
         const annualBannerSubtitle = document.getElementById('annualBannerSubtitle');
+        const proposedRateSuffix = document.getElementById('proposedRateSuffix');
 
         if (badgeReportPrice) {
-            badgeReportPrice.textContent = `Dziś: ${todayStr} ${currencySymbol} / dzień`;
+            badgeReportPrice.textContent = `Cena podstawowa: ${baseSingleStr} / poj. dzień • ${baseWeekStr} / dzień (pakiet tyg.)`;
         }
         if (badgeMapSurcharge) {
-            badgeMapSurcharge.textContent = `Dopłata za mapę: +${todayStr} ${currencySymbol} / dzień (łącznie ${todayComboStr} ${currencySymbol} / dzień)`;
+            badgeMapSurcharge.textContent = `Cena podstawowa (2×): ${mapSingleStr} / poj. dzień • ${mapWeekStr} / dzień (pakiet tyg.)`;
         }
         if (descFormatReport) {
-            descFormatReport.innerHTML = `Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic bez możliwości druku. <b>Dziś: ${todayStr} ${currencySymbol}/dzień</b>.`;
+            descFormatReport.innerHTML = `Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.`;
         }
         if (descFormatMap) {
-            descFormatMap.innerHTML = `Pełny raport cyfrowy rozszerzony o interaktywną mapę GPS dzień po dniu. <b>Dziś: ${todayComboStr} ${currencySymbol}/dzień</b>.`;
+            descFormatMap.innerHTML = `Pełny raport cyfrowy rozszerzony o interaktywną wizualizację punktów i sektorów wywozu na mapie GPS dzień po dniu (wariant 2×).`;
         }
         if (labelPriceYear) {
-            labelPriceYear.textContent = `Dziś: ${todayStr} ${currencySymbol} / dzień`;
+            labelPriceYear.textContent = `💬 Do indywidualnej wyceny`;
         }
         if (annualBannerSubtitle) {
-            if (!isLastDay) {
-                annualBannerSubtitle.innerHTML = `📈 <b>Cena rośnie codziennie aż do 31 stycznia 2027 r.!</b> Dzisiejsza stawka to <b>${todayStr} ${currencySymbol}/dzień</b> (+${todayStr} ${currencySymbol} za mapę), <b>jutro wzrośnie do ${tomorrowStr} ${currencySymbol}</b>, a 31.01 osiągnie <b>${maxStr} ${currencySymbol}/dzień</b>. Od 1 lutego sprzedaż roczna zostanie zamknięta.`;
-            } else {
-                annualBannerSubtitle.innerHTML = `⏰ <b>Ostatni dzień akcji sprzedażowej (31.01.2027)!</b> Obowiązuje finałowa stawka <b>${todayStr} ${currencySymbol}/dzień</b> (+${todayStr} ${currencySymbol} za mapę). Od jutra abonamenty roczne nie będą już dostępne.`;
-            }
+            annualBannerSubtitle.innerHTML = `📊 <b>Standardowe ceny podstawowe za dzień:</b> <b>${baseSingleStr}</b> / pojedynczy dzień lub <b>${baseWeekStr} / dzień</b> w pakiecie tygodniowym (Raport + Mapa: <b>2×</b>). Pakiet roczny 2027 zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję ceny za dzień.`;
+        }
+        if (proposedRateSuffix) {
+            proposedRateSuffix.textContent = `${currencySymbol} / dzień`;
         }
 
         // Ukrycie BLIK dla klientów spoza Polski
@@ -709,101 +788,60 @@
         const onlyScrappersRegions = ["Zollernalb"];
 
         let regionDaysMap = {};
-        let currentFormat = 'Raport'; 
+        let currentFormat = 'Raport';
         const selectedYear = '2027';
         let currentPayment = isPolish ? 'BLIK na telefon (+48 733 035 301)' : 'Przelew bankowy / IBAN';
         let selectedRegions = new Set();
         let currentStep = 'need_pin';
-
-        let calculatedTotal = 0;
         let calculatedDays = 0;
-        let isOrderBlockedByLimit = false;
 
         // Elementy DOM
         const regionsGrid = document.getElementById('regionsGrid');
+        const regionsGroupDesc = document.getElementById('regionsGroupDesc');
         const orderSection = document.getElementById('orderSection');
         const calcCount = document.getElementById('calcCount');
+        const calcTotalDays = document.getElementById('calcTotalDays');
+        const selectedRegionsBreakdown = document.getElementById('selectedRegionsBreakdown');
         const calcFormatName = document.getElementById('calcFormatName');
         const calcPlanName = document.getElementById('calcPlanName');
         const calcUnitPrice = document.getElementById('calcUnitPrice');
         const calcTotalPrice = document.getElementById('calcTotalPrice');
-        const specialPromoInfoRow = document.getElementById('specialPromoInfoRow');
         const orderLimitAlertBox = document.getElementById('orderLimitAlertBox');
         const cardFormatReport = document.getElementById('cardFormatReport');
         const cardFormatMap = document.getElementById('cardFormatMap');
+        const proposedRateInput = document.getElementById('clientProposedRateInput');
         const emailInput = document.getElementById('clientEmailInput');
         const phoneInput = document.getElementById('clientPhoneInput');
         const pinBox = document.getElementById('pinStepBox');
         const pinInput = document.getElementById('pinInput');
         const btnChangeEmail = document.getElementById('btnChangeEmail');
         const submitBtn = document.getElementById('submitOrderBtn');
+        const btnSendQuoteWa = document.getElementById('btnSendQuoteWa');
+        const btnSendQuoteSms = document.getElementById('btnSendQuoteSms');
         const scrappersFilter = document.getElementById('scrappersFilter');
         const scrappersNote = document.getElementById('scrappersNote');
 
-        function getActiveRatePerDay() {
-            return currentFormat === 'Raport + Mapa' 
-                ? (BASE_RATE_DAY + MAP_SURCHARGE_DAY) 
-                : BASE_RATE_DAY;
-        }
-
         function getDaysForRegion(regName) {
-            if (regionDaysMap[regName] !== undefined) return regionDaysMap[regName];
+            if (regionDaysMap[regName] !== undefined) return Number(regionDaysMap[regName]) || 0;
             if (regName === "Eifelkreis Bitburg-Prüm" && regionDaysMap["Bitburg-Prüm"] !== undefined) {
-                return regionDaysMap["Bitburg-Prüm"];
+                return Number(regionDaysMap["Bitburg-Prüm"]) || 0;
+            }
+            if (regName === "Rendsburg-Eckenförde" && regionDaysMap["Rendsburg-Eckernförde"] !== undefined) {
+                return Number(regionDaysMap["Rendsburg-Eckernförde"]) || 0;
+            }
+            if (regName === "Rendsburg-Eckernförde" && regionDaysMap["Rendsburg-Eckenförde"] !== undefined) {
+                return Number(regionDaysMap["Rendsburg-Eckenförde"]) || 0;
             }
             return 0;
         }
 
-        function getRegionCost(regName) {
-            const dni = getDaysForRegion(regName);
-            const activeRate = getActiveRatePerDay();
-            return Math.round(dni * activeRate * 100) / 100;
-        }
-
-        function closeQuarterSalesUI(nextStartText) {
-            quarterSalesClosed = true;
-            const banner = document.getElementById('quarterLimitBanner');
-            const bannerText = document.getElementById('quarterLimitBannerText');
-            const mainContainer = document.getElementById('orderMainContainer');
-            if (bannerText) {
-                if (nextStartText) {
-                    bannerText.innerHTML = `Dziękujemy za duże zainteresowanie! Limit zamówień dostępnych w bieżącym kwartale został już w pełni wykorzystany.<br>Zapraszamy ponownie od <b>${nextStartText}</b> (wraz z rozpoczęciem kolejnego kwartału).`;
-                } else {
-                    bannerText.innerHTML = `Dziękujemy za duże zainteresowanie! Limit zamówień dostępnych w bieżącym kwartale został już w pełni wykorzystany.<br>Zapraszamy ponownie wraz z rozpoczęciem kolejnego kwartału.`;
-                }
-            }
-            if (banner) banner.style.display = 'block';
-            if (mainContainer) mainContainer.style.display = 'none';
-        }
-
-        // Ciche blokowanie niezaznaczonych kafelków, gdy dodanie kolejnego rejonu przekroczyłoby limit 5000 zł (1150 €) lub pulę kwartalną
         function refreshRegionCheckboxesAvailability() {
-            const currentCount = selectedRegions.size;
-            let currentSum = 0;
-            selectedRegions.forEach(r => { currentSum += getRegionCost(r); });
-
             document.querySelectorAll('.region-checkbox-label').forEach(labelEl => {
                 const regName = labelEl.getAttribute('data-region');
                 const inputEl = labelEl.querySelector('input');
                 const dni = getDaysForRegion(regName);
 
                 if (dni <= 0) {
-                    inputEl.disabled = true;
-                    labelEl.classList.add('disabled');
-                    return;
-                }
-
-                if (selectedRegions.has(regName)) {
-                    inputEl.disabled = false;
-                    labelEl.classList.remove('disabled');
-                    return;
-                }
-
-                const candidateCost = getRegionCost(regName);
-                const wouldExceedCount = (currentCount + 1) > MAX_REGIONS_PER_ORDER;
-                const wouldExceedLimit = (currentSum + candidateCost) > (MAX_SINGLE_ORDER + 0.001);
-
-                if (wouldExceedCount || wouldExceedLimit) {
                     inputEl.disabled = true;
                     labelEl.classList.add('disabled');
                 } else {
@@ -829,7 +867,7 @@
             const label = document.createElement('label');
             label.className = 'region-checkbox-label disabled';
             label.setAttribute('data-region', name);
-            
+
             const input = document.createElement('input');
             input.type = 'checkbox';
             input.value = name;
@@ -837,10 +875,6 @@
 
             input.addEventListener('change', () => {
                 if (input.checked) {
-                    if (selectedRegions.size >= MAX_REGIONS_PER_ORDER) {
-                        input.checked = false;
-                        return;
-                    }
                     selectedRegions.add(name);
                     label.classList.add('checked');
                 } else {
@@ -857,85 +891,74 @@
             contentWrap.style.lineHeight = '1.3';
 
             const textSpan = document.createElement('span');
-            textSpan.className = 'region-text-node';
-            textSpan.textContent = `${name} (wkrótce)`;
+            textSpan.className = 'region-text-node notranslate';
+            textSpan.setAttribute('translate', 'no');
+            textSpan.textContent = name;
             contentWrap.appendChild(textSpan);
+
+            const daysBadge = document.createElement('span');
+            daysBadge.className = 'region-days-badge is-pending';
+            daysBadge.textContent = '⏳ Ładowanie liczby dni...';
+            contentWrap.appendChild(daysBadge);
 
             label.appendChild(contentWrap);
             regionsGrid.appendChild(label);
         });
 
-        // Automatyczne pobranie liczby dni oraz limitu kwartalnego z arkusza
+        // Automatyczne pobranie liczby dni z arkusza (bez cen i blokad kwotowych)
         async function wczytajDniZApi(rok) {
             try {
                 const url = `${GOOGLE_SCRIPT_URL}?action=pobierz_wycene_roczna&rok=${rok}`;
                 const resp = await fetch(url);
                 const data = await resp.json();
 
-                if (data && data.limitKwartalny) {
-                    quarterLimitPln = Number(data.limitKwartalny.limitPln || 9500);
-                    quarterUsedPln = Number(data.limitKwartalny.wykorzystanoPln || 0);
-                    quarterRemainingPln = Math.max(0, Number(data.limitKwartalny.pozostaloPln ?? (quarterLimitPln - quarterUsedPln)));
-                    nextQuarterStartText = data.limitKwartalny.nastepnyKwartalStart || "";
-
-                    przeliczDynamicznyLimitKoszyka();
-
-                    if (data.limitKwartalny.zablokowane || quarterRemainingPln < (MIN_RATE * 10)) {
-                        closeQuarterSalesUI(nextQuarterStartText);
-                        return;
-                    }
-                }
-
                 if (data && data.status === "OK" && data.dni) {
                     regionDaysMap = data.dni;
-
-                    // Sprawdź, czy jakikolwiek aktywny rejon mieści się jeszcze w dostępnej puli
-                    let minActiveRegionCost = Infinity;
-                    regionsList.forEach(regName => {
-                        const dni = getDaysForRegion(regName);
-                        if (dni > 0) {
-                            const cost = Math.round(dni * BASE_RATE_DAY * 100) / 100;
-                            if (cost < minActiveRegionCost) minActiveRegionCost = cost;
-                        }
-                    });
-
-                    if (minActiveRegionCost !== Infinity && minActiveRegionCost > MAX_SINGLE_ORDER + 0.001) {
-                        closeQuarterSalesUI(nextQuarterStartText);
-                        return;
-                    }
+                    let availableCount = 0;
 
                     document.querySelectorAll('.region-checkbox-label').forEach(labelEl => {
                         const regName = labelEl.getAttribute('data-region');
                         const inputEl = labelEl.querySelector('input');
                         const textSpan = labelEl.querySelector('.region-text-node');
-                        const contentWrap = labelEl.querySelector('.region-content-wrap');
+                        const daysBadge = labelEl.querySelector('.region-days-badge');
                         const dni = getDaysForRegion(regName);
 
+                        if (textSpan) textSpan.textContent = regName;
+
                         if (dni > 0) {
+                            availableCount++;
                             inputEl.disabled = false;
                             labelEl.classList.remove('disabled');
-                            textSpan.textContent = `${regName} (${dni} dni)`;
-
-                            if (contentWrap && !contentWrap.querySelector('.promo-badge-inline')) {
-                                const promoSpan = document.createElement('span');
-                                promoSpan.className = 'promo-badge-inline';
-                                const regionPriceToday = Math.round(dni * BASE_RATE_DAY * 100) / 100;
-                                const regionPriceTodayStr = formatMoney(regionPriceToday);
-
-                                if (!isLastDay) {
-                                    promoSpan.textContent = `🔥 Dziś: ${regionPriceTodayStr} ${currencySymbol}/rok (${todayStr} ${currencySymbol}/dzień, jutro ${tomorrowStr} ${currencySymbol}, maks. 31.01: ${maxStr} ${currencySymbol}/dzień)`;
-                                } else {
-                                    promoSpan.textContent = `⏰ Ostatni dzień (31.01): ${regionPriceTodayStr} ${currencySymbol}/rok (${todayStr} ${currencySymbol}/dzień)`;
-                                }
-                                contentWrap.appendChild(promoSpan);
+                            if (daysBadge) {
+                                daysBadge.className = 'region-days-badge';
+                                daysBadge.textContent = `📅 ${dni} dni zbiórek w ${rok} r.`;
+                            }
+                        } else {
+                            inputEl.disabled = true;
+                            labelEl.classList.add('disabled');
+                            if (daysBadge) {
+                                daysBadge.className = 'region-days-badge is-pending';
+                                daysBadge.textContent = `⏳ Wkrótce (brak harmonogramu ${rok})`;
                             }
                         }
                     });
 
+                    if (regionsGroupDesc) {
+                        regionsGroupDesc.textContent = `Zaznacz interesujące Cię rejony poniżej — przy każdym rejonie widzisz dokładną liczbę dni zbiórek w ${rok} r. (dostępnych: ${availableCount}):`;
+                    }
+
                     updateCalculation();
+                } else {
+                    throw new Error('Nieprawidłowa odpowiedź API');
                 }
             } catch (err) {
                 console.error("Błąd automatycznego pobierania dni:", err);
+                if (regionsGroupDesc) {
+                    regionsGroupDesc.textContent = "⚠️ Nie udało się pobrać liczby dni z bazy. Odśwież stronę i spróbuj ponownie.";
+                }
+                document.querySelectorAll('.region-days-badge.is-pending').forEach(el => {
+                    el.textContent = "⚠️ Brak połączenia z bazą";
+                });
             }
         }
 
@@ -950,9 +973,6 @@
             cardFormatMap.classList.remove('active');
             cardFormatReport.querySelector('input').checked = true;
             calcFormatName.textContent = 'Raport cyfrowy (Tabela / XLS)';
-            if (labelPriceYear) {
-                labelPriceYear.textContent = `Dziś: ${todayStr} ${currencySymbol} / dzień`;
-            }
             updateCalculation();
         });
 
@@ -961,16 +981,19 @@
             cardFormatMap.classList.add('active');
             cardFormatReport.classList.remove('active');
             cardFormatMap.querySelector('input').checked = true;
-            calcFormatName.textContent = `Raport + Interaktywna Mapa (+${todayStr} ${currencySymbol}/dzień)`;
-            if (labelPriceYear) {
-                labelPriceYear.textContent = `Dziś: ${todayComboStr} ${currencySymbol} / dzień`;
-            }
+            calcFormatName.textContent = 'Raport + Interaktywna Mapa (GPS) (wariant 2×)';
             updateCalculation();
         });
 
+        if (proposedRateInput) {
+            proposedRateInput.addEventListener('input', () => {
+                updateCalculation();
+            });
+        }
+
         function updateCalculation() {
             const count = selectedRegions.size;
-            calcCount.textContent = `${count} / ${MAX_REGIONS_PER_ORDER}`;
+            calcCount.textContent = `${count}`;
 
             refreshRegionCheckboxesAvailability();
 
@@ -981,76 +1004,53 @@
 
             orderSection.style.display = 'block';
 
-            const activeRate = getActiveRatePerDay();
-            const activeRateStr = formatMoney(activeRate);
-
             let sumaDniWszystkichRejonow = 0;
-            let sumaLaczna = 0;
+            const breakdownParts = [];
 
             selectedRegions.forEach(regName => {
                 const dni = getDaysForRegion(regName);
-                const kosztRejonu = dni * activeRate;
-
                 sumaDniWszystkichRejonow += dni;
-                sumaLaczna += kosztRejonu;
+                breakdownParts.push(`<span class="notranslate" translate="no">${regName}</span> (<b>${dni} dni</b>)`);
             });
 
-            calculatedTotal = Math.round(sumaLaczna * 100) / 100;
-            const totalFormatted = formatMoney(calculatedTotal);
             calculatedDays = sumaDniWszystkichRejonow;
 
-            const totalInPln = isPolish ? calculatedTotal : (calculatedTotal * EUR_TO_PLN_SAFE_RATE);
-
-            // Cicha walidacja limitu 5000 zł (1150 €) oraz puli kwartalnej
-            let limitErrorMsg = "";
-            if (count > MAX_REGIONS_PER_ORDER) {
-                limitErrorMsg = `ℹ️ W jednym zamówieniu możesz wybrać maksymalnie <b>${MAX_REGIONS_PER_ORDER} rejony</b>. Odznacz jeden rejon, aby kontynuować.`;
-            } else if (calculatedTotal > MAX_SINGLE_ORDER + 0.001 || totalInPln > quarterRemainingPln + 0.01) {
-                const nextInfo = nextQuarterStartText ? ` (kolejna pula będzie dostępna od <b>${nextQuarterStartText}</b>)` : "";
-                limitErrorMsg = `ℹ️ Wybrany pakiet przekracza dostępną obecnie pulę dla pojedynczego zamówienia${nextInfo}. Odznacz jeden rejon lub wybierz sam Raport cyfrowy.`;
-            }
-
-            isOrderBlockedByLimit = Boolean(limitErrorMsg);
-
             if (orderLimitAlertBox) {
-                if (isOrderBlockedByLimit) {
-                    orderLimitAlertBox.innerHTML = limitErrorMsg;
-                    orderLimitAlertBox.style.display = 'block';
-                } else {
-                    orderLimitAlertBox.style.display = 'none';
-                    orderLimitAlertBox.innerHTML = '';
-                }
+                orderLimitAlertBox.style.display = 'none';
+                orderLimitAlertBox.innerHTML = '';
             }
 
-            calcPlanName.innerHTML = `Abonament roczny (${selectedYear}) – łącznie <b>${sumaDniWszystkichRejonow} dni wywozu</b>`;
+            if (calcTotalDays) {
+                calcTotalDays.textContent = `${sumaDniWszystkichRejonow} dni`;
+            }
+
+            if (selectedRegionsBreakdown) {
+                selectedRegionsBreakdown.innerHTML = `📋 <b>Wybrane rejony i dni:</b> ${breakdownParts.join(', ')}`;
+                selectedRegionsBreakdown.style.display = 'block';
+            }
+
+            calcPlanName.innerHTML = `Abonament roczny (${selectedYear}) — <b>do indywidualnej wyceny</b>`;
             if (currentFormat === 'Raport + Mapa') {
-                calcUnitPrice.textContent = `${activeRateStr} ${currencySymbol} / dzień (${todayStr} ${currencySymbol} raport + ${todayStr} ${currencySymbol} mapa)`;
+                calcUnitPrice.textContent = `${mapSingleStr} / poj. dzień • ${mapWeekStr} / dzień (pakiet tyg.)`;
             } else {
-                calcUnitPrice.textContent = `${activeRateStr} ${currencySymbol} / dzień wywozu`;
+                calcUnitPrice.textContent = `${baseSingleStr} / poj. dzień • ${baseWeekStr} / dzień (pakiet tyg.)`;
             }
 
-            if (specialPromoInfoRow) {
-                if (!isLastDay) {
-                    const tomorrowActiveStr = formatMoney(currentFormat === 'Raport + Mapa' ? TOMORROW_BASE_RATE * 2 : TOMORROW_BASE_RATE);
-                    const maxActiveStr = formatMoney(currentFormat === 'Raport + Mapa' ? MAX_RATE * 2 : MAX_RATE);
-                    specialPromoInfoRow.innerHTML = `📈 <b>Gwarancja dzisiejszej ceny (${activeRateStr} ${currencySymbol}/dzień):</b> Stawka rośnie codziennie — jutro wyniesie <b>${tomorrowActiveStr} ${currencySymbol}/dzień</b>, a 31 stycznia 2027 r. osiągnie <b>${maxActiveStr} ${currencySymbol}/dzień</b>. Po 31 stycznia sprzedaż rocznych terminów zostanie zakończona.`;
-                } else {
-                    specialPromoInfoRow.innerHTML = `⏰ <b>Ostatni dzień sprzedaży abonamentów rocznych (31.01.2027)!</b> Obowiązuje finałowa stawka <b>${activeRateStr} ${currencySymbol}/dzień</b>.`;
-                }
+            const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
+            const parsedProposed = rawProposed !== '' ? parseFloat(rawProposed) : NaN;
+            const hasProposedRate = !isNaN(parsedProposed) && parsedProposed > 0;
+
+            if (hasProposedRate) {
+                calcTotalPrice.textContent = `💬 Do wyceny (propozycja: ${formatMoney(parsedProposed)} ${currencySymbol}/dzień)`;
+            } else {
+                calcTotalPrice.textContent = `💬 Do indywidualnej wyceny`;
             }
 
-            calcTotalPrice.textContent = `${totalFormatted} ${currencySymbol}`;
-
-            if (isOrderBlockedByLimit) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = `Zmniejsz wybór rejonów, aby kontynuować`;
+            submitBtn.disabled = false;
+            if (currentStep === 'need_pin') {
+                submitBtn.textContent = `📩 1. Pobierz kod PIN na e-mail (${count} rej., ${sumaDniWszystkichRejonow} dni — do wyceny)`;
             } else {
-                submitBtn.disabled = false;
-                if (currentStep === 'need_pin') {
-                    submitBtn.textContent = `📩 1. Pobierz kod PIN na e-mail (${count} rej., ${totalFormatted} ${currencySymbol})`;
-                } else {
-                    submitBtn.textContent = `✉️ 2. Potwierdź PIN i zamawiam (${count} rej., ${totalFormatted} ${currencySymbol})`;
-                }
+                submitBtn.textContent = `✉️ 2. Potwierdź PIN i wyślij do wyceny (${count} rej., ${sumaDniWszystkichRejonow} dni)`;
             }
 
             if (scrappersFilter && scrappersNote) {
@@ -1083,11 +1083,140 @@
             updateCalculation();
         });
 
-        submitBtn.addEventListener('click', async () => {
-            if (isOrderBlockedByLimit || quarterSalesClosed) {
+        function getProposedQuoteCalculation(regionsArr) {
+            const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
+            const parsedProposed = rawProposed !== '' ? parseFloat(rawProposed) : NaN;
+            const isInvalid = rawProposed !== '' && (isNaN(parsedProposed) || parsedProposed <= 0);
+            const hasProposedRate = !isNaN(parsedProposed) && parsedProposed > 0;
+
+            if (!hasProposedRate) {
+                return {
+                    isInvalid: isInvalid,
+                    hasProposedRate: false,
+                    parsedProposed: NaN,
+                    proposedTotalVal: 0,
+                    proposedRateStr: '',
+                    proposedTotalStr: '',
+                    perRegionBreakdown: [],
+                    calcSummaryLine: 'Propozycja ceny klienta: brak (prośba o indywidualną wycenę)'
+                };
+            }
+
+            const proposedTotalVal = Math.round(parsedProposed * calculatedDays * 100) / 100;
+            const proposedRateStr = `${formatMoney(parsedProposed)} ${currencySymbol}/dzień`;
+            const proposedTotalStr = `${formatMoney(proposedTotalVal)} ${currencySymbol}`;
+            const perRegionBreakdown = regionsArr.map(r => {
+                const d = getDaysForRegion(r);
+                const sub = Math.round(d * parsedProposed * 100) / 100;
+                return `${r}: ${d} dni × ${formatMoney(parsedProposed)} ${currencySymbol} = ${formatMoney(sub)} ${currencySymbol}`;
+            });
+            const calcSummaryLine = `Przeliczenie wg propozycji klienta: ${proposedRateStr} × ${calculatedDays} dni = ${proposedTotalStr}`;
+
+            return {
+                isInvalid: false,
+                hasProposedRate: true,
+                parsedProposed: parsedProposed,
+                proposedTotalVal: proposedTotalVal,
+                proposedRateStr: proposedRateStr,
+                proposedTotalStr: proposedTotalStr,
+                perRegionBreakdown: perRegionBreakdown,
+                calcSummaryLine: calcSummaryLine
+            };
+        }
+
+        function buildOwnerQuoteMessage(orderId, regionsArr, propCalc, clientEmail, clientPhone) {
+            const regionsDesc = regionsArr.map(r => `${r} (${getDaysForRegion(r)} dni)`).join(', ');
+            const lines = [
+                `Dzień dobry, proszę o wycenę Abonamentu Rocznego ${selectedYear} [#${orderId}].`,
+                `Format: ${currentFormat}`,
+                `Wybrane rejony (${regionsArr.length}, łącznie ${calculatedDays} dni): ${regionsDesc}`
+            ];
+
+            if (propCalc.hasProposedRate) {
+                lines.push(`Propozycja klienta za dzień: ${propCalc.proposedRateStr}`);
+                lines.push(propCalc.calcSummaryLine);
+                if (regionsArr.length > 1) {
+                    lines.push(`Rozbicie wg propozycji: ${propCalc.perRegionBreakdown.join('; ')}`);
+                }
+            } else {
+                lines.push(`Propozycja klienta za dzień: brak — proszę o indywidualną wycenę`);
+            }
+
+            lines.push(`Preferowana płatność: ${currentPayment}`);
+            const contactParts = [clientEmail, clientPhone].filter(Boolean);
+            if (contactParts.length > 0) {
+                lines.push(`Kontakt: ${contactParts.join(' / ')}`);
+            }
+            return lines.join('\n');
+        }
+
+        function sendDirectQuoteMessage(channel) {
+            const count = selectedRegions.size;
+            if (count === 0) return;
+
+            const regionsArr = Array.from(selectedRegions);
+            const propCalc = getProposedQuoteCalculation(regionsArr);
+            if (propCalc.isInvalid) {
+                alert("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
+                if (proposedRateInput) proposedRateInput.focus();
                 return;
             }
 
+            const clientEmail = (emailInput.value || '').trim().toLowerCase();
+            const clientPhone = (phoneInput.value || '').trim();
+            const orderId = `ZAM-${Date.now().toString().slice(-6)}`;
+            const okresOpis = `Cały rok ${selectedYear}`;
+            const regionsWithDaysArr = regionsArr.map(r => `${r} (${getDaysForRegion(r)} dni)`);
+            const msgText = buildOwnerQuoteMessage(orderId, regionsArr, propCalc, clientEmail, clientPhone);
+
+            const bgPayload = {
+                akcja: 'zapisz_zamowienie',
+                orderId: orderId,
+                clientEmail: clientEmail,
+                clientId: clientPhone || clientEmail || 'Brak',
+                channel: channel,
+                format: currentFormat,
+                mapAddon: currentFormat === 'Raport + Mapa',
+                paymentMethod: currentPayment,
+                year: selectedYear,
+                weeks: okresOpis,
+                totalDays: calculatedDays,
+                regions: regionsArr,
+                totalPrice: 'Do wyceny',
+                finalPrice: 'Do wyceny',
+                proposedRatePerDay: propCalc.proposedRateStr,
+                proposedTotal: propCalc.proposedTotalStr,
+                currency: currencyCode,
+                rawSummary: `Zapytanie 2027 (${channel.toUpperCase()}, DO WYCENY) | Format: ${currentFormat} | Okres: ${okresOpis} (${calculatedDays} dni) | ${propCalc.calcSummaryLine}${propCalc.perRegionBreakdown.length > 1 ? ' | Rozbicie: ' + propCalc.perRegionBreakdown.join('; ') : ''} | Płatność: ${currentPayment} | Tel: ${clientPhone || 'Brak'} | Rejony: ${regionsWithDaysArr.join(', ')}`
+            };
+
+            try {
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(bgPayload)
+                }).catch(() => {});
+            } catch (e) {}
+
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (channel === 'whatsapp') {
+                const waHref = `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(msgText)}`;
+                window.open(waHref, '_blank', 'noopener');
+            } else {
+                const smsHref = `sms:${PHONE_SMS}${isIOS ? '&' : '?'}body=${encodeURIComponent(msgText)}`;
+                window.location.href = smsHref;
+            }
+        }
+
+        if (btnSendQuoteWa) {
+            btnSendQuoteWa.addEventListener('click', () => sendDirectQuoteMessage('whatsapp'));
+        }
+        if (btnSendQuoteSms) {
+            btnSendQuoteSms.addEventListener('click', () => sendDirectQuoteMessage('sms'));
+        }
+
+        submitBtn.addEventListener('click', async () => {
             const count = selectedRegions.size;
             if (count === 0) return;
 
@@ -1106,6 +1235,14 @@
                 return;
             }
 
+            const regionsArr = Array.from(selectedRegions);
+            const propCalc = getProposedQuoteCalculation(regionsArr);
+            if (propCalc.isInvalid) {
+                alert("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
+                proposedRateInput.focus();
+                return;
+            }
+
             if (currentStep === 'need_pin') {
                 submitBtn.disabled = true;
                 submitBtn.textContent = "⏳ Wysyłanie kodu PIN...";
@@ -1114,9 +1251,9 @@
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ 
-                            action: 'sendPin', 
-                            clientEmail: clientEmail 
+                        body: JSON.stringify({
+                            action: 'sendPin',
+                            clientEmail: clientEmail
                         })
                     });
 
@@ -1144,12 +1281,12 @@
                     return;
                 }
 
-                const regionsArr = Array.from(selectedRegions);
+                const regionsWithDaysArr = regionsArr.map(r => `${r} (${getDaysForRegion(r)} dni)`);
                 const orderId = `ZAM-${Date.now().toString().slice(-6)}`;
                 const okresOpis = `Cały rok ${selectedYear}`;
 
                 submitBtn.disabled = true;
-                submitBtn.textContent = "⏳ Rejestrowanie zamówienia...";
+                submitBtn.textContent = "⏳ Wysyłanie zapytania do wyceny...";
 
                 const payload = {
                     akcja: 'zapisz_zamowienie',
@@ -1167,9 +1304,12 @@
                     endDate: null,
                     totalDays: calculatedDays,
                     regions: regionsArr,
-                    totalPrice: calculatedTotal,
+                    totalPrice: 'Do wyceny',
+                    finalPrice: 'Do wyceny',
+                    proposedRatePerDay: propCalc.proposedRateStr,
+                    proposedTotal: propCalc.proposedTotalStr,
                     currency: currencyCode,
-                    rawSummary: `Format: ${currentFormat}. Plan: Abonament roczny (stawka: ${currentFormat === 'Raport + Mapa' ? todayComboStr : todayStr} ${currencySymbol}/dzień). Płatność: ${currentPayment}. Okres: ${okresOpis}. Tel: ${clientPhone}. Rejony: ${regionsArr.join(', ')}`
+                    rawSummary: `Zapytanie o wycenę roczną ${selectedYear} (DO WYCENY). Format: ${currentFormat}. Okres: ${okresOpis} (łącznie ${calculatedDays} dni). ${propCalc.calcSummaryLine}.${propCalc.perRegionBreakdown.length > 1 ? ' Rozbicie wg propozycji: ' + propCalc.perRegionBreakdown.join('; ') + '.' : ''} Preferowana płatność: ${currentPayment}. Tel: ${clientPhone}. Rejony: ${regionsWithDaysArr.join(', ')}`
                 };
 
                 try {
@@ -1183,29 +1323,28 @@
                     if (res.status === 'invalid_pin') {
                         alert("❌ Podany kod PIN jest nieprawidłowy lub wygasł. Spróbuj ponownie.");
                         submitBtn.disabled = false;
-                        submitBtn.textContent = `✉️ 2. Potwierdź PIN i zamawiam`;
+                        submitBtn.textContent = `✉️ 2. Potwierdź PIN i wyślij do wyceny (${count} rej., ${calculatedDays} dni)`;
                         return;
                     }
 
                     if (res.status === 'limit_exceeded') {
-                        selectedRegions.clear();
-                        document.querySelectorAll('.region-checkbox-label input').forEach(i => {
-                            i.checked = false;
-                            i.parentElement.classList.remove('checked');
-                        });
+                        alert("⚠️ Nie udało się zapisać zgłoszenia z powodu ograniczeń serwera. Spróbuj wybrać mniejszą liczbę rejonów w jednym zapytaniu.");
                         submitBtn.disabled = false;
-                        wczytajDniZApi(selectedYear);
                         updateCalculation();
                         return;
                     }
 
-                    alert(`✅ Dziękujemy! Zamówienie (${orderId}) zostało pomyślnie zarejestrowane.\n\nSzczegóły wraz z danymi do płatności (${currentPayment}) zostały przesłane na adres: ${clientEmail}.`);
+                    const propInfo = propCalc.hasProposedRate
+                        ? `\nZaproponowana przez Ciebie stawka: ${propCalc.proposedRateStr}.`
+                        : '';
+                    alert(`✅ Dziękujemy! Zapytanie do wyceny (${orderId}) zostało pomyślnie zarejestrowane.${propInfo}\n\nIndywidualną wycenę dla wybranych rejonów (${count} rej., ${calculatedDays} dni) prześlemy na adres: ${clientEmail} lub telefonicznie (${clientPhone}).`);
 
                     selectedRegions.clear();
                     document.querySelectorAll('.region-checkbox-label input').forEach(i => {
                         i.checked = false;
                         i.parentElement.classList.remove('checked');
                     });
+                    if (proposedRateInput) proposedRateInput.value = '';
                     emailInput.value = '';
                     emailInput.disabled = false;
                     pinInput.value = '';
@@ -1218,7 +1357,7 @@
 
                 } catch (err) {
                     console.error("Błąd zapisu:", err);
-                    alert("Błąd podczas wysyłania zamówienia. Spróbuj ponownie za chwilę.");
+                    alert("Błąd podczas wysyłania zapytania. Spróbuj ponownie za chwilę.");
                     submitBtn.disabled = false;
                     updateCalculation();
                 }
