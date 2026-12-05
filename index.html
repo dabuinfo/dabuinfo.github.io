@@ -1183,7 +1183,7 @@
                     </button>
                     <button type="button" class="qo-choice" data-service="rok2027">
                         <span class="qo-choice-title">📆 Pakiet roczny 2027</span>
-                        <span class="qo-choice-sub">Dostęp na cały rok na wybrane rejony</span>
+                        <span class="qo-choice-sub">Indywidualna wycena (możesz zaproponować stawkę/dzień)</span>
                     </button>
                 </div>
             </div>
@@ -1302,7 +1302,7 @@
                     <div class="sub-links-row">
                         <a href="https://dabu-info.com/kalendarz.html">📅 Wybierz konkretne dni (Kalendarz)</a>
                         <a href="https://dabu-info.com/zestaw.html">📋 Wybierz tygodnie (Zestaw)</a>
-                        <a href="https://dabu-info.com/2027.html">📆 Terminy całoroczne 2027</a>
+                        <a href="https://dabu-info.com/2027.html">📆 Pakiet roczny 2027 (dni i wycena)</a>
                     </div>
                 </div>
             </div>
@@ -1446,6 +1446,7 @@
                 { name: "Fulda Miasto", land: "Hessen" },
                 { name: "Freudenstadt", land: "Baden-Württemberg" },
                 { name: "Gifhorn", land: "Niedersachsen" },
+                { name: "Hofheim am Taunus", land: "Hessen" },
                 { name: "Holzminden", land: "Niedersachsen" },
                 { name: "Kelkheim am Taunus", land: "Hessen" },
                 { name: "Königstein am Taunus", land: "Hessen" },
@@ -2339,7 +2340,7 @@
                     : list;
 
                 if (selectedService === "rok2027") {
-                    regionStatusEl.textContent = "🟢 Rejony całoroczne 2027 (" + filtered.length + ") — kliknij, aby wybrać:";
+                    regionStatusEl.textContent = "🟢 Rejony całoroczne 2027 (" + filtered.length + ") — kliknij, aby wybrać do indywidualnej wyceny:";
                 } else if (isApiLoading) {
                     regionStatusEl.textContent = "⏳ Ładowanie dostępnych rejonów na wybrany tydzień...";
                 } else if (!isApiLoaded) {
@@ -2440,9 +2441,9 @@
                         pln: 0,
                         eur: 0,
                         daysNum: 0,
-                        label: "Wycena pakietu rocznego 2027",
-                        mainHtml: "📆 Pakiet roczny 2027 — wycena według wybranych rejonów",
-                        subHtml: 'Cena zależy od liczby wybranych powiatów i rosnącej stawki akcji 2027. <a href="https://dabu-info.com/2027.html">Sprawdź kalkulator 2027 »</a>'
+                        label: "Do indywidualnej wyceny (pakiet roczny 2027)",
+                        mainHtml: "📆 Pakiet roczny 2027 — indywidualna wycena (bez sztywnych cen)",
+                        subHtml: 'Standardowe ceny podstawowe to 60 zł / 15 € (poj. dzień) lub 40 zł / 10 € (pakiet tyg.), a pakiet roczny wyceniamy indywidualnie — możesz podać swoją propozycję stawki za dzień w uwagach lub na stronie 2027. <a href="https://dabu-info.com/2027.html">Sprawdź liczbę dni każdego rejonu i wyślij do wyceny »</a>'
                     };
                 }
 
@@ -2682,6 +2683,11 @@
                 }
                 if (servicesBlock) {
                     servicesBlock.style.display = (selectedService === "serwisy" || selectedService === "oba") ? "block" : "none";
+                }
+                if (notesInput) {
+                    notesInput.placeholder = (selectedService === "rok2027")
+                        ? "np. moja propozycja ceny: 10 zł / dzień"
+                        : "np. interesują mnie tylko czwartek i piątek";
                 }
                 var est = getEstimateData(availableList);
                 if (priceMainEl) priceMainEl.innerHTML = est.mainHtml;
