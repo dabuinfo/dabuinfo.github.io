@@ -791,6 +791,8 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            max-width: 100%;
+            box-sizing: border-box;
             background: rgba(46, 204, 113, 0.18);
             border: 1px solid #2ecc71;
             color: #ecfdf5;
@@ -837,26 +839,31 @@
             font-weight: 600;
         }
         .qo-regions-list {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
             gap: 7px;
-            max-height: 210px;
+            max-height: 250px;
             overflow-y: auto;
             padding-right: 4px;
+            align-content: start;
         }
         .qo-regions-list::-webkit-scrollbar { width: 6px; }
         .qo-regions-list::-webkit-scrollbar-track { background: #0b1017; }
         .qo-regions-list::-webkit-scrollbar-thumb { background: #2c3b4f; border-radius: 3px; }
         .qo-region-pill {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: space-between;
+            gap: 9px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
             background: #141c27;
             border: 1px solid #2c3b4f;
             color: #e2e8f0;
-            border-radius: 7px;
-            padding: 7px 11px;
-            font-size: 0.84rem;
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 0.85rem;
             font-weight: 600;
             font-family: inherit;
             cursor: pointer;
@@ -873,26 +880,56 @@
             font-weight: 800;
         }
         .qo-region-dot {
+            flex-shrink: 0;
             color: #2ecc71;
-            font-size: 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 900;
             line-height: 1;
+            width: 14px;
+            text-align: center;
         }
         .qo-region-pill.active .qo-region-dot {
             color: #05140b;
         }
+        .qo-region-main {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            gap: 2px;
+        }
+        .qo-region-name {
+            font-size: 0.86rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: inherit;
+            word-break: break-word;
+        }
         .qo-region-land {
-            font-size: 0.72rem;
-            opacity: 0.72;
+            font-size: 0.73rem;
+            line-height: 1.2;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .qo-region-pill.active .qo-region-land {
+            color: #052e16;
+            opacity: 0.82;
         }
         .qo-region-days {
-            font-size: 0.72rem;
+            flex-shrink: 0;
+            font-size: 0.73rem;
             color: #93c5fd;
-            font-weight: 700;
-            opacity: 0.9;
+            font-weight: 800;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 999px;
+            padding: 3px 8px;
+            white-space: nowrap;
         }
         .qo-region-pill.active .qo-region-days {
             color: #052e16;
-            opacity: 0.85;
+            background: rgba(5, 20, 11, 0.14);
+            border-color: rgba(5, 20, 11, 0.28);
         }
         .qo-region-pill.is-nearby {
             border: 1px dashed rgba(46, 204, 113, 0.7);
@@ -989,6 +1026,8 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            max-width: 100%;
+            box-sizing: border-box;
             background: #10241b;
             border: 1px solid rgba(46, 204, 113, 0.55);
             color: #d1fae5;
@@ -1133,7 +1172,22 @@
             .intl-seo-grid { grid-template-columns: 1fr; }
             .quick-order-card { padding: 20px 14px; }
             .qo-step { padding: 14px 12px; }
-            .qo-regions-list { max-height: 185px; }
+            .qo-regions-list {
+                grid-template-columns: 1fr;
+                gap: 6px;
+                max-height: 260px;
+            }
+            .qo-region-pill {
+                padding: 9px 10px;
+                gap: 8px;
+            }
+            .qo-region-name {
+                font-size: 0.85rem;
+            }
+            .qo-region-days {
+                font-size: 0.72rem;
+                padding: 3px 7px;
+            }
             .qo-nearby-header {
                 align-items: flex-start;
             }
@@ -2613,19 +2667,25 @@
 
                     var dot = document.createElement("span");
                     dot.className = "qo-region-dot";
-                    dot.textContent = "●";
+                    dot.textContent = isSelected ? "✓" : "●";
                     btn.appendChild(dot);
 
+                    var mainWrap = document.createElement("span");
+                    mainWrap.className = "qo-region-main";
+
                     var nameSpan = document.createElement("span");
+                    nameSpan.className = "qo-region-name";
                     nameSpan.textContent = item.name;
-                    btn.appendChild(nameSpan);
+                    mainWrap.appendChild(nameSpan);
 
                     if (item.land) {
                         var landSpan = document.createElement("span");
                         landSpan.className = "qo-region-land";
-                        landSpan.textContent = "(" + item.land + ")";
-                        btn.appendChild(landSpan);
+                        landSpan.textContent = item.land;
+                        mainWrap.appendChild(landSpan);
                     }
+
+                    btn.appendChild(mainWrap);
 
                     var displayDaysCount = (selectedService === "rok2027")
                         ? (item.annualDays || 0)
@@ -2633,7 +2693,7 @@
                     if (displayDaysCount > 0) {
                         var daysSpan = document.createElement("span");
                         daysSpan.className = "qo-region-days";
-                        daysSpan.textContent = "• " + displayDaysCount + " " + formatDayWord(displayDaysCount);
+                        daysSpan.textContent = displayDaysCount + " " + formatDayWord(displayDaysCount);
                         btn.appendChild(daysSpan);
                     }
 
