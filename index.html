@@ -258,12 +258,14 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
+            box-sizing: border-box;
             background: linear-gradient(90deg, #2ecc71, #27ae60);
             color: #071a0e !important;
             font-weight: 900;
-            font-size: 1.1rem;
-            padding: 18px 32px;
-            border-radius: 8px;
+            font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+            line-height: 1.3;
+            padding: 16px 24px;
+            border-radius: 10px;
             text-decoration: none;
             transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
             box-shadow: 0 6px 20px rgba(46, 204, 113, 0.35);
@@ -271,7 +273,7 @@
             letter-spacing: 0.4px;
             text-align: center;
             width: 100%;
-            max-width: 420px;
+            max-width: 520px;
         }
 
         .cta-btn-primary-large:hover {
@@ -349,19 +351,22 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
+            box-sizing: border-box;
             background: linear-gradient(90deg, #6366f1, #4f46e5);
             color: #ffffff !important;
             font-weight: 800;
-            font-size: clamp(0.95rem, 1.6vw, 1.12rem);
-            padding: 18px 32px;
-            border-radius: 8px;
+            font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+            line-height: 1.3;
+            padding: 16px 24px;
+            border-radius: 10px;
             text-decoration: none;
             transition: all 0.2s ease;
             box-shadow: 0 4px 18px rgba(79, 70, 229, 0.45);
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            text-align: center;
             width: 100%;
-            max-width: 420px;
+            max-width: 520px;
         }
 
         .cta-btn-data:hover {
@@ -1144,23 +1149,51 @@
             margin: 6px 0 16px 0;
         }
         .sub-links-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px 18px;
-            margin-top: 16px;
-            font-size: 0.9rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 780px;
+            margin-top: 14px;
+            box-sizing: border-box;
         }
         .sub-links-row a {
-            color: #6aeb95;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: rgba(16, 36, 27, 0.92);
+            border: 1.5px solid rgba(46, 204, 113, 0.45);
+            border-radius: 9px;
+            padding: 12px 12px;
+            color: #ecfdf5;
             text-decoration: none;
-            font-weight: 600;
-            border-bottom: 1px dashed rgba(106, 235, 149, 0.55);
-            padding-bottom: 2px;
+            text-align: center;
+            box-sizing: border-box;
+            transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
         }
         .sub-links-row a:hover {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.18);
             color: #ffffff;
-            border-bottom-style: solid;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(46, 204, 113, 0.22);
+        }
+        .sub-link-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #6aeb95;
+            line-height: 1.25;
+        }
+        .sub-links-row a:hover .sub-link-title {
+            color: #ffffff;
+        }
+        .sub-link-sub {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            line-height: 1.25;
         }
 
         @media (max-width: 768px) {
@@ -1196,9 +1229,34 @@
                 white-space: normal;
                 text-align: left;
             }
+            .cta-featured-order-card, .cta-data-card {
+                padding: 22px 14px;
+            }
             .cta-btn-primary-large, .cta-btn-data {
                 max-width: 100%;
+                padding: 14px 16px;
+                font-size: 0.95rem;
                 box-sizing: border-box;
+            }
+            .sub-links-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                max-width: 100%;
+            }
+            .sub-links-row a {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+                padding: 11px 13px;
+                gap: 10px;
+            }
+            .sub-link-title {
+                font-size: 0.88rem;
+            }
+            .sub-link-sub {
+                font-size: 0.76rem;
+                text-align: right;
+                color: #9fb0c4;
             }
             .annual-link-note a {
                 display: block;
@@ -1400,9 +1458,18 @@
                         🗺️ Zobacz mapę wystawek »
                     </a>
                     <div class="sub-links-row">
-                        <a href="https://dabu-info.com/kalendarz.html">📅 Wybierz konkretne dni (Kalendarz)</a>
-                        <a href="https://dabu-info.com/zestaw.html">📋 Wybierz tygodnie (Zestaw)</a>
-                        <a href="https://dabu-info.com/2027.html">📆 Pakiet roczny 2027 (dni i wycena)</a>
+                        <a href="https://dabu-info.com/kalendarz.html">
+                            <span class="sub-link-title">📅 Kalendarz</span>
+                            <span class="sub-link-sub">Konkretne dni</span>
+                        </a>
+                        <a href="https://dabu-info.com/zestaw.html">
+                            <span class="sub-link-title">📋 Zestaw tygodniowy</span>
+                            <span class="sub-link-sub">Wybrane tygodnie</span>
+                        </a>
+                        <a href="https://dabu-info.com/2027.html">
+                            <span class="sub-link-title">📆 Pakiet roczny 2027</span>
+                            <span class="sub-link-sub">Liczba dni i wycena</span>
+                        </a>
                     </div>
                 </div>
             </div>
