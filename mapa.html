@@ -1013,6 +1013,12 @@
             return { week: weekNo, year: d.getUTCFullYear() };
         }
 
+        function getMinOrderDate() {
+            const now = new Date();
+            const offset = (now.getHours() >= 18) ? 2 : 1;
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 0, 0, 0, 0);
+        }
+
         function czyTydzienMaSobote(rawMatrix, weekNum) {
             if (!rawMatrix || !rawMatrix[weekNum] || !Array.isArray(rawMatrix[weekNum])) return false;
             return rawMatrix[weekNum].some(item => {
@@ -1100,32 +1106,27 @@
         }
 
         function zaktualizujDostepnoscDni() {
-            const infoBiezacy = pobierzAktualnyTydzienIRok();
             const rokWybranego = rokDlaTygodnia[aktualnyTydzien] || new Date().getFullYear();
-            const czyToBiezacyTydzien = (aktualnyTydzien === infoBiezacy.tydzien && rokWybranego === infoBiezacy.rok);
+            const czteryTygodnie = pobierz4NajblizszeTygodnie();
+            const znalezionyTydzien = czteryTygodnie.find(t => t.week === aktualnyTydzien);
+            const weekMonday = znalezionyTydzien
+                ? new Date(znalezionyTydzien.monday.getFullYear(), znalezionyTydzien.monday.getMonth(), znalezionyTydzien.monday.getDate(), 0, 0, 0, 0)
+                : getMondayOfISOWeek(aktualnyTydzien, rokWybranego);
+            weekMonday.setHours(0, 0, 0, 0);
 
-            const dzis = new Date();
-            const rawDay = dzis.getDay();
-            const dzisiejszyIndeks = rawDay === 0 ? 6 : rawDay - 1;
+            const minOrderDate = getMinOrderDate();
 
             for (let i = 0; i <= 5; i++) {
                 const btn = document.getElementById(`btn-${i}`);
                 if (!btn) continue;
 
-                if (czyToBiezacyTydzien) {
-                    if (i <= dzisiejszyIndeks) {
-                        aktywneDni[i] = false;
-                        btn.disabled = true;
-                        btn.classList.add('inactive');
-                        btn.style.opacity = '0.3';
-                        btn.style.cursor = 'not-allowed';
-                    } else {
-                        aktywneDni[i] = true;
-                        btn.disabled = false;
-                        btn.classList.remove('inactive');
-                        btn.style.opacity = '1';
-                        btn.style.cursor = 'pointer';
-                    }
+                const cellDate = new Date(weekMonday.getFullYear(), weekMonday.getMonth(), weekMonday.getDate() + i, 0, 0, 0, 0);
+                if (cellDate < minOrderDate) {
+                    aktywneDni[i] = false;
+                    btn.disabled = true;
+                    btn.classList.add('inactive');
+                    btn.style.opacity = '0.3';
+                    btn.style.cursor = 'not-allowed';
                 } else {
                     aktywneDni[i] = true;
                     btn.disabled = false;
@@ -1164,6 +1165,7 @@
             daneTygodni = {};
             rokDlaTygodnia = {};
 
+            const minOrderDate = getMinOrderDate();
             const czteryTygodnie = pobierz4NajblizszeTygodnie(rawMatrix);
             const dozwoloneTygodnieMap = new Map();
             czteryTygodnie.forEach(t => {
@@ -1198,6 +1200,11 @@
 
                     if (dLines.length > 0) {
                         dLines.forEach((dLine, i) => {
+                            let dm = dLine.match(/(\d{4})-(\d{2})-(\d{2})/);
+                            if (dm) {
+                                let dObj = new Date(dm[1], dm[2] - 1, dm[3]);
+                                if (dObj < minOrderDate) return;
+                            }
                             let fLine = fLines[i] !== undefined ? fLines[i] : fLines[fLines.length - 1];
                             groupObj.pairs.push({ d: dLine, f: fLine });
                         });
@@ -1246,24 +1253,28 @@
                     let rawFrakcja = (typeof item === 'object' && (item.rodzaj || item["RODZAJ"])) ? (item.rodzaj || item["RODZAJ"]) : "Sperrmüll";
                     
                     let dniSet = new Set();
+                    let hasParsedDates = false;
                     if (datyStr && datyStr !== "-") {
                         let matches = datyStr.match(/\d{4}-\d{2}-\d{2}/g);
                         if (matches) {
+                            hasParsedDates = true;
                             matches.forEach(dStr => {
                                 let parts = dStr.split('-');
                                 let rrrr = parseInt(parts[0], 10);
                                 if (!isNaN(rrrr)) znalezioneLata.push(rrrr);
 
                                 let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                                if (dObj < minOrderDate) return;
                                 let dayOfWeek = dObj.getDay(); 
                                 let idx = dayOfWeek === 0 ? 6 : dayOfWeek - 1; 
                                 if (idx <= 5) dniSet.add(idx);
                             });
                         }
                     }
-                    if (dniSet.size === 0) {
+                    if (!hasParsedDates && dniSet.size === 0) {
                         [0, 1, 2, 3, 4].forEach(d => dniSet.add(d));
                     }
+                    if (hasParsedDates && dniSet.size === 0) return;
 
                     const czyMainTaunus = cleanKey === 'main-taunus-kreis' || cleanKey === 'main-taunus kreis' || 
                                           cleanKey === 'kreis main-taunus' || GMINY_MAIN_TAUNUS.includes(cleanKey) || 
@@ -1794,10 +1805,12 @@
                     return Array.from(result);
                 };
 
+                const minOrderDate = getMinOrderDate();
                 if (dMatches && dMatches.length > 0) {
                     dMatches.forEach((dStr, i) => {
                         let parts = dStr.split('-');
                         let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                        if (dObj < minOrderDate) return;
                         let dIdx = dObj.getDay() === 0 ? 6 : dObj.getDay() - 1;
                         let lineStr = fLines[i] !== undefined ? fLines[i] : fLines[fLines.length - 1];
                         

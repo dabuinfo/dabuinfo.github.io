@@ -2360,6 +2360,12 @@
                 });
             }
 
+            function getMinOrderDate() {
+                var now = new Date();
+                var offset = (now.getHours() >= 18) ? 2 : 1;
+                return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 0, 0, 0, 0);
+            }
+
             function getCurrentAvailableRegions() {
                 if (selectedService === "rok2027") {
                     if (isAnnual2027Loading) return [];
@@ -2424,9 +2430,7 @@
 
                 if (!isApiLoaded || !availabilityMatrixAll) return [];
 
-                var now = new Date();
-                var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-                var currentWeekId = String(getISOWeekInfo(now).week);
+                var minOrderDate = getMinOrderDate();
 
                 var regionsMap = new Map();
                 getActiveSelectedWeeks().forEach(function(w) {
@@ -2459,7 +2463,7 @@
                                 if (!m) return;
                                 itemHasParsedDates = true;
                                 var dObj = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
-                                if (w.id !== currentWeekId || dObj >= tomorrow) {
+                                if (dObj >= minOrderDate) {
                                     itemDates.add(m[0]);
                                 }
                             });
@@ -2922,31 +2926,20 @@
             }
 
             function getSerwisyAvailableDates() {
-                var now = new Date();
-                var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-                var currentWeekId = String(getISOWeekInfo(now).week);
+                var minOrderDate = getMinOrderDate();
                 var activeWeeks = getActiveSelectedWeeks();
                 var datesSet = new Set();
                 activeWeeks.forEach(function(w) {
                     if (!w.mondayDate) return;
                     for (var i = 0; i < 5; i++) {
                         var dObj = new Date(w.mondayDate.getFullYear(), w.mondayDate.getMonth(), w.mondayDate.getDate() + i);
-                        if (w.id === currentWeekId && dObj < tomorrow) continue;
+                        if (dObj < minOrderDate) continue;
                         var iso = dObj.getFullYear() + "-" +
                             String(dObj.getMonth() + 1).padStart(2, "0") + "-" +
                             String(dObj.getDate()).padStart(2, "0");
                         datesSet.add(iso);
                     }
                 });
-                if (datesSet.size === 0 && now.getDay() >= 1 && now.getDay() <= 5) {
-                    var hasCurrentWeek = activeWeeks.some(function(w) { return w.id === currentWeekId; });
-                    if (hasCurrentWeek) {
-                        var todayIso = now.getFullYear() + "-" +
-                            String(now.getMonth() + 1).padStart(2, "0") + "-" +
-                            String(now.getDate()).padStart(2, "0");
-                        datesSet.add(todayIso);
-                    }
-                }
                 return Array.from(datesSet).sort();
             }
 
@@ -3325,8 +3318,9 @@
                 if (selectedService === "serwisy") {
                     var srvAvail = getSerwisyAvailableDates();
                     if (srvAvail.length === 0) {
-                        availableDaysBlock.style.display = "none";
-                        availableDaysBlock.innerHTML = "";
+                        availableDaysBlock.className = "qo-avail-days-box is-hint";
+                        availableDaysBlock.innerHTML = '<div class="qo-avail-days-title" style="color:#cbd5e1;">⏳ W wybranym tygodniu nie ma już dostępnych dni roboczych (Pn–Pt) zgodnych z limitem godz. 18:00 — zaznacz kolejny tydzień powyżej.</div>';
+                        availableDaysBlock.style.display = "block";
                         return;
                     }
                     var srvSel = getSerwisySelectedDates();
@@ -3645,7 +3639,7 @@
 
                 var hintEl = document.createElement("div");
                 hintEl.className = "qo-avail-days-hint";
-                hintEl.textContent = "Kliknij interesujące Cię daty zbiórek — koszt wylicza się dokładnie za zaznaczone dni.";
+                hintEl.textContent = "Kliknij interesujące Cię daty zbiórek — koszt wylicza się dokładnie za zaznaczone dni (po godz. 18:00 dostępne są terminy od pojutrza, by zdążyć przed porannym wywozem).";
                 availableDaysBlock.appendChild(hintEl);
 
                 availableDaysBlock.style.display = "block";
@@ -4373,6 +4367,13 @@
                 }
 
                 var est = getEstimateData();
+                if (selectedService === "serwisy" && getSerwisyAvailableDates().length === 0) {
+                    showError("W wybranym tygodniu nie ma już dostępnych dni roboczych (Pn–Pt) po godz. 18:00 — zaznacz kolejny tydzień powyżej.");
+                    if (availableDaysBlock) {
+                        renderAvailableDaysUI(null, true);
+                    }
+                    return;
+                }
                 if (selectedService === "serwisy" && getSerwisyAvailableDates().length > 0 && getSerwisySelectedDates().length === 0) {
                     showError("Zaznacz konkretne dni (Pn–Pt) dla mapy serwisów na liście powyżej.");
                     if (availableDaysBlock) {
@@ -4391,6 +4392,11 @@
                         }
                         return;
                     }
+                }
+                if (selectedService === "oba" && getSerwisyAvailableDates().length === 0) {
+                    showError("W wybranym tygodniu nie ma już dostępnych dni roboczych (Pn–Pt) dla mapy serwisów — zaznacz kolejny tydzień powyżej.");
+                    renderServiceDaysInObaUI(null, true);
+                    return;
                 }
                 if (selectedService === "oba" && getSerwisyAvailableDates().length > 0 && getSerwisySelectedDates().length === 0) {
                     showError("Zaznacz co najmniej jeden dzień (Pn–Pt) dla mapy serwisów.");

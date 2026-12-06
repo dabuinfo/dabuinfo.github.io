@@ -1762,8 +1762,9 @@
             const globalOrderBadge = document.getElementById('global-order-id');
             if (globalOrderBadge) globalOrderBadge.textContent = globalOrderId;
 
-            const tomorrowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-            tomorrowMidnight.setHours(0, 0, 0, 0);
+            const minOrderOffset = (now.getHours() >= 18) ? 2 : 1;
+            const minOrderDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + minOrderOffset);
+            minOrderDate.setHours(0, 0, 0, 0);
 
             const grid = document.getElementById('calendar-grid');
             if (!grid) return;
@@ -1905,7 +1906,7 @@
                         }
 
                         const isToday = (curY === now.getFullYear() && curM === now.getMonth() && d === now.getDate()) ? 'today' : '';
-                        const isPastOrToday = cellDate < tomorrowMidnight;
+                        const isPastOrToday = cellDate < minOrderDate;
 
                         if (!isPastOrToday) {
                             visibleClickableDatesYMD.push(dateKey);
@@ -2001,11 +2002,16 @@
                     }
                 }
 
+                const cutoffRuleDesc = isPolish
+                    ? `<strong>Zamówienia po godz. 18:00:</strong> Do 18:00 możesz zamówić terminy od jutra, a po 18:00 od pojutrza (zbiórki ruszają rano — na miejscu warto być dzień wcześniej wieczorem).`
+                    : `<strong>Bestellungen nach 18:00 Uhr:</strong> Bis 18:00 Uhr sind Termine ab morgen buchbar, nach 18:00 Uhr ab übermorgen (Abholung startet frühmorgens — Anreise am Vorabend empfohlen).`;
+
                 const calInfoHTML = `
                     <div class="calendar-info">
                         <h3>ℹ️ Informacje o kalendarzu i zasięgu świąt</h3>
                         <ul>
                             <li id="switch-rule-info"></li>
+                            <li>${cutoffRuleDesc}</li>
                             <li>${closestRegionalDesc}</li>
                         </ul>
                         <p><strong>Święta Narodowe</strong> są dniami wolnymi w <strong>całych Niemczech</strong>, natomiast <strong>Święta Regionalne</strong> obowiązują tylko w określonych landach.</p>
@@ -3266,7 +3272,7 @@
                                         const validDates = availableDates.filter(dStr => {
                                             if (!visibleClickableDatesYMD.includes(dStr)) return false;
                                             const d = ymdToDateObj(dStr);
-                                            return d >= tomorrowMidnight && d <= sunday && d <= horizonEndSunday;
+                                            return d >= minOrderDate && d <= sunday && d <= horizonEndSunday;
                                         });
 
                                         validDates.forEach(dStr => {

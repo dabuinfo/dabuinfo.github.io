@@ -753,7 +753,7 @@
                     <span class="price-subtitle-small" id="configSubtitle">Zaznacz opcje poniżej i wyślij zamówienie</span>
                     
                     <ul class="strategy-list" style="margin-bottom: 20px;">
-                        <li>Wybierz interesujące Cię <b>rejony</b> oraz <b>tygodnie z najbliższych 4 tygodni</b> (harmonogram przesuwa się automatycznie w czwartek o 18:00, lub w piątek o 18:00, gdy w sobotę są zaplanowane zbiórki; o dalsze terminy zapytasz jednym kliknięciem przez SMS lub WhatsApp).</li>
+                        <li>Wybierz interesujące Cię <b>rejony</b> oraz <b>tygodnie z najbliższych 4 tygodni</b> (do godz. 18:00 zamawiasz terminy od jutra, a po 18:00 od pojutrza, by zdążyć przed poranną zbiórką; harmonogram tygodni przesuwa się automatycznie w czwartek o 18:00 lub w piątek o 18:00 przy zbiórkach w sobotę).</li>
                         <li>Stawka bazowa: <b><span id="dynamicBaseRateInfo">40 PLN / dzień (w Polsce) lub 10 € / dzień (poza Polską)</span></b>.</li>
                         <li>Sąsiadujące rejony łączymy w <b>korytarz wspólny</b> – płacisz tylko raz za dany dzień wyjazdu.</li>
                         <li>Baza zawiera obecnie <b><span id="dynamicRegionCount">...</span> rejonów</b> do wyboru. O rejony aktualnie niedostępne lub spoza bazy możesz zapytać bezpośrednio przez SMS!</li>
@@ -1715,6 +1715,12 @@
             return { week: weekNo, year: d.getUTCFullYear() };
         }
 
+        function getMinOrderDate() {
+            var now = new Date();
+            var offset = (now.getHours() >= 18) ? 2 : 1;
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 0, 0, 0, 0);
+        }
+
         function hasSaturdayCollectionsInCurrentWeek(currentMonday) {
             var matrix = (typeof availabilityMatrix !== 'undefined' && Object.keys(availabilityMatrix).length > 0)
                 ? availabilityMatrix
@@ -2011,10 +2017,10 @@
             let selectedWeeks = Array.from(document.querySelectorAll('.week-chk:checked')).map(cb => cb.getAttribute('data-week'));
             let matrixToUse = availabilityMatrix;
 
-            let todayObj = new Date();
-            let todayStr = todayObj.getFullYear() + "-" + 
-                           String(todayObj.getMonth() + 1).padStart(2, '0') + "-" + 
-                           String(todayObj.getDate()).padStart(2, '0');
+            let minOrderDateObj = getMinOrderDate();
+            let minOrderDateStr = minOrderDateObj.getFullYear() + "-" +
+                           String(minOrderDateObj.getMonth() + 1).padStart(2, '0') + "-" +
+                           String(minOrderDateObj.getDate()).padStart(2, '0');
 
             document.querySelectorAll('#regionsContainer .region-label').forEach(label => {
                 let chk = label.querySelector('.region-chk');
@@ -2063,7 +2069,7 @@
                                 if (m) {
                                     let pelnaDataWpisu = m[0];
 
-                                    if (pelnaDataWpisu <= todayStr) return;
+                                    if (pelnaDataWpisu < minOrderDateStr) return;
 
                                     let samDzien = m[3];
                                     let rodzajWpisu = linieRodzaj[idx] || "";
@@ -2381,9 +2387,7 @@
                 };
             }
 
-            let now = new Date();
-            let tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-            let currentWeekNum = getWeekNumber(now).toString();
+            let minOrderDate = getMinOrderDate();
             let matrixToUse = availabilityMatrix;
 
             let regionDatesMap = {};
@@ -2409,11 +2413,7 @@
                             let match = d.match(/(\d{4})-(\d{2})-(\d{2})/);
                             if (match) {
                                 let dObj = new Date(match[1], match[2] - 1, match[3]);
-                                if (w === currentWeekNum) {
-                                    if (dObj >= tomorrow) datesSet.add(match[0]);
-                                } else {
-                                    datesSet.add(match[0]);
-                                }
+                                if (dObj >= minOrderDate) datesSet.add(match[0]);
                             }
                         });
                     });
@@ -2548,9 +2548,7 @@
                 label: cb.value.trim()
             }));
 
-            var now = new Date();
-            var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-            var currentWeekNum = getWeekNumber(now).toString();
+            var minOrderDate = getMinOrderDate();
             var matrixToUse = availabilityMatrix;
 
             var html = '';
@@ -2599,7 +2597,7 @@
                                         var pelnaDataWpisu = match[0];
                                         var dObj = new Date(match[1], match[2] - 1, match[3]);
 
-                                        var allowDate = (w === currentWeekNum) ? (dObj >= tomorrow) : true;
+                                        var allowDate = (dObj >= minOrderDate);
                                         if (allowDate) {
                                             var rodzajWpisu = linieRodzaj[idx] || "";
                                             var fracTag = (typeof extractFractionTag === 'function') ? extractFractionTag(rodzajWpisu) : "S";
