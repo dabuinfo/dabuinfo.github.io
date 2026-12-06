@@ -1252,6 +1252,30 @@
             color: #9fb0c4;
             line-height: 1.38;
         }
+        .qo-srv-days-section {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        .qo-srv-days-section.is-pulse {
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.45);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .qo-date-pill.is-service:hover {
+            border-color: #818cf8;
+            color: #ffffff;
+        }
+        .qo-date-pill.is-service.active {
+            background: #6366f1;
+            border-color: #818cf8;
+            color: #ffffff;
+            font-weight: 800;
+        }
+        .qo-avail-days-action-btn.is-service:hover {
+            border-color: #818cf8;
+            color: #ffffff;
+        }
 
         /* SEPARATOR NAD KARTAMI SAMODZIELNEGO WYBORU */
         .self-service-heading {
@@ -1481,7 +1505,7 @@
                 </div>
 
                 <div id="qoDaysBlock" style="margin-top: 14px;">
-                    <span class="qo-sub-label" style="margin-top: 0;">Ile dni w trasie?</span>
+                    <span class="qo-sub-label" id="qoDaysSubLabel" style="margin-top: 0;">Ile dni w trasie?</span>
                     <div class="qo-days-row">
                         <button type="button" class="qo-day-btn" data-days="1">1 dzień</button>
                         <button type="button" class="qo-day-btn active" data-days="2">2 dni</button>
@@ -1513,6 +1537,7 @@
                         <button type="button" class="qo-overlay-btn" data-overlay="Wacker Neuson">🏗️ Wacker Neuson</button>
                         <button type="button" class="qo-overlay-btn" data-overlay="Kringloop (NL/BE)">🏬 Kringloop (NL/BE)</button>
                     </div>
+                    <div class="qo-srv-days-section" id="qoServiceDaysBlock" style="display: none;"></div>
                 </div>
 
                 <div id="qoProposedRateBlock" class="qo-proposed-rate-box" style="display: none;">
@@ -1760,6 +1785,7 @@
             var selectedDatesByRegion = new Map(); // regionKey | "__serwisy__" -> Set<isoDate>
             var datesWereAutoSelected = false;
             var hasClickedDayBtn = false;
+            var hasManualServiceDaysInOba = false;
 
             var availabilityMatrixAll = {};
             var isApiLoaded = false;
@@ -1801,7 +1827,9 @@
             var step2LabelEl = document.getElementById("qoStep2Label");
             var weeksBlock = document.getElementById("qoWeeksBlock");
             var daysBlock = document.getElementById("qoDaysBlock");
+            var daysSubLabelEl = document.getElementById("qoDaysSubLabel");
             var availableDaysBlock = document.getElementById("qoAvailableDaysBlock");
+            var serviceDaysBlock = document.getElementById("qoServiceDaysBlock");
             var weeksRow = document.getElementById("qoWeeksRow");
             var weekPackBtn = document.getElementById("qoWeekPackBtn");
             var regionsBlock = document.getElementById("qoRegionsBlock");
@@ -2759,9 +2787,11 @@
                 var avail = getCurrentAvailableRegions();
                 pruneSelectedDatesToAvailable(avail);
                 syncDatesForSelection(avail, "regionChange");
+                syncObaServiceDatesFromWystawki(avail);
                 renderCorridorAndNearbyUI(avail);
                 renderRegionsList(avail);
                 renderAvailableDaysUI(avail, false);
+                renderServiceDaysInObaUI(avail, false);
                 updateServiceVisibilityAndPrice(avail);
             }
 
@@ -2807,10 +2837,11 @@
                 var now = new Date();
                 var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
                 var currentWeekId = String(getISOWeekInfo(now).week);
+                var activeWeeks = getActiveSelectedWeeks();
                 var datesSet = new Set();
-                getActiveSelectedWeeks().forEach(function(w) {
+                activeWeeks.forEach(function(w) {
                     if (!w.mondayDate) return;
-                    for (var i = 0; i < 6; i++) {
+                    for (var i = 0; i < 5; i++) {
                         var dObj = new Date(w.mondayDate.getFullYear(), w.mondayDate.getMonth(), w.mondayDate.getDate() + i);
                         if (w.id === currentWeekId && dObj < tomorrow) continue;
                         var iso = dObj.getFullYear() + "-" +
@@ -2819,6 +2850,15 @@
                         datesSet.add(iso);
                     }
                 });
+                if (datesSet.size === 0 && now.getDay() >= 1 && now.getDay() <= 5) {
+                    var hasCurrentWeek = activeWeeks.some(function(w) { return w.id === currentWeekId; });
+                    if (hasCurrentWeek) {
+                        var todayIso = now.getFullYear() + "-" +
+                            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                            String(now.getDate()).padStart(2, "0");
+                        datesSet.add(todayIso);
+                    }
+                }
                 return Array.from(datesSet).sort();
             }
 
@@ -3029,6 +3069,159 @@
                 availableDaysBlock.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
 
+            function getSelectedWystawkiMonFriDates(availableList) {
+                if (!isApiLoaded || selectedRegions.size === 0) return [];
+                var corridors = computeSelectedCorridors(availableList);
+                var srvAvailSet = new Set(getSerwisyAvailableDates());
+                var union = new Set();
+                corridors.clusters.forEach(function(c) {
+                    getClusterSelectedDates(c).forEach(function(iso) {
+                        if (srvAvailSet.has(iso)) union.add(iso);
+                    });
+                });
+                return Array.from(union).sort();
+            }
+
+            function syncObaServiceDatesFromWystawki(availableList) {
+                if (selectedService !== "oba" || hasManualServiceDaysInOba) return;
+                setSerwisySelectedDates(getSelectedWystawkiMonFriDates(availableList));
+            }
+
+            function triggerServiceDaysPulse() {
+                if (!serviceDaysBlock || serviceDaysBlock.style.display === "none") return;
+                serviceDaysBlock.classList.remove("is-pulse");
+                void serviceDaysBlock.offsetWidth;
+                serviceDaysBlock.classList.add("is-pulse");
+                setTimeout(function() {
+                    if (serviceDaysBlock) serviceDaysBlock.classList.remove("is-pulse");
+                }, 650);
+                serviceDaysBlock.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+
+            function renderServiceDaysInObaUI(availableList, pulse) {
+                if (!serviceDaysBlock) return;
+                if (selectedService !== "oba") {
+                    serviceDaysBlock.style.display = "none";
+                    serviceDaysBlock.innerHTML = "";
+                    return;
+                }
+
+                var activeWeeksCount = getActiveSelectedWeeks().length;
+                var showKw = activeWeeksCount > 1;
+                var srvAvail = getSerwisyAvailableDates();
+                serviceDaysBlock.innerHTML = "";
+
+                if (srvAvail.length === 0) {
+                    var emptyMsg = document.createElement("div");
+                    emptyMsg.className = "qo-avail-days-title";
+                    emptyMsg.style.color = "#cbd5e1";
+                    emptyMsg.textContent = "W wybranym tygodniu nie ma już nadchodzących dni Pn–Pt — zaznacz kolejny tydzień powyżej.";
+                    serviceDaysBlock.appendChild(emptyMsg);
+                    serviceDaysBlock.style.display = "block";
+                    return;
+                }
+
+                var srvSel = getSerwisySelectedDates();
+                var srvSelSet = new Set(srvSel);
+                var wystMonFri = getSelectedWystawkiMonFriDates(availableList);
+                var wystDiffers = wystMonFri.length > 0 && (
+                    wystMonFri.length !== srvSel.length ||
+                    wystMonFri.some(function(iso, idx) { return srvSel[idx] !== iso; })
+                );
+
+                var header = document.createElement("div");
+                header.className = "qo-avail-days-header";
+
+                var title = document.createElement("div");
+                title.className = "qo-avail-days-title";
+                if (srvSel.length > 0) {
+                    title.textContent = "📅 Dni dla mapy serwisów (Pn–Pt) — wybrano " + srvSel.length + " " + formatDayWord(srvSel.length) + ":";
+                } else {
+                    title.textContent = "📅 Wybierz dni dla mapy serwisów (Pn–Pt, min. 1 dzień):";
+                }
+                header.appendChild(title);
+
+                var actions = document.createElement("div");
+                actions.className = "qo-avail-days-actions";
+
+                if (wystDiffers) {
+                    var syncBtn = document.createElement("button");
+                    syncBtn.type = "button";
+                    syncBtn.className = "qo-avail-days-action-btn is-service";
+                    syncBtn.textContent = "Jak dni wystawek";
+                    syncBtn.addEventListener("click", function() {
+                        hasManualServiceDaysInOba = false;
+                        setSerwisySelectedDates(wystMonFri);
+                        clearError();
+                        renderServiceDaysInObaUI(availableList, false);
+                        updateServiceVisibilityAndPrice(availableList);
+                    });
+                    actions.appendChild(syncBtn);
+                }
+
+                if (srvSel.length < srvAvail.length) {
+                    var allSrvBtn = document.createElement("button");
+                    allSrvBtn.type = "button";
+                    allSrvBtn.className = "qo-avail-days-action-btn is-service";
+                    allSrvBtn.textContent = (activeWeeksCount > 1 ? "Zaznacz wszystkie (" : "Cały tydzień Pn–Pt (") + srvAvail.length + ")";
+                    allSrvBtn.addEventListener("click", function() {
+                        hasManualServiceDaysInOba = true;
+                        setSerwisySelectedDates(srvAvail);
+                        clearError();
+                        renderServiceDaysInObaUI(availableList, false);
+                        updateServiceVisibilityAndPrice(availableList);
+                    });
+                    actions.appendChild(allSrvBtn);
+                }
+
+                if (srvSel.length > 0) {
+                    var clearSrvBtn = document.createElement("button");
+                    clearSrvBtn.type = "button";
+                    clearSrvBtn.className = "qo-avail-days-action-btn is-service";
+                    clearSrvBtn.textContent = "Wyczyść";
+                    clearSrvBtn.addEventListener("click", function() {
+                        hasManualServiceDaysInOba = true;
+                        setSerwisySelectedDates([]);
+                        clearError();
+                        renderServiceDaysInObaUI(availableList, false);
+                        updateServiceVisibilityAndPrice(availableList);
+                    });
+                    actions.appendChild(clearSrvBtn);
+                }
+
+                if (actions.childNodes.length > 0) {
+                    header.appendChild(actions);
+                }
+                serviceDaysBlock.appendChild(header);
+
+                var pillsWrap = document.createElement("div");
+                pillsWrap.className = "qo-avail-days-pills";
+                srvAvail.forEach(function(iso) {
+                    var isOn = srvSelSet.has(iso);
+                    var pill = document.createElement("button");
+                    pill.type = "button";
+                    pill.className = "qo-date-pill is-service" + (isOn ? " active" : "");
+                    pill.innerHTML = formatIsoDatePillHtml(iso, showKw, isOn);
+                    pill.addEventListener("click", function() {
+                        hasManualServiceDaysInOba = true;
+                        toggleSerwisyDate(iso);
+                        clearError();
+                        renderServiceDaysInObaUI(availableList, false);
+                        updateServiceVisibilityAndPrice(availableList);
+                    });
+                    pillsWrap.appendChild(pill);
+                });
+                serviceDaysBlock.appendChild(pillsWrap);
+
+                var hint = document.createElement("div");
+                hint.className = "qo-avail-days-hint";
+                hint.textContent = "Możesz wybrać dowolne dni Pn–Pt dla mapy serwisów — niezależnie od dni wystawek (" + QO_RATE_TEXT + " za dzień i każdą wybraną listę).";
+                serviceDaysBlock.appendChild(hint);
+
+                serviceDaysBlock.style.display = "block";
+                if (pulse) triggerServiceDaysPulse();
+            }
+
             function renderAvailableDaysUI(availableList, pulse) {
                 if (!availableDaysBlock) return;
                 if (selectedService === "rok2027") {
@@ -3059,11 +3252,11 @@
                     var srvTitle = document.createElement("div");
                     srvTitle.className = "qo-avail-days-title";
                     if (srvSel.length === srvAvail.length && selectedDays === "tydzien") {
-                        srvTitle.textContent = "📅 Dostępne dni w wybranym terminie — zaznaczono wszystkie (" + srvSel.length + " " + formatDayWord(srvSel.length) + "):";
+                        srvTitle.textContent = "📅 Dostępne dni (Pn–Pt) w wybranym terminie — zaznaczono wszystkie (" + srvSel.length + " " + formatDayWord(srvSel.length) + "):";
                     } else if (srvSel.length > 0) {
-                        srvTitle.textContent = "✅ Wybrane konkretne dni dla mapy serwisów (" + srvSel.length + " " + formatDayWord(srvSel.length) + "):";
+                        srvTitle.textContent = "✅ Wybrane konkretne dni (Pn–Pt) dla mapy serwisów (" + srvSel.length + " " + formatDayWord(srvSel.length) + "):";
                     } else {
-                        srvTitle.textContent = "📅 Możesz od razu zaznaczyć konkretne dni (opcjonalnie):";
+                        srvTitle.textContent = "📅 Wybierz konkretne dni dla mapy serwisów (Pn–Pt):";
                     }
                     srvHeader.appendChild(srvTitle);
 
@@ -3131,7 +3324,7 @@
 
                     var srvHint = document.createElement("div");
                     srvHint.className = "qo-avail-days-hint";
-                    srvHint.textContent = "Zaznaczenie konkretnych dni jest przy samych serwisach opcjonalne — po kliknięciu koszt liczy się za wybrane daty.";
+                    srvHint.textContent = "Zaznacz interesujące Cię dni robocze (Pn–Pt) — koszt liczy się dokładnie za wybrane daty.";
                     availableDaysBlock.appendChild(srvHint);
 
                     availableDaysBlock.style.display = "block";
@@ -3214,7 +3407,9 @@
                             datesWereAutoSelected = false;
                             setActiveDayButton(availCount <= 4 ? String(availCount) : "tydzien");
                             clearError();
+                            syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
+                            renderServiceDaysInObaUI(avail, false);
                             updateServiceVisibilityAndPrice(avail);
                         });
                         actions.appendChild(addAllBtn);
@@ -3229,7 +3424,9 @@
                             datesWereAutoSelected = false;
                             if (selectedDays === "tydzien") setActiveDayButton("2");
                             clearError();
+                            syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
+                            renderServiceDaysInObaUI(avail, false);
                             updateServiceVisibilityAndPrice(avail);
                         });
                         actions.appendChild(clearBtn);
@@ -3257,7 +3454,9 @@
                                 setActiveDayButton(newCnt <= 4 ? String(newCnt) : "tydzien");
                             }
                             clearError();
+                            syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
+                            renderServiceDaysInObaUI(avail, false);
                             updateServiceVisibilityAndPrice(avail);
                         });
                         pillsWrap.appendChild(pill);
@@ -3287,7 +3486,9 @@
                             });
                             datesWereAutoSelected = false;
                             clearError();
+                            syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
+                            renderServiceDaysInObaUI(avail, false);
                             updateServiceVisibilityAndPrice(avail);
                         });
                         multiActions.appendChild(multiAllBtn);
@@ -3303,7 +3504,9 @@
                             });
                             datesWereAutoSelected = false;
                             clearError();
+                            syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
+                            renderServiceDaysInObaUI(avail, false);
                             updateServiceVisibilityAndPrice(avail);
                         });
                         multiActions.appendChild(multiClearBtn);
@@ -3340,7 +3543,9 @@
                                 toggleClusterDate(cl, iso);
                                 datesWereAutoSelected = false;
                                 clearError();
+                                syncObaServiceDatesFromWystawki(avail);
                                 renderAvailableDaysUI(avail, false);
+                                renderServiceDaysInObaUI(avail, false);
                                 updateServiceVisibilityAndPrice(avail);
                             });
                             clPills.appendChild(pill);
@@ -3537,6 +3742,8 @@
                         annualSummary: annualSummary,
                         selectedDatesFlat: [],
                         perClusterSelectedDates: [],
+                        srvDays: 0,
+                        serviceSelectedDates: [],
                         pln: 0,
                         eur: 0,
                         daysNum: annualSummary.totalAnnualDays,
@@ -3567,6 +3774,8 @@
                             corridors: null,
                             selectedDatesFlat: srvSelDates,
                             perClusterSelectedDates: [],
+                            srvDays: srvOnlyDays,
+                            serviceSelectedDates: srvSelDates,
                             pln: 0,
                             eur: 0,
                             daysNum: srvOnlyDays,
@@ -3589,12 +3798,14 @@
                         corridors: null,
                         selectedDatesFlat: srvSelDates,
                         perClusterSelectedDates: [],
+                        srvDays: srvOnlyDays,
+                        serviceSelectedDates: srvSelDates,
                         pln: totalSrvPln,
                         eur: totalSrvEur,
                         daysNum: srvOnlyDays,
                         label: totalSrvText,
                         mainHtml: "💰 Orientacyjny koszt: " + totalSrvText,
-                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ") • Płacisz dopiero po potwierdzeniu."
+                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ")" + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • Płacisz dopiero po potwierdzeniu."
                     };
                 }
 
@@ -3699,6 +3910,8 @@
                                 corridors: corridors,
                                 selectedDatesFlat: selectedDatesFlat,
                                 perClusterSelectedDates: perClusterSelectedDates,
+                                srvDays: 0,
+                                serviceSelectedDates: [],
                                 pln: wpPln,
                                 eur: wpEur,
                                 daysNum: wystDays,
@@ -3713,6 +3926,8 @@
                             corridors: corridors,
                             selectedDatesFlat: [],
                             perClusterSelectedDates: [],
+                            srvDays: 0,
+                            serviceSelectedDates: [],
                             pln: wpPln,
                             eur: wpEur,
                             daysNum: wystDays,
@@ -3752,6 +3967,8 @@
                         corridors: corridors,
                         selectedDatesFlat: selectedDatesFlat,
                         perClusterSelectedDates: perClusterSelectedDates,
+                        srvDays: 0,
+                        serviceSelectedDates: [],
                         pln: totalWystPln,
                         eur: totalWystEur,
                         daysNum: wystDays,
@@ -3762,6 +3979,11 @@
                 }
 
                 // selectedService === "oba"
+                var obaSrvDates = getSerwisySelectedDates();
+                var hasObaSrvDates = obaSrvDates.length > 0;
+                srvDays = hasObaSrvDates ? obaSrvDates.length : Math.max(1, wystDays);
+                var srvDatesSuffix = hasObaSrvDates ? (" (" + obaSrvDates.map(formatIsoDateShort).join(", ") + ")") : "";
+
                 var wystRatePln = 40;
                 var wystRateEur = 10;
                 var wystPln = wystDays * wystRatePln;
@@ -3783,13 +4005,15 @@
                 if (isWeekPack) {
                     if (hasDbDays) {
                         var comboWpMain = "💰 Koszt (" + weekPackGenitive + ", " + routeLabel + "): " + totalComboText;
-                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (!hasAnySelectedDates ? " • Zaznacz konkretne dni powyżej" : "") + ".";
+                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (!hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : "") + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + ".";
                         return {
                             isExact: overlayCount > 0,
                             hasExactDbDays: true,
                             corridors: corridors,
                             selectedDatesFlat: selectedDatesFlat,
                             perClusterSelectedDates: perClusterSelectedDates,
+                            srvDays: srvDays,
+                            serviceSelectedDates: obaSrvDates,
                             pln: totalComboPln,
                             eur: totalComboEur,
                             daysNum: wystDays,
@@ -3805,23 +4029,27 @@
                         corridors: corridors,
                         selectedDatesFlat: [],
                         perClusterSelectedDates: [],
+                        srvDays: srvDays,
+                        serviceSelectedDates: obaSrvDates,
                         pln: totalComboPln,
                         eur: totalComboEur,
                         daysNum: wystDays,
                         label: fallbackDailyText + " za dzień (" + weekPackGenitive + " wystawki + " + effectiveLists + " " + listWord + " serwisów, ok. " + totalComboText + " za " + wystDays + " dni)",
-                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + fallbackDailyText + " za dzień (ok. " + totalComboText + " za " + wystDays + " dni)",
+                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + (hasObaSrvDates ? (totalComboText + " (wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays) + ")") : (fallbackDailyText + " za dzień (ok. " + totalComboText + " za " + wystDays + " dni)")),
                         subHtml: QO_RATE_TEXT + " wystawki + " + srvRateText + " serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz poniżej") + ") dziennie • Wybierz rejon, aby policzyć dokładne dni z bazy."
                     };
                 }
 
                 var comboSingleMain = "💰 Orientacyjny koszt" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + totalComboText;
-                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + ".";
+                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + ".";
                 return {
                     isExact: overlayCount > 0,
                     hasExactDbDays: hasDbDays,
                     corridors: corridors,
                     selectedDatesFlat: selectedDatesFlat,
                     perClusterSelectedDates: perClusterSelectedDates,
+                    srvDays: srvDays,
+                    serviceSelectedDates: obaSrvDates,
                     pln: totalComboPln,
                     eur: totalComboEur,
                     daysNum: wystDays,
@@ -3849,6 +4077,15 @@
                 }
                 if (daysBlock) {
                     daysBlock.style.display = isAnnual ? "none" : "block";
+                }
+                if (daysSubLabelEl) {
+                    if (isSrvOnly) {
+                        daysSubLabelEl.textContent = "Ile dni dla mapy serwisów (Pn–Pt)?";
+                    } else if (selectedService === "oba") {
+                        daysSubLabelEl.textContent = "Ile dni wystawek w trasie?";
+                    } else {
+                        daysSubLabelEl.textContent = "Ile dni w trasie?";
+                    }
                 }
                 if (regionsBlock) {
                     regionsBlock.style.display = isSrvOnly ? "none" : "block";
@@ -3889,6 +4126,9 @@
                     document.querySelectorAll(".qo-choice").forEach(function(b) { b.classList.remove("active"); });
                     btn.classList.add("active");
                     selectedService = btn.getAttribute("data-service") || "wystawki";
+                    if (selectedService === "serwisy") {
+                        hasManualServiceDaysInOba = false;
+                    }
                     clearError();
                     pruneSelectedRegionsToCurrentWeek();
                     refreshRegionSelectionUI();
@@ -3903,7 +4143,9 @@
                     clearError();
                     var avail = getCurrentAvailableRegions();
                     syncDatesForSelection(avail, "dayBtn");
+                    syncObaServiceDatesFromWystawki(avail);
                     renderAvailableDaysUI(avail, true);
+                    renderServiceDaysInObaUI(avail, false);
                     updateServiceVisibilityAndPrice(avail);
                 });
             });
@@ -3979,6 +4221,13 @@
                 }
 
                 var est = getEstimateData();
+                if (selectedService === "serwisy" && getSerwisyAvailableDates().length > 0 && getSerwisySelectedDates().length === 0) {
+                    showError("Zaznacz konkretne dni (Pn–Pt) dla mapy serwisów na liście powyżej.");
+                    if (availableDaysBlock) {
+                        renderAvailableDaysUI(null, true);
+                    }
+                    return;
+                }
                 if (needsRegions && selectedService !== "rok2027" && est.corridors && est.corridors.totalBillableDays > 0) {
                     var missingDatesCluster = est.corridors.clusters.some(function(c) {
                         return c.billableDays > 0 && getClusterSelectedDates(c).length === 0;
@@ -3990,6 +4239,11 @@
                         }
                         return;
                     }
+                }
+                if (selectedService === "oba" && getSerwisyAvailableDates().length > 0 && getSerwisySelectedDates().length === 0) {
+                    showError("Zaznacz co najmniej jeden dzień (Pn–Pt) dla mapy serwisów.");
+                    renderServiceDaysInObaUI(null, true);
+                    return;
                 }
                 if (selectedService === "rok2027" && est.annualSummary && est.annualSummary.isInvalid) {
                     showError("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
@@ -4014,6 +4268,9 @@
                     daysText = (est.daysNum > 0)
                         ? ("Cały rok 2027 — " + est.daysNum + " " + formatDayWord(est.daysNum) + " zbiórek")
                         : "Cały rok 2027";
+                } else if (selectedService === "oba") {
+                    daysText = "wystawki " + est.daysNum + " " + formatDayWord(est.daysNum) +
+                        " + serwisy " + est.srvDays + " " + formatDayWord(est.srvDays);
                 } else if (selectedDays === "tydzien") {
                     if (est.hasExactDbDays) {
                         daysText = (weeksCount === 1 ? "Cały tydzień" : ("Całe wybrane tygodnie (" + weeksCount + " tyg.)")) +
@@ -4085,17 +4342,13 @@
                 if (needsOverlays) {
                     msgLines.push("Serwisy (" + selectedCountry + "): " + overlaysText);
                 }
-                var selectedDatesMsgText = "";
-                if (selectedService === "serwisy") {
-                    var srvDates = getSerwisySelectedDates();
-                    if (srvDates.length > 0) {
-                        selectedDatesMsgText = srvDates.map(formatIsoDateFull).join(", ");
-                    }
-                } else if (needsRegions && selectedService !== "rok2027" && est.corridors && est.corridors.clustersCount > 0) {
+                var wystDatesMsgText = "";
+                var srvDatesMsgText = "";
+                if (needsRegions && selectedService !== "rok2027" && est.corridors && est.corridors.clustersCount > 0) {
                     if (est.corridors.clustersCount === 1) {
                         var singleSelDates = getClusterSelectedDates(est.corridors.clusters[0]);
                         if (singleSelDates.length > 0) {
-                            selectedDatesMsgText = singleSelDates.map(formatIsoDateFull).join(", ");
+                            wystDatesMsgText = singleSelDates.map(formatIsoDateFull).join(", ");
                         }
                     } else {
                         var clusterDateParts = [];
@@ -4105,15 +4358,32 @@
                                 clusterDateParts.push("Trasa " + (idx + 1) + " (" + c.names.join(" + ") + "): " + cSelDates.map(formatIsoDateFull).join(", "));
                             }
                         });
-                        selectedDatesMsgText = clusterDateParts.join("; ");
+                        wystDatesMsgText = clusterDateParts.join("; ");
+                    }
+                }
+                if (selectedService === "serwisy" || selectedService === "oba") {
+                    var srvDates = getSerwisySelectedDates();
+                    if (srvDates.length > 0) {
+                        srvDatesMsgText = srvDates.map(formatIsoDateFull).join(", ");
                     }
                 }
 
                 if (selectedService !== "rok2027") {
                     msgLines.push((weeksCount > 1 ? "Terminy (" + weeksCount + " tyg.): " : "Termin: ") + whenText);
                     msgLines.push("Liczba dni: " + daysText);
-                    if (selectedDatesMsgText) {
-                        msgLines.push("Wybrane dni: " + selectedDatesMsgText);
+                    if (selectedService === "oba") {
+                        if (wystDatesMsgText) {
+                            msgLines.push("Wybrane dni wystawek: " + wystDatesMsgText);
+                        }
+                        if (srvDatesMsgText) {
+                            msgLines.push("Wybrane dni serwisów (Pn–Pt): " + srvDatesMsgText);
+                        }
+                    } else if (selectedService === "serwisy") {
+                        if (srvDatesMsgText) {
+                            msgLines.push("Wybrane dni (serwisy Pn–Pt): " + srvDatesMsgText);
+                        }
+                    } else if (wystDatesMsgText) {
+                        msgLines.push("Wybrane dni: " + wystDatesMsgText);
                     }
                     msgLines.push("Orientacyjny koszt: " + est.label);
                 }
@@ -4154,6 +4424,8 @@
                     currency: currencyCode,
                     totalDays: est.daysNum,
                     selectedDates: est.selectedDatesFlat || [],
+                    serviceDays: est.srvDays || 0,
+                    serviceSelectedDates: est.serviceSelectedDates || [],
                     paymentMethod: "Do ustalenia po potwierdzeniu (BLIK / przelew / PayPal)",
                     reportTheme: serviceName + (needsOverlays ? (" (" + selectedCountry + ": " + overlaysText + ")") : ""),
                     mapAddon: needsOverlays,
@@ -4167,7 +4439,12 @@
                         (corridorInfoText ? (" | Układ tras: " + corridorInfoText) : "") +
                         (needsOverlays ? (" | Serwisy (" + selectedCountry + "): " + overlaysText) : "") +
                         " | " + summaryWhenPart +
-                        (selectedDatesMsgText ? (" | Wybrane dni: " + selectedDatesMsgText) : "") +
+                        (selectedService === "oba"
+                            ? ((wystDatesMsgText ? (" | Wybrane dni wystawek: " + wystDatesMsgText) : "") +
+                               (srvDatesMsgText ? (" | Wybrane dni serwisów (Pn–Pt): " + srvDatesMsgText) : ""))
+                            : (selectedService === "serwisy"
+                                ? (srvDatesMsgText ? (" | Wybrane dni (serwisy Pn–Pt): " + srvDatesMsgText) : "")
+                                : (wystDatesMsgText ? (" | Wybrane dni: " + wystDatesMsgText) : ""))) +
                         annualProposedSummaryPart +
                         " | Szacunek: " + est.label
                 };
