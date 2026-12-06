@@ -1276,6 +1276,51 @@
             border-color: #818cf8;
             color: #ffffff;
         }
+        .qo-payment-box {
+            margin-top: 14px;
+            background: #0b1017;
+            border: 1.5px solid #2c3b4f;
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .qo-payment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 8px;
+        }
+        .qo-pay-btn {
+            background: #141c27;
+            border: 1.5px solid #2c3b4f;
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: #e2e8f0;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .qo-pay-btn:hover {
+            border-color: #2ecc71;
+            background: #182431;
+        }
+        .qo-pay-btn.active {
+            background: rgba(46, 204, 113, 0.16);
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.45);
+        }
+        .qo-pay-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .qo-pay-sub {
+            font-size: 0.76rem;
+            color: #9fb0c4;
+            line-height: 1.3;
+        }
 
         /* SEPARATOR NAD KARTAMI SAMODZIELNEGO WYBORU */
         .self-service-heading {
@@ -1437,7 +1482,7 @@
             <div class="how-step-card">
                 <div class="how-step-num">Krok 2</div>
                 <h2 class="how-step-title">Wysyłasz zamówienie i opłacasz</h2>
-                <p class="how-step-desc">Po 16:00 potwierdzamy realizację i kwotę, a płatność robisz przez BLIK, przelew lub PayPal.</p>
+                <p class="how-step-desc">Po 16:00 potwierdzamy realizację, a płatność robisz wybraną metodą: BLIK, przelew lub PayPal.</p>
             </div>
             <div class="how-step-card">
                 <div class="how-step-num">Krok 3</div>
@@ -1549,9 +1594,27 @@
                     <div class="qo-proposed-rate-hint">Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.</div>
                 </div>
 
+                <div id="qoPaymentBlock" class="qo-payment-box">
+                    <span class="qo-sub-label" style="margin-top: 0;">Wybierz metodę płatności:</span>
+                    <div class="qo-payment-grid" id="qoPaymentGrid">
+                        <button type="button" class="qo-pay-btn active" id="qoPayBlikBtn" data-pay-type="blik" data-payment="BLIK (+48 733 035 301)">
+                            <span class="qo-pay-title">📱 BLIK na telefon</span>
+                            <span class="qo-pay-sub">Szybki przelew • bez prowizji</span>
+                        </button>
+                        <button type="button" class="qo-pay-btn" id="qoPayIbanBtn" data-pay-type="iban" data-payment="IBAN (PL33 1020 5297 0000 1702 0290 9323)">
+                            <span class="qo-pay-title">🏦 Przelew / IBAN</span>
+                            <span class="qo-pay-sub">Przelew bankowy • bez prowizji</span>
+                        </button>
+                        <button type="button" class="qo-pay-btn" id="qoPayPaypalBtn" data-pay-type="paypal" data-payment="PAYPAL (ewabu74@gmail.com)">
+                            <span class="qo-pay-title">🅿️ PayPal</span>
+                            <span class="qo-pay-sub" id="qoPayPaypalSub">Płatność online (+3,4% + 1,35 zł)</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="qo-price-box" id="qoPriceBox">
-                    <div class="qo-price-main" id="qoPriceMain">💰 Orientacyjny koszt: 80 zł</div>
-                    <div class="qo-price-sub" id="qoPriceSub">2 dni × 40 zł za dzień • Płacisz dopiero po potwierdzeniu terminów.</div>
+                    <div class="qo-price-main" id="qoPriceMain">💰 Cena końcowa: 80 zł</div>
+                    <div class="qo-price-sub" id="qoPriceSub">2 dni × 40 zł za dzień • Metoda płatności: BLIK.</div>
                 </div>
 
                 <div class="qo-inputs-grid">
@@ -1758,6 +1821,55 @@
             function formatQoPrice(plnVal, eurVal) {
                 return qoIsPolish ? (plnVal + " zł") : (eurVal + " €");
             }
+            var selectedPaymentType = qoIsPolish ? "blik" : "paypal";
+            var selectedPaymentMethod = qoIsPolish ? "BLIK (+48 733 035 301)" : "PAYPAL (ewabu74@gmail.com)";
+
+            function getShortPaymentLabel() {
+                if (selectedPaymentType === "blik") return "BLIK na telefon";
+                if (selectedPaymentType === "iban") return "Przelew / IBAN";
+                return "PayPal";
+            }
+
+            function formatQoAmount(val, forceDecimals) {
+                var num = Math.round(Number(val) * 100) / 100;
+                if (!forceDecimals && Math.abs(num - Math.round(num)) < 0.001) {
+                    return String(Math.round(num)) + " " + qoCurrencySymbol;
+                }
+                return num.toFixed(2).replace(".", ",") + " " + qoCurrencySymbol;
+            }
+
+            function computePaymentTotals(basePln, baseEur) {
+                var isPaypal = (selectedPaymentType === "paypal");
+                var feePln = (isPaypal && basePln > 0) ? Math.round(((basePln * 0.034) + 1.35) * 100) / 100 : 0;
+                var feeEur = (isPaypal && baseEur > 0) ? Math.round(((baseEur * 0.034) + 0.35) * 100) / 100 : 0;
+                var finalPln = Math.round((basePln + feePln) * 100) / 100;
+                var finalEur = Math.round((baseEur + feeEur) * 100) / 100;
+                var baseVal = qoIsPolish ? basePln : baseEur;
+                var feeVal = qoIsPolish ? feePln : feeEur;
+                var finalVal = qoIsPolish ? finalPln : finalEur;
+                return {
+                    isPaypal: isPaypal,
+                    basePln: basePln,
+                    baseEur: baseEur,
+                    feePln: feePln,
+                    feeEur: feeEur,
+                    finalPln: finalPln,
+                    finalEur: finalEur,
+                    baseVal: baseVal,
+                    feeVal: feeVal,
+                    finalVal: finalVal,
+                    baseText: formatQoAmount(baseVal, false),
+                    feeText: formatQoAmount(feeVal, true),
+                    finalText: formatQoAmount(finalVal, feeVal > 0)
+                };
+            }
+
+            function getPaymentNoteSuffix(pay) {
+                if (pay && pay.isPaypal && pay.feeVal > 0) {
+                    return "zamówienie: " + pay.baseText + " + prowizja PayPal: " + pay.feeText + " • Płatność: PayPal";
+                }
+                return "Płatność: " + getShortPaymentLabel();
+            }
 
             var trustPricePillEl = document.getElementById("qoTrustPricePill");
             if (trustPricePillEl) {
@@ -1805,6 +1917,33 @@
             var btnWa = document.getElementById("btnQoWhatsApp");
             var btnSms = document.getElementById("btnQoSms");
             var btnDirect = document.getElementById("btnQoDirect");
+            var payBlikBtn = document.getElementById("qoPayBlikBtn");
+            var payIbanBtn = document.getElementById("qoPayIbanBtn");
+            var payPaypalBtn = document.getElementById("qoPayPaypalBtn");
+            var payPaypalSubEl = document.getElementById("qoPayPaypalSub");
+
+            if (!qoIsPolish) {
+                if (payBlikBtn) {
+                    payBlikBtn.style.display = "none";
+                    payBlikBtn.classList.remove("active");
+                }
+                if (payPaypalBtn) {
+                    payPaypalBtn.classList.add("active");
+                }
+                if (payPaypalSubEl) {
+                    payPaypalSubEl.textContent = "Płatność online (+3,4% + 0,35 €)";
+                }
+            }
+            document.querySelectorAll(".qo-pay-btn").forEach(function(btn) {
+                btn.addEventListener("click", function() {
+                    document.querySelectorAll(".qo-pay-btn").forEach(function(b) { b.classList.remove("active"); });
+                    btn.classList.add("active");
+                    selectedPaymentType = btn.getAttribute("data-pay-type") || (qoIsPolish ? "blik" : "paypal");
+                    selectedPaymentMethod = btn.getAttribute("data-payment") || selectedPaymentMethod;
+                    clearError();
+                    updateServiceVisibilityAndPrice();
+                });
+            });
 
             if (proposedRateUnitEl) {
                 proposedRateUnitEl.textContent = qoCurrencySymbol + " / dzień";
@@ -3691,6 +3830,13 @@
                         perClusterSelectedDates: [],
                         srvDays: 0,
                         serviceSelectedDates: [],
+                        baseVal: 0,
+                        feeVal: 0,
+                        finalVal: 0,
+                        baseText: "",
+                        feeText: "",
+                        finalText: "",
+                        isPaypal: (selectedPaymentType === "paypal"),
                         pln: 0,
                         eur: 0,
                         daysNum: annualSummary.totalAnnualDays,
@@ -3723,6 +3869,13 @@
                             perClusterSelectedDates: [],
                             srvDays: srvOnlyDays,
                             serviceSelectedDates: srvSelDates,
+                            baseVal: 0,
+                            feeVal: 0,
+                            finalVal: 0,
+                            baseText: "",
+                            feeText: "",
+                            finalText: "",
+                            isPaypal: (selectedPaymentType === "paypal"),
                             pln: 0,
                             eur: 0,
                             daysNum: srvOnlyDays,
@@ -3733,7 +3886,7 @@
                     }
                     var totalSrvPln = srvOnlyDays * overlayCount * 40;
                     var totalSrvEur = srvOnlyDays * overlayCount * 10;
-                    var totalSrvText = formatQoPrice(totalSrvPln, totalSrvEur);
+                    var srvPay = computePaymentTotals(totalSrvPln, totalSrvEur);
                     var srvDesc = hasSrvCustomDates
                         ? (srvOnlyDays + " " + srvDayWord + " (" + srvSelDates.map(formatIsoDateShort).join(", ") + ")")
                         : (isWeekPack
@@ -3747,12 +3900,19 @@
                         perClusterSelectedDates: [],
                         srvDays: srvOnlyDays,
                         serviceSelectedDates: srvSelDates,
-                        pln: totalSrvPln,
-                        eur: totalSrvEur,
+                        baseVal: srvPay.baseVal,
+                        feeVal: srvPay.feeVal,
+                        finalVal: srvPay.finalVal,
+                        baseText: srvPay.baseText,
+                        feeText: srvPay.feeText,
+                        finalText: srvPay.finalText,
+                        isPaypal: srvPay.isPaypal,
+                        pln: srvPay.finalPln,
+                        eur: srvPay.finalEur,
                         daysNum: srvOnlyDays,
-                        label: totalSrvText,
-                        mainHtml: "💰 Orientacyjny koszt: " + totalSrvText,
-                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ")" + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • Płacisz dopiero po potwierdzeniu."
+                        label: srvPay.finalText,
+                        mainHtml: "💰 Cena końcowa: " + srvPay.finalText,
+                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ")" + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • " + getPaymentNoteSuffix(srvPay)
                     };
                 }
 
@@ -3835,22 +3995,23 @@
                     if (isWeekPack) {
                         var wpPln = wystDays * 40;
                         var wpEur = wystDays * 10;
-                        var wpPriceText = formatQoPrice(wpPln, wpEur);
+                        var wpPay = computePaymentTotals(wpPln, wpEur);
                         if (hasDbDays) {
-                            var mainTitleWp = "💰 Koszt (" + weekPackGenitive + "): " + wpPriceText;
+                            var mainTitleWp = "💰 Cena końcowa (" + weekPackGenitive + "): " + wpPay.finalText;
                             var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " w bazie × " + QO_RATE_TEXT];
                             if (corridors.isMergedSingleCorridor) {
-                                mainTitleWp = "💰 Koszt (korytarz wspólny): " + wpPriceText;
+                                mainTitleWp = "💰 Cena końcowa (korytarz wspólny): " + wpPay.finalText;
                                 subPartsWp.push(corridors.totalSavedDays > 0
                                     ? ("1 wspólna trasa — nakładające się dni liczone raz (oszczędzasz " + corridors.totalSavedDays + " " + formatDayWord(corridors.totalSavedDays) + ")")
                                     : "1 wspólna trasa dla wybranych sąsiednich rejonów");
                             } else if (corridors.hasSeparateCorridors) {
-                                mainTitleWp = "💰 Koszt (" + corridors.clustersCount + " osobne trasy): " + wpPriceText;
+                                mainTitleWp = "💰 Cena końcowa (" + corridors.clustersCount + " osobne trasy): " + wpPay.finalText;
                                 subPartsWp.push(splitBreakdownText);
                             }
                             if (!hasAnySelectedDates) {
                                 subPartsWp.push("Zaznacz konkretne dni powyżej");
                             }
+                            subPartsWp.push(getPaymentNoteSuffix(wpPay));
                             return {
                                 isExact: true,
                                 hasExactDbDays: true,
@@ -3859,10 +4020,17 @@
                                 perClusterSelectedDates: perClusterSelectedDates,
                                 srvDays: 0,
                                 serviceSelectedDates: [],
-                                pln: wpPln,
-                                eur: wpEur,
+                                baseVal: wpPay.baseVal,
+                                feeVal: wpPay.feeVal,
+                                finalVal: wpPay.finalVal,
+                                baseText: wpPay.baseText,
+                                feeText: wpPay.feeText,
+                                finalText: wpPay.finalText,
+                                isPaypal: wpPay.isPaypal,
+                                pln: wpPay.finalPln,
+                                eur: wpPay.finalEur,
                                 daysNum: wystDays,
-                                label: wpPriceText + " — " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT,
+                                label: wpPay.finalText + " — " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT,
                                 mainHtml: mainTitleWp,
                                 subHtml: subPartsWp.join(" • ")
                             };
@@ -3875,23 +4043,30 @@
                             perClusterSelectedDates: [],
                             srvDays: 0,
                             serviceSelectedDates: [],
-                            pln: wpPln,
-                            eur: wpEur,
+                            baseVal: wpPay.baseVal,
+                            feeVal: wpPay.feeVal,
+                            finalVal: wpPay.finalVal,
+                            baseText: wpPay.baseText,
+                            feeText: wpPay.feeText,
+                            finalText: wpPay.finalText,
+                            isPaypal: wpPay.isPaypal,
+                            pln: wpPay.finalPln,
+                            eur: wpPay.finalEur,
                             daysNum: wystDays,
-                            label: QO_RATE_TEXT + " za dzień (" + weekPackGenitive + ", ok. " + wpPriceText + " za " + wystDays + " dni)",
-                            mainHtml: "💰 " + weekPackTitle + ": " + QO_RATE_TEXT + " za dzień (ok. " + wpPriceText + " za " + wystDays + " dni)",
-                            subHtml: "Wybierz rejon z listy powyżej, aby system policzył dokładną liczbę dni zbiórek z bazy."
+                            label: QO_RATE_TEXT + " za dzień (" + weekPackGenitive + ", ok. " + wpPay.finalText + " za " + wystDays + " dni)",
+                            mainHtml: "💰 " + weekPackTitle + ": " + QO_RATE_TEXT + " za dzień (ok. " + wpPay.finalText + " za " + wystDays + " dni)",
+                            subHtml: "Wybierz rejon z listy powyżej, aby system policzył dokładną liczbę dni zbiórek z bazy • " + getPaymentNoteSuffix(wpPay)
                         };
                     }
 
                     var totalWystPln = wystDays * 40;
                     var totalWystEur = wystDays * 10;
-                    var totalWystText = formatQoPrice(totalWystPln, totalWystEur);
-                    var singleMain = "💰 Orientacyjny koszt: " + totalWystText;
+                    var wystPay = computePaymentTotals(totalWystPln, totalWystEur);
+                    var singleMain = "💰 Cena końcowa: " + wystPay.finalText;
                     if (corridors && corridors.isMergedSingleCorridor) {
-                        singleMain = "💰 Orientacyjny koszt (korytarz wspólny): " + totalWystText;
+                        singleMain = "💰 Cena końcowa (korytarz wspólny): " + wystPay.finalText;
                     } else if (corridors && corridors.hasSeparateCorridors) {
-                        singleMain = "💰 Orientacyjny koszt (" + corridors.clustersCount + " osobne trasy): " + totalWystText;
+                        singleMain = "💰 Cena końcowa (" + corridors.clustersCount + " osobne trasy): " + wystPay.finalText;
                     }
                     var singleSubParts = [];
                     if (corridors && corridors.hasSeparateCorridors) {
@@ -3907,7 +4082,7 @@
                     } else if (wasCapped) {
                         singleSubParts.push("Wybrany rejon ma mniej dni zbiórek w bazie niż zaznaczono, więc liczono faktyczne dni");
                     }
-                    singleSubParts.push("Płacisz dopiero po potwierdzeniu terminów.");
+                    singleSubParts.push(getPaymentNoteSuffix(wystPay));
                     return {
                         isExact: true,
                         hasExactDbDays: hasDbDays,
@@ -3916,10 +4091,17 @@
                         perClusterSelectedDates: perClusterSelectedDates,
                         srvDays: 0,
                         serviceSelectedDates: [],
-                        pln: totalWystPln,
-                        eur: totalWystEur,
+                        baseVal: wystPay.baseVal,
+                        feeVal: wystPay.feeVal,
+                        finalVal: wystPay.finalVal,
+                        baseText: wystPay.baseText,
+                        feeText: wystPay.feeText,
+                        finalText: wystPay.finalText,
+                        isPaypal: wystPay.isPaypal,
+                        pln: wystPay.finalPln,
+                        eur: wystPay.finalEur,
                         daysNum: wystDays,
-                        label: totalWystText,
+                        label: wystPay.finalText,
                         mainHtml: singleMain,
                         subHtml: singleSubParts.join(" • ")
                     };
@@ -3939,7 +4121,7 @@
                 var srvEur = srvDays * effectiveLists * 10;
                 var totalComboPln = wystPln + srvPln;
                 var totalComboEur = wystEur + srvEur;
-                var totalComboText = formatQoPrice(totalComboPln, totalComboEur);
+                var comboPay = computePaymentTotals(totalComboPln, totalComboEur);
                 var srvRateText = formatQoPrice(effectiveLists * 40, effectiveLists * 10);
 
                 var routeLabel = "1 trasa";
@@ -3951,8 +4133,8 @@
 
                 if (isWeekPack) {
                     if (hasDbDays) {
-                        var comboWpMain = "💰 Koszt (" + weekPackGenitive + ", " + routeLabel + "): " + totalComboText;
-                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (!hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : "") + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + ".";
+                        var comboWpMain = "💰 Cena końcowa (" + weekPackGenitive + ", " + routeLabel + "): " + comboPay.finalText;
+                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (!hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : "") + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
                         return {
                             isExact: overlayCount > 0,
                             hasExactDbDays: true,
@@ -3961,10 +4143,17 @@
                             perClusterSelectedDates: perClusterSelectedDates,
                             srvDays: srvDays,
                             serviceSelectedDates: obaSrvDates,
-                            pln: totalComboPln,
-                            eur: totalComboEur,
+                            baseVal: comboPay.baseVal,
+                            feeVal: comboPay.feeVal,
+                            finalVal: comboPay.finalVal,
+                            baseText: comboPay.baseText,
+                            feeText: comboPay.feeText,
+                            finalText: comboPay.finalText,
+                            isPaypal: comboPay.isPaypal,
+                            pln: comboPay.finalPln,
+                            eur: comboPay.finalEur,
                             daysNum: wystDays,
-                            label: totalComboText + " — wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays),
+                            label: comboPay.finalText + " — wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays),
                             mainHtml: comboWpMain,
                             subHtml: comboWpSub
                         };
@@ -3978,17 +4167,24 @@
                         perClusterSelectedDates: [],
                         srvDays: srvDays,
                         serviceSelectedDates: obaSrvDates,
-                        pln: totalComboPln,
-                        eur: totalComboEur,
+                        baseVal: comboPay.baseVal,
+                        feeVal: comboPay.feeVal,
+                        finalVal: comboPay.finalVal,
+                        baseText: comboPay.baseText,
+                        feeText: comboPay.feeText,
+                        finalText: comboPay.finalText,
+                        isPaypal: comboPay.isPaypal,
+                        pln: comboPay.finalPln,
+                        eur: comboPay.finalEur,
                         daysNum: wystDays,
-                        label: fallbackDailyText + " za dzień (" + weekPackGenitive + " wystawki + " + effectiveLists + " " + listWord + " serwisów, ok. " + totalComboText + " za " + wystDays + " dni)",
-                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + (hasObaSrvDates ? (totalComboText + " (wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays) + ")") : (fallbackDailyText + " za dzień (ok. " + totalComboText + " za " + wystDays + " dni)")),
-                        subHtml: QO_RATE_TEXT + " wystawki + " + srvRateText + " serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz poniżej") + ") dziennie • Wybierz rejon, aby policzyć dokładne dni z bazy."
+                        label: fallbackDailyText + " za dzień (" + weekPackGenitive + " wystawki + " + effectiveLists + " " + listWord + " serwisów, ok. " + comboPay.finalText + " za " + wystDays + " dni)",
+                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + (hasObaSrvDates ? (comboPay.finalText + " (wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays) + ")") : (fallbackDailyText + " za dzień (ok. " + comboPay.finalText + " za " + wystDays + " dni)")),
+                        subHtml: QO_RATE_TEXT + " wystawki + " + srvRateText + " serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz poniżej") + ") dziennie • Wybierz rejon, aby policzyć dokładne dni z bazy • " + getPaymentNoteSuffix(comboPay) + "."
                     };
                 }
 
-                var comboSingleMain = "💰 Orientacyjny koszt" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + totalComboText;
-                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + ".";
+                var comboSingleMain = "💰 Cena końcowa" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + comboPay.finalText;
+                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
                 return {
                     isExact: overlayCount > 0,
                     hasExactDbDays: hasDbDays,
@@ -3997,10 +4193,17 @@
                     perClusterSelectedDates: perClusterSelectedDates,
                     srvDays: srvDays,
                     serviceSelectedDates: obaSrvDates,
-                    pln: totalComboPln,
-                    eur: totalComboEur,
+                    baseVal: comboPay.baseVal,
+                    feeVal: comboPay.feeVal,
+                    finalVal: comboPay.finalVal,
+                    baseText: comboPay.baseText,
+                    feeText: comboPay.feeText,
+                    finalText: comboPay.finalText,
+                    isPaypal: comboPay.isPaypal,
+                    pln: comboPay.finalPln,
+                    eur: comboPay.finalEur,
                     daysNum: wystDays,
-                    label: totalComboText,
+                    label: comboPay.finalText,
                     mainHtml: comboSingleMain,
                     subHtml: comboSingleSub
                 };
@@ -4315,7 +4518,9 @@
                     }
                 }
 
-                if (selectedService !== "rok2027") {
+                if (selectedService === "rok2027") {
+                    msgLines.push("Preferowana metoda płatności: " + selectedPaymentMethod);
+                } else {
                     msgLines.push((weeksCount > 1 ? "Terminy (" + weeksCount + " tyg.): " : "Termin: ") + whenText);
                     msgLines.push("Liczba dni: " + daysText);
                     if (selectedService === "oba") {
@@ -4332,7 +4537,8 @@
                     } else if (wystDatesMsgText) {
                         msgLines.push("Wybrane dni: " + wystDatesMsgText);
                     }
-                    msgLines.push("Orientacyjny koszt: " + est.label);
+                    msgLines.push("Cena końcowa (do zapłaty): " + (est.isExact ? (est.finalText + (est.isPaypal && est.feeVal > 0 ? (" (zamówienie: " + est.baseText + " + prowizja PayPal: " + est.feeText + ")") : "")) : est.label));
+                    msgLines.push("Forma płatności: " + selectedPaymentMethod);
                 }
                 if (contactVal) {
                     msgLines.push("Kontakt: " + contactVal);
@@ -4342,7 +4548,9 @@
                 var userLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
                 var isPolish = (userLang === "pl");
                 var currencyCode = isPolish ? "PLN" : "EUR";
-                var priceValue = (selectedService === "rok2027") ? "Do wyceny" : (est.isExact ? (isPolish ? est.pln : est.eur) : "Do wyceny");
+                var basePriceValue = (selectedService === "rok2027") ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
+                var finalPriceValue = (selectedService === "rok2027") ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
+                var paypalFeeValue = (selectedService === "rok2027") ? 0 : (est.isExact ? est.feeVal : 0);
                 var isEmail = contactVal.indexOf("@") !== -1;
 
                 var payloadRegions = needsRegions
@@ -4364,8 +4572,8 @@
                     clientId: contactVal || "Brak",
                     clientEmail: isEmail ? contactVal : "",
                     channel: channel,
-                    totalPrice: priceValue,
-                    finalPrice: priceValue,
+                    totalPrice: basePriceValue,
+                    finalPrice: finalPriceValue,
                     proposedRatePerDay: (selectedService === "rok2027" && est.annualSummary) ? est.annualSummary.proposedRateStr : "",
                     proposedTotal: (selectedService === "rok2027" && est.annualSummary) ? est.annualSummary.proposedTotalStr : "",
                     currency: currencyCode,
@@ -4373,10 +4581,10 @@
                     selectedDates: est.selectedDatesFlat || [],
                     serviceDays: est.srvDays || 0,
                     serviceSelectedDates: est.serviceSelectedDates || [],
-                    paymentMethod: "Do ustalenia po potwierdzeniu (BLIK / przelew / PayPal)",
+                    paymentMethod: selectedPaymentMethod,
                     reportTheme: serviceName + (needsOverlays ? (" (" + selectedCountry + ": " + overlaysText + ")") : ""),
                     mapAddon: needsOverlays,
-                    paypalFee: 0,
+                    paypalFee: paypalFeeValue,
                     regions: payloadRegions,
                     weeks: (selectedService === "rok2027") ? ["Pakiet roczny 2027"] : activeWeeks.map(function(w) { return w.fullLabel; }),
                     isRegularCustomer: false,
@@ -4393,7 +4601,9 @@
                                 ? (srvDatesMsgText ? (" | Wybrane dni (serwisy Pn–Pt): " + srvDatesMsgText) : "")
                                 : (wystDatesMsgText ? (" | Wybrane dni: " + wystDatesMsgText) : ""))) +
                         annualProposedSummaryPart +
-                        " | Szacunek: " + est.label
+                        (selectedService === "rok2027"
+                            ? (" | Płatność: " + selectedPaymentMethod + " | Wycena: " + est.label)
+                            : (" | Cena końcowa: " + (est.isExact ? est.finalText : est.label) + (est.isExact && est.isPaypal && est.feeVal > 0 ? (" (netto: " + est.baseText + " + PayPal: " + est.feeText + ")") : "") + " | Płatność: " + selectedPaymentMethod))
                 };
 
                 var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -4408,13 +4618,29 @@
                 function finalizeOrderUI() {
                     if (successIdEl) successIdEl.textContent = "✅ Zgłoszenie zostało zapisane (#" + orderId + ")";
                     if (successDetailsEl) {
-                        if (channel === "whatsapp") {
-                            successDetailsEl.textContent = "Zapisaliśmy zamówienie na wybrane dostępne rejony i otwieramy WhatsApp z gotową wiadomością. Po godzinie 16:00 potwierdzimy realizację.";
-                        } else if (channel === "sms") {
-                            successDetailsEl.textContent = "Zapisaliśmy zamówienie na wybrane dostępne rejony i otwieramy aplikację SMS. Po godzinie 16:00 potwierdzimy realizację.";
-                        } else {
-                            successDetailsEl.textContent = "Zapisaliśmy zamówienie na wybrane dostępne rejony. Po godzinie 16:00 odezwiemy się na podany kontakt (" + contactVal + ") z potwierdzeniem realizacji i kwotą.";
+                        var finalPriceSummaryHtml = "";
+                        if (selectedService !== "rok2027" && est.isExact) {
+                            var payBreakdown = (est.isPaypal && est.feeVal > 0)
+                                ? (" <span style=\"opacity:0.85;\">(zamówienie: " + escapeHtml(est.baseText) + " + prowizja PayPal: " + escapeHtml(est.feeText) + ")</span>")
+                                : "";
+                            finalPriceSummaryHtml =
+                                "<div style=\"margin-bottom:6px;\">💰 <strong>Cena końcowa do zapłaty: " + escapeHtml(est.finalText) + "</strong>" + payBreakdown + "<br>" +
+                                "💳 <strong>Metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
+                        } else if (selectedService === "rok2027") {
+                            finalPriceSummaryHtml =
+                                "<div style=\"margin-bottom:6px;\">💳 <strong>Wybrana metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
                         }
+                        var channelNoteText = "";
+                        if (channel === "whatsapp") {
+                            channelNoteText = "Zapisaliśmy zamówienie i otwieramy WhatsApp z gotową wiadomością. Po godzinie 16:00 potwierdzimy realizację.";
+                        } else if (channel === "sms") {
+                            channelNoteText = "Zapisaliśmy zamówienie i otwieramy aplikację SMS. Po godzinie 16:00 potwierdzimy realizację.";
+                        } else if (selectedService === "rok2027") {
+                            channelNoteText = "Zapisaliśmy zapytanie o pakiet roczny 2027. Po godzinie 16:00 odezwiemy się na podany kontakt (" + escapeHtml(contactVal) + ") z indywidualną wyceną.";
+                        } else {
+                            channelNoteText = "Zapisaliśmy zamówienie. Po godzinie 16:00 odezwiemy się na podany kontakt (" + escapeHtml(contactVal) + ") z potwierdzeniem realizacji i danymi do wybranej płatności.";
+                        }
+                        successDetailsEl.innerHTML = finalPriceSummaryHtml + "<div>" + channelNoteText + "</div>";
                     }
                     if (successLinksEl) {
                         successLinksEl.innerHTML =
