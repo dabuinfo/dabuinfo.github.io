@@ -665,10 +665,10 @@
                 <div class="hero-top-bar">
                     <div class="hero-title-wrap">
                         <h3>🎯 Mapa Serwisowa na Trasę (Konfigurator Wyjazdu)</h3>
-                        <p>Stały cennik: <strong>40 PLN lub 10 € za dzień</strong> dla <strong>1 państwa i 1 nakładki serwisowej</strong> (do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.</p>
+                        <p id="dataHeroRateDesc">Stały cennik: <strong>40 PLN za dzień</strong> dla <strong>1 państwa i 1 nakładki serwisowej</strong> (do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.</p>
                     </div>
                     <div>
-                        <span class="quote-badge-top">💳 40 PLN / 10 € za dzień</span>
+                        <span class="quote-badge-top" id="dataQuoteBadgeTop">💳 40 PLN za dzień</span>
                     </div>
                 </div>
 
@@ -693,17 +693,17 @@
                     <div class="single-trip-header">
                         <div>
                             <div class="single-trip-title">🎯 Konfigurator trasy: wybierz nakładki, kraj i liczbę dni od dziś</div>
-                            <div style="font-size: 0.9rem; color: var(--muted-text); margin-top: 3px;">
-                                Stawka: <strong>40 PLN (10 €) / dzień</strong> za każdy wybrany serwis w 1 państwie. Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.
+                            <div id="dataConfigRateDesc" style="font-size: 0.9rem; color: var(--muted-text); margin-top: 3px;">
+                                Stawka: <strong>40 PLN / dzień</strong> za każdy wybrany serwis w 1 państwie. Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.
                             </div>
                         </div>
-                        <div class="single-trip-price-badge">
-                            40 PLN / 10 € / dzień (1 kraj + 1 serwis)
+                        <div class="single-trip-price-badge" id="dataConfigPriceBadge">
+                            40 PLN / dzień (1 kraj + 1 serwis)
                         </div>
                     </div>
 
                     <div>
-                        <label style="margin-bottom: 10px; font-size: 0.92rem;">1. Zaznacz nakładki serwisowe pod Twoją trasę (40 PLN / 10 € za dzień każda):</label>
+                        <label id="dataOverlaysLabel" style="margin-bottom: 10px; font-size: 0.92rem;">1. Zaznacz nakładki serwisowe pod Twoją trasę (40 PLN za dzień każda):</label>
                         <div class="overlays-grid" id="overlaysGrid">
                             <label class="overlay-checkbox-card">
                                 <input type="checkbox" name="tripOverlay" value="Rowery Bosch eBike" data-countries="Niemcy,Włochy,Francja,Szwajcaria,Holandia,Austria,Belgia,Polska,Czechy,Dania,Norwegia,Szwecja,Islandia,Luksemburg,Wielka Brytania,Hiszpania,Finlandia" onchange="przeliczNakladkiWyjazd(this)">
@@ -853,7 +853,7 @@
                         <div class="trip-summary-box" id="tripSummaryBox">
                             Wybrane serwisy: <strong id="tripCount">0</strong> | 
                             Okres: <strong id="tripPeriodLabel">1 dzień (od dziś)</strong><br>
-                            Koszt dostępu: <span class="trip-summary-total" id="tripTotalAmount">0 PLN / 0 € (40 PLN lub 10 € / dzień za 1 serwis)</span>
+                            Koszt dostępu: <span class="trip-summary-total" id="tripTotalAmount">0 PLN (40 PLN / dzień za 1 serwis)</span>
                         </div>
 
                         <div>
@@ -890,6 +890,46 @@
         const STAWKA_PLN_DZIEN = 40;
         const STAWKA_EUR_DZIEN = 10;
         const MAX_DNI_CENNIK_STALY = 30;
+
+        const DATA_USER_LANG = (navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase();
+        const DATA_IS_POLISH = (DATA_USER_LANG === 'pl');
+
+        function getActiveCurrencyInfo() {
+            const curEl = document.getElementById('clientCurrency');
+            const code = (curEl && curEl.value) ? curEl.value : (DATA_IS_POLISH ? 'PLN' : 'EUR');
+            const isEur = (code === 'EUR');
+            return {
+                code: code,
+                unit: isEur ? '€' : 'PLN',
+                rate: isEur ? STAWKA_EUR_DZIEN : STAWKA_PLN_DZIEN
+            };
+        }
+
+        function odswiezEtykietyWaluty() {
+            const cur = getActiveCurrencyInfo();
+            const rateTxt = `${cur.rate} ${cur.unit}`;
+            const heroDesc = document.getElementById('dataHeroRateDesc');
+            const quoteBadge = document.getElementById('dataQuoteBadgeTop');
+            const configDesc = document.getElementById('dataConfigRateDesc');
+            const configBadge = document.getElementById('dataConfigPriceBadge');
+            const overlaysLabel = document.getElementById('dataOverlaysLabel');
+
+            if (heroDesc) {
+                heroDesc.innerHTML = `Stały cennik: <strong>${rateTxt} za dzień</strong> dla <strong>1 państwa i 1 nakładki serwisowej</strong> (do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`;
+            }
+            if (quoteBadge) {
+                quoteBadge.textContent = `💳 ${rateTxt} za dzień`;
+            }
+            if (configDesc) {
+                configDesc.innerHTML = `Stawka: <strong>${rateTxt} / dzień</strong> za każdy wybrany serwis w 1 państwie. Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.`;
+            }
+            if (configBadge) {
+                configBadge.textContent = `${rateTxt} / dzień (1 kraj + 1 serwis)`;
+            }
+            if (overlaysLabel) {
+                overlaysLabel.textContent = `1. Zaznacz nakładki serwisowe pod Twoją trasę (${rateTxt} za dzień każda):`;
+            }
+        }
 
         function pobierzDzisiejszaDateISO() {
             const now = new Date();
@@ -1086,6 +1126,9 @@
             const alertBox = document.getElementById('quoteReasonAlert');
             const czyWycenaIndywidualna = czyPowyzej30 || czyPoiNav;
 
+            const cur = getActiveCurrencyInfo();
+            odswiezEtykietyWaluty();
+
             if (czyWycenaIndywidualna) {
                 alertBox.style.display = 'block';
                 const powody = [];
@@ -1103,13 +1146,12 @@
                 btn.classList.remove('quote-mode-btn');
 
                 if (iloscSerwisow === 0) {
-                    totalEl.innerText = `0 PLN / 0 € (40 PLN lub 10 € / dzień za 1 serwis)`;
+                    totalEl.innerText = `0 ${cur.unit} (${cur.rate} ${cur.unit} / dzień za 1 serwis)`;
                     btn.innerText = `Zamów dostęp do mapy`;
                 } else {
-                    const sumaPln = dni * iloscSerwisow * STAWKA_PLN_DZIEN;
-                    const sumaEur = dni * iloscSerwisow * STAWKA_EUR_DZIEN;
-                    totalEl.innerText = `${sumaPln} PLN / ${sumaEur} € (${iloscSerwisow} × ${dniEtykieta} × 40 PLN / 10 €)`;
-                    btn.innerText = `Zamów dostęp (${sumaPln} PLN / ${sumaEur} €)`;
+                    const suma = dni * iloscSerwisow * cur.rate;
+                    totalEl.innerText = `${suma} ${cur.unit} (${iloscSerwisow} × ${dniEtykieta} × ${cur.rate} ${cur.unit})`;
+                    btn.innerText = `Zamów dostęp (${suma} ${cur.unit})`;
                 }
             }
         }
@@ -1173,6 +1215,7 @@
             const dniEtykieta = `${dni} ${dni === 1 ? 'dzień' : 'dni'}`;
             const czyWycenaIndywidualna = (dni > MAX_DNI_CENNIK_STALY) || czyPoiNav;
 
+            const cur = getActiveCurrencyInfo();
             const sumaPln = czyWycenaIndywidualna ? 0 : (dni * iloscSerwisow * STAWKA_PLN_DZIEN);
             const sumaEur = czyWycenaIndywidualna ? 0 : (dni * iloscSerwisow * STAWKA_EUR_DZIEN);
             const kwotaWybrana = (waluta === 'EUR') ? sumaEur : sumaPln;
@@ -1183,7 +1226,7 @@
 
             const trescSms = czyWycenaIndywidualna
                 ? `Zapytanie o wycenę indywidualną.\nNr: ${nr}\nPaństwo: ${kraj}\nOkres: ${dniEtykieta} (${zakresDat})\nZakres: ${listaNakladek}${opisPoi}\nKontakt: ${telefon || email}`
-                : `Zamówienie dostępu do mapy serwisów.\nNr: ${nr}\nPaństwo: ${kraj}\nOkres: ${dniEtykieta} (${zakresDat})\nSerwisy (${iloscSerwisow}): ${listaNakladek}\nKwota: ${sumaPln} PLN / ${sumaEur} €`;
+                : `Zamówienie dostępu do mapy serwisów.\nNr: ${nr}\nPaństwo: ${kraj}\nOkres: ${dniEtykieta} (${zakresDat})\nSerwisy (${iloscSerwisow}): ${listaNakladek}\nKwota: ${kwotaWybrana} ${cur.unit}`;
 
             pokazPanelPotwierdzenia(nr, trescSms, !czyWycenaIndywidualna);
 
@@ -1241,6 +1284,11 @@
             if (startInput && !startInput.value) {
                 startInput.value = pobierzDzisiejszaDateISO();
             }
+            const curSelect = document.getElementById('clientCurrency');
+            if (curSelect) {
+                curSelect.value = DATA_IS_POLISH ? 'PLN' : 'EUR';
+            }
+            odswiezEtykietyWaluty();
             przeliczNakladkiWyjazd();
         });
     </script>

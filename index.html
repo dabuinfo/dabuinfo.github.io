@@ -1280,7 +1280,7 @@
         </div>
 
         <div class="trust-pills">
-            <div class="trust-pill">💰 <strong>60 zł / 15 €</strong> (pojedynczy dzień) • <strong>40 zł / 10 €</strong> (cały tydzień / serwisy)</div>
+            <div class="trust-pill" id="qoTrustPricePill">💰 <strong>40 zł</strong> za dzień (wystawki i mapy serwisów)</div>
             <div class="trust-pill">📍 <strong>Gotowe ulice w telefonie</strong> (klikasz i jedziesz)</div>
             <div class="trust-pill">💳 <strong>Płatność:</strong> BLIK, przelew lub PayPal</div>
         </div>
@@ -1351,7 +1351,7 @@
                         <button type="button" class="qo-day-btn active" data-days="2">2 dni</button>
                         <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                         <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
-                        <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień (taniej)</button>
+                        <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień</button>
                     </div>
                 </div>
 
@@ -1404,8 +1404,8 @@
                 </div>
 
                 <div class="qo-price-box" id="qoPriceBox">
-                    <div class="qo-price-main" id="qoPriceMain">💰 Orientacyjny koszt: 120 zł (30 €)</div>
-                    <div class="qo-price-sub" id="qoPriceSub">2 dni × 60 zł / 15 € (pojedyncze dni) • W pakiecie na cały tydzień taniej: 40 zł / 10 € za dzień. Płacisz dopiero po potwierdzeniu terminów.</div>
+                    <div class="qo-price-main" id="qoPriceMain">💰 Orientacyjny koszt: 80 zł</div>
+                    <div class="qo-price-sub" id="qoPriceSub">2 dni × 40 zł za dzień • Płacisz dopiero po potwierdzeniu terminów.</div>
                 </div>
 
                 <div class="qo-inputs-grid">
@@ -1479,7 +1479,7 @@
                 <div class="data-badge">🛠️ MAPY PUNKTÓW • SERWISY I HALE</div>
                 <h2 class="data-title">🛠️ Sklepy i serwisy po drodze</h2>
                 <p class="data-desc">
-                    Jedziesz po towar do Niemiec, Holandii lub Belgii? Zaznaczamy na mapie w telefonie sprawdzone punkty wraz z adresami i telefonami: serwisy rowerów <strong>Bosch eBike</strong>, kosiarek <strong>Husqvarna</strong>, myjek <strong>Kärcher</strong>, pił <strong>Stihl</strong>, maszyn <strong>Wacker Neuson</strong> oraz hale z używanym towarem <strong>Kringloop</strong>. Od 40 zł / 10 € za dzień wyjazdu.
+                    Jedziesz po towar do Niemiec, Holandii lub Belgii? Zaznaczamy na mapie w telefonie sprawdzone punkty wraz z adresami i telefonami: serwisy rowerów <strong>Bosch eBike</strong>, kosiarek <strong>Husqvarna</strong>, myjek <strong>Kärcher</strong>, pił <strong>Stihl</strong>, maszyn <strong>Wacker Neuson</strong> oraz hale z używanym towarem <strong>Kringloop</strong>. Od <span id="qoDataCardPrice">40 zł</span> za dzień wyjazdu.
                 </p>
                 
                 <a href="https://dabu-info.com/data.html" class="cta-btn-data">
@@ -1656,6 +1656,20 @@
             var qoUserLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
             var qoIsPolish = (qoUserLang === "pl");
             var qoCurrencySymbol = qoIsPolish ? "zł" : "€";
+            var QO_BASE_RATE = qoIsPolish ? 40 : 10;
+            var QO_RATE_TEXT = QO_BASE_RATE + " " + qoCurrencySymbol;
+            function formatQoPrice(plnVal, eurVal) {
+                return qoIsPolish ? (plnVal + " zł") : (eurVal + " €");
+            }
+
+            var trustPricePillEl = document.getElementById("qoTrustPricePill");
+            var dataCardPriceEl = document.getElementById("qoDataCardPrice");
+            if (trustPricePillEl) {
+                trustPricePillEl.innerHTML = "💰 <strong>" + QO_RATE_TEXT + "</strong> za dzień (wystawki i mapy serwisów)";
+            }
+            if (dataCardPriceEl) {
+                dataCardPriceEl.textContent = QO_RATE_TEXT;
+            }
 
             var SERVICE_LABELS = {
                 wystawki: "Wystawki w Niemczech (Sperrmüll)",
@@ -2078,8 +2092,8 @@
 
                 if (weekPackBtn) {
                     weekPackBtn.textContent = activeWeeks.length >= 2
-                        ? "Całe wybrane tygodnie (" + activeWeeks.length + " tyg. — taniej)"
-                        : "Cały tydzień (taniej)";
+                        ? "Całe wybrane tygodnie (" + activeWeeks.length + " tyg.)"
+                        : "Cały tydzień";
                 }
 
                 weeksRow.querySelectorAll(".qo-when-btn").forEach(function(btn) {
@@ -2807,7 +2821,7 @@
                             ? ("Do indywidualnej wyceny (propozycja: " + annualSummary.proposedRateStr + ")")
                             : "Do indywidualnej wyceny (pakiet roczny 2027)",
                         mainHtml: mainAnnual,
-                        subHtml: 'Standardowe ceny podstawowe to 60 zł / 15 € (poj. dzień) lub 40 zł / 10 € (pakiet tyg.), a pakiet roczny wyceniamy indywidualnie — wpisz opcjonalną stawkę powyżej lub <a href="https://dabu-info.com/2027.html">otwórz dedykowany formularz 2027 »</a>'
+                        subHtml: 'Standardowa cena podstawowa to ' + QO_RATE_TEXT + ' za dzień, a pakiet roczny wyceniamy indywidualnie — wpisz opcjonalną stawkę powyżej lub <a href="https://dabu-info.com/2027.html">otwórz dedykowany formularz 2027 »</a>'
                     };
                 }
 
@@ -2829,13 +2843,14 @@
                             pln: 0,
                             eur: 0,
                             daysNum: srvOnlyDays,
-                            label: "40 zł / 10 € za dzień za każdą wybraną listę serwisów",
-                            mainHtml: "💰 40 zł (10 €) / dzień za każdą wybraną listę serwisów",
+                            label: QO_RATE_TEXT + " za dzień za każdą wybraną listę serwisów",
+                            mainHtml: "💰 " + QO_RATE_TEXT + " / dzień za każdą wybraną listę serwisów",
                             subHtml: "Zaznacz powyżej co najmniej 1 listę serwisów / hal (" + selectedCountry + ") — kwota wyliczy się automatycznie."
                         };
                     }
                     var totalSrvPln = srvOnlyDays * overlayCount * 40;
                     var totalSrvEur = srvOnlyDays * overlayCount * 10;
+                    var totalSrvText = formatQoPrice(totalSrvPln, totalSrvEur);
                     var srvDesc = isWeekPack
                         ? (srvOnlyDays + " dni (" + (weeksCount === 1 ? "cały tydzień" : (weeksCount + " tyg.")) + ")")
                         : (srvOnlyDays + " " + srvDayWord);
@@ -2846,9 +2861,9 @@
                         pln: totalSrvPln,
                         eur: totalSrvEur,
                         daysNum: srvOnlyDays,
-                        label: totalSrvPln + " zł (" + totalSrvEur + " €)",
-                        mainHtml: "💰 Orientacyjny koszt: " + totalSrvPln + " zł (" + totalSrvEur + " €)",
-                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × 40 zł / 10 € (" + selectedCountry + ") • Płacisz dopiero po potwierdzeniu."
+                        label: totalSrvText,
+                        mainHtml: "💰 Orientacyjny koszt: " + totalSrvText,
+                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ") • Płacisz dopiero po potwierdzeniu."
                     };
                 }
 
@@ -2903,19 +2918,19 @@
                     if (isWeekPack) {
                         var wpPln = wystDays * 40;
                         var wpEur = wystDays * 10;
+                        var wpPriceText = formatQoPrice(wpPln, wpEur);
                         if (hasDbDays) {
-                            var mainTitleWp = "💰 Koszt (" + weekPackGenitive + "): " + wpPln + " zł (" + wpEur + " €)";
-                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + " zbiórek w bazie × 40 zł / 10 €"];
+                            var mainTitleWp = "💰 Koszt (" + weekPackGenitive + "): " + wpPriceText;
+                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + " zbiórek w bazie × " + QO_RATE_TEXT];
                             if (corridors.isMergedSingleCorridor) {
-                                mainTitleWp = "💰 Koszt (korytarz wspólny): " + wpPln + " zł (" + wpEur + " €)";
+                                mainTitleWp = "💰 Koszt (korytarz wspólny): " + wpPriceText;
                                 subPartsWp.push(corridors.totalSavedDays > 0
                                     ? ("1 wspólna trasa — nakładające się dni liczone raz (oszczędzasz " + corridors.totalSavedDays + " " + formatDayWord(corridors.totalSavedDays) + ")")
                                     : "1 wspólna trasa dla wybranych sąsiednich rejonów");
                             } else if (corridors.hasSeparateCorridors) {
-                                mainTitleWp = "💰 Koszt (" + corridors.clustersCount + " osobne trasy): " + wpPln + " zł (" + wpEur + " €)";
+                                mainTitleWp = "💰 Koszt (" + corridors.clustersCount + " osobne trasy): " + wpPriceText;
                                 subPartsWp.push(splitBreakdownText);
                             }
-                            subPartsWp.push("Oszczędzasz 20 zł / 5 € na każdym dniu (zamiast 60 zł / 15 €).");
                             return {
                                 isExact: true,
                                 hasExactDbDays: true,
@@ -2923,7 +2938,7 @@
                                 pln: wpPln,
                                 eur: wpEur,
                                 daysNum: wystDays,
-                                label: wpPln + " zł (" + wpEur + " €) — " + wystDays + " " + formatDayWord(wystDays) + " × 40 zł / 10 €",
+                                label: wpPriceText + " — " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT,
                                 mainHtml: mainTitleWp,
                                 subHtml: subPartsWp.join(" • ")
                             };
@@ -2935,25 +2950,26 @@
                             pln: wpPln,
                             eur: wpEur,
                             daysNum: wystDays,
-                            label: "40 zł / 10 € za dzień (" + weekPackGenitive + ", ok. " + wpPln + " zł / " + wpEur + " € za " + wystDays + " dni)",
-                            mainHtml: "💰 " + weekPackTitle + ": 40 zł / 10 € za dzień (ok. " + wpPln + " zł / " + wpEur + " € za " + wystDays + " dni)",
-                            subHtml: "Wybierz rejon z listy powyżej, aby system policzył dokładną liczbę dni zbiórek z bazy • Oszczędzasz 20 zł / 5 € na każdym dniu (zamiast 60 zł / 15 €)."
+                            label: QO_RATE_TEXT + " za dzień (" + weekPackGenitive + ", ok. " + wpPriceText + " za " + wystDays + " dni)",
+                            mainHtml: "💰 " + weekPackTitle + ": " + QO_RATE_TEXT + " za dzień (ok. " + wpPriceText + " za " + wystDays + " dni)",
+                            subHtml: "Wybierz rejon z listy powyżej, aby system policzył dokładną liczbę dni zbiórek z bazy."
                         };
                     }
 
-                    var totalWystPln = wystDays * 60;
-                    var totalWystEur = wystDays * 15;
-                    var singleMain = "💰 Orientacyjny koszt: " + totalWystPln + " zł (" + totalWystEur + " €)";
+                    var totalWystPln = wystDays * 40;
+                    var totalWystEur = wystDays * 10;
+                    var totalWystText = formatQoPrice(totalWystPln, totalWystEur);
+                    var singleMain = "💰 Orientacyjny koszt: " + totalWystText;
                     if (corridors && corridors.isMergedSingleCorridor) {
-                        singleMain = "💰 Orientacyjny koszt (korytarz wspólny): " + totalWystPln + " zł (" + totalWystEur + " €)";
+                        singleMain = "💰 Orientacyjny koszt (korytarz wspólny): " + totalWystText;
                     } else if (corridors && corridors.hasSeparateCorridors) {
-                        singleMain = "💰 Orientacyjny koszt (" + corridors.clustersCount + " osobne trasy): " + totalWystPln + " zł (" + totalWystEur + " €)";
+                        singleMain = "💰 Orientacyjny koszt (" + corridors.clustersCount + " osobne trasy): " + totalWystText;
                     }
                     var singleSubParts = [];
                     if (corridors && corridors.hasSeparateCorridors) {
-                        singleSubParts.push(splitBreakdownText + " = " + wystDays + " " + formatDayWord(wystDays) + " × 60 zł / 15 €");
+                        singleSubParts.push(splitBreakdownText + " = " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT);
                     } else {
-                        singleSubParts.push(wystDays + " " + formatDayWord(wystDays) + " × 60 zł / 15 € (pojedyncze dni)");
+                        singleSubParts.push(wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT + " za dzień");
                     }
                     if (corridors && corridors.isMergedSingleCorridor) {
                         singleSubParts.push("1 wspólna trasa dla sąsiednich rejonów");
@@ -2961,7 +2977,7 @@
                     if (wasCapped) {
                         singleSubParts.push("Wybrany rejon ma mniej dni zbiórek w bazie niż zaznaczono, więc liczono faktyczne dni");
                     }
-                    singleSubParts.push("W pakiecie na cały tydzień taniej: 40 zł / 10 € za dzień.");
+                    singleSubParts.push("Płacisz dopiero po potwierdzeniu terminów.");
                     return {
                         isExact: true,
                         hasExactDbDays: hasDbDays,
@@ -2969,21 +2985,23 @@
                         pln: totalWystPln,
                         eur: totalWystEur,
                         daysNum: wystDays,
-                        label: totalWystPln + " zł (" + totalWystEur + " €)",
+                        label: totalWystText,
                         mainHtml: singleMain,
                         subHtml: singleSubParts.join(" • ")
                     };
                 }
 
                 // selectedService === "oba"
-                var wystRatePln = isWeekPack ? 40 : 60;
-                var wystRateEur = isWeekPack ? 10 : 15;
+                var wystRatePln = 40;
+                var wystRateEur = 10;
                 var wystPln = wystDays * wystRatePln;
                 var wystEur = wystDays * wystRateEur;
                 var srvPln = srvDays * effectiveLists * 40;
                 var srvEur = srvDays * effectiveLists * 10;
                 var totalComboPln = wystPln + srvPln;
                 var totalComboEur = wystEur + srvEur;
+                var totalComboText = formatQoPrice(totalComboPln, totalComboEur);
+                var srvRateText = formatQoPrice(effectiveLists * 40, effectiveLists * 10);
 
                 var routeLabel = "1 trasa";
                 if (corridors && corridors.isMergedSingleCorridor) {
@@ -2994,8 +3012,8 @@
 
                 if (isWeekPack) {
                     if (hasDbDays) {
-                        var comboWpMain = "💰 Koszt (" + weekPackGenitive + ", " + routeLabel + "): " + totalComboPln + " zł (" + totalComboEur + " €)";
-                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + " × 40 zł / 10 € (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × 40 zł / 10 €" + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + ".";
+                        var comboWpMain = "💰 Koszt (" + weekPackGenitive + ", " + routeLabel + "): " + totalComboText;
+                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + ".";
                         return {
                             isExact: overlayCount > 0,
                             hasExactDbDays: true,
@@ -3003,13 +3021,12 @@
                             pln: totalComboPln,
                             eur: totalComboEur,
                             daysNum: wystDays,
-                            label: totalComboPln + " zł (" + totalComboEur + " €) — wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays),
+                            label: totalComboText + " — wystawki " + wystDays + " " + formatDayWord(wystDays) + " + serwisy " + srvDays + " " + formatDayWord(srvDays),
                             mainHtml: comboWpMain,
                             subHtml: comboWpSub
                         };
                     }
-                    var fallbackDailyPln = 40 + (effectiveLists * 40);
-                    var fallbackDailyEur = 10 + (effectiveLists * 10);
+                    var fallbackDailyText = formatQoPrice(40 + (effectiveLists * 40), 10 + (effectiveLists * 10));
                     return {
                         isExact: overlayCount > 0,
                         hasExactDbDays: false,
@@ -3017,14 +3034,14 @@
                         pln: totalComboPln,
                         eur: totalComboEur,
                         daysNum: wystDays,
-                        label: fallbackDailyPln + " zł / " + fallbackDailyEur + " € za dzień (" + weekPackGenitive + " wystawki + " + effectiveLists + " " + listWord + " serwisów, ok. " + totalComboPln + " zł / " + totalComboEur + " € za " + wystDays + " dni)",
-                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + fallbackDailyPln + " zł / " + fallbackDailyEur + " € za dzień (ok. " + totalComboPln + " zł / " + totalComboEur + " € za " + wystDays + " dni)",
-                        subHtml: "40 zł / 10 € wystawki + " + (effectiveLists * 40) + " zł / " + (effectiveLists * 10) + " € serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz powyżej") + ") dziennie • Wybierz rejon, aby policzyć dokładne dni z bazy."
+                        label: fallbackDailyText + " za dzień (" + weekPackGenitive + " wystawki + " + effectiveLists + " " + listWord + " serwisów, ok. " + totalComboText + " za " + wystDays + " dni)",
+                        mainHtml: "💰 " + weekPackTitle + " (wystawki + serwisy): " + fallbackDailyText + " za dzień (ok. " + totalComboText + " za " + wystDays + " dni)",
+                        subHtml: QO_RATE_TEXT + " wystawki + " + srvRateText + " serwisy (" + (overlayCount > 0 ? overlayCount + " zazn." : "min. 1 lista — zaznacz powyżej") + ") dziennie • Wybierz rejon, aby policzyć dokładne dni z bazy."
                     };
                 }
 
-                var comboSingleMain = "💰 Orientacyjny koszt" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + totalComboPln + " zł (" + totalComboEur + " €)";
-                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + " × 60 zł / 15 €" + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × 40 zł / 10 €" + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "") + ".";
+                var comboSingleMain = "💰 Orientacyjny koszt" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + totalComboText;
+                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę powyżej" : "") + (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "") + ".";
                 return {
                     isExact: overlayCount > 0,
                     hasExactDbDays: hasDbDays,
@@ -3032,7 +3049,7 @@
                     pln: totalComboPln,
                     eur: totalComboEur,
                     daysNum: wystDays,
-                    label: totalComboPln + " zł (" + totalComboEur + " €)",
+                    label: totalComboText,
                     mainHtml: comboSingleMain,
                     subHtml: comboSingleSub
                 };

@@ -510,7 +510,7 @@
                     Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.
                 </div>
                 <div class="plan-surcharge-badge" id="badgeReportPrice" style="border-color: var(--accent-green); color: var(--accent-green); background: rgba(46, 204, 113, 0.12);">
-                    Cena podstawowa: 60 zł / poj. dzień • 40 zł / dzień (pakiet tyg.)
+                    Cena podstawowa: 40 zł / dzień
                 </div>
             </label>
 
@@ -521,7 +521,7 @@
                     Pełny raport cyfrowy rozszerzony o interaktywną wizualizację punktów i sektorów wywozu na mapie GPS dzień po dniu.
                 </div>
                 <div class="plan-surcharge-badge" id="badgeMapSurcharge">
-                    Cena podstawowa (2×): 120 zł / poj. dzień • 80 zł / dzień (pakiet tyg.)
+                    Cena podstawowa (2×): 80 zł / dzień
                 </div>
             </label>
         </div>
@@ -534,7 +534,7 @@
                         <span>⭐</span> Abonament Roczny 2027 — Zamówienie do Indywidualnej Wyceny
                     </div>
                     <div id="annualBannerSubtitle" style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-                        📊 Ceny podstawowe za dzień: 60 zł / poj. dzień lub 40 zł / dzień w pakiecie tygodniowym (Raport + Mapa: 2×). Pakiet roczny 2027 wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
+                        📊 Cena podstawowa: 40 zł / dzień (Raport + Mapa: 2×, czyli 80 zł / dzień). Pakiet roczny 2027 wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
                     </div>
                 </div>
                 <div class="annual-rate-tag" id="labelPriceYear">
@@ -583,7 +583,7 @@
                 </div>
                 <div id="selectedRegionsBreakdown" class="selected-regions-breakdown" style="display: none;"></div>
                 <div class="price-line" id="unitPriceRow">
-                    <span>Standardowe ceny podstawowe za dzień:</span>
+                    <span>Standardowa cena podstawowa:</span>
                     <span id="calcUnitPrice" style="color: var(--accent-green); text-align: right;">...</span>
                 </div>
                 <div id="specialPromoInfoRow" style="display: block; font-size: 0.82rem; color: #bae6fd; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.35); border-radius: 6px; padding: 8px 10px; margin-top: 8px; line-height: 1.4;">
@@ -699,16 +699,12 @@
             });
         }
 
-        // --- STANDARDOWE CENY PODSTAWOWE ZA DZIEŃ (JAKO PUNKT ODNIESIENIA) ---
-        const BASE_SINGLE_DAY = isPolish ? 60 : 15;
-        const BASE_WEEK_DAY = isPolish ? 40 : 10;
-        const MAP_SINGLE_DAY = isPolish ? 120 : 30;
-        const MAP_WEEK_DAY = isPolish ? 80 : 20;
+        // --- STANDARDOWA CENA PODSTAWOWA ZA DZIEŃ (40 zł PL / 10 € poza PL) ---
+        const BASE_DAY_RATE = isPolish ? 40 : 10;
+        const MAP_DAY_RATE = isPolish ? 80 : 20;
 
-        const baseSingleStr = `${BASE_SINGLE_DAY} ${currencySymbol}`;
-        const baseWeekStr = `${BASE_WEEK_DAY} ${currencySymbol}`;
-        const mapSingleStr = `${MAP_SINGLE_DAY} ${currencySymbol}`;
-        const mapWeekStr = `${MAP_WEEK_DAY} ${currencySymbol}`;
+        const baseDayStr = `${BASE_DAY_RATE} ${currencySymbol}`;
+        const mapDayStr = `${MAP_DAY_RATE} ${currencySymbol}`;
 
         // Aktualizacja opisów i etykiet cen podstawowych (bez wyliczania ceny rocznej)
         const badgeReportPrice = document.getElementById('badgeReportPrice');
@@ -720,10 +716,10 @@
         const proposedRateSuffix = document.getElementById('proposedRateSuffix');
 
         if (badgeReportPrice) {
-            badgeReportPrice.textContent = `Cena podstawowa: ${baseSingleStr} / poj. dzień • ${baseWeekStr} / dzień (pakiet tyg.)`;
+            badgeReportPrice.textContent = `Cena podstawowa: ${baseDayStr} / dzień`;
         }
         if (badgeMapSurcharge) {
-            badgeMapSurcharge.textContent = `Cena podstawowa (2×): ${mapSingleStr} / poj. dzień • ${mapWeekStr} / dzień (pakiet tyg.)`;
+            badgeMapSurcharge.textContent = `Cena podstawowa (2×): ${mapDayStr} / dzień`;
         }
         if (descFormatReport) {
             descFormatReport.innerHTML = `Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.`;
@@ -735,7 +731,7 @@
             labelPriceYear.textContent = `💬 Do indywidualnej wyceny`;
         }
         if (annualBannerSubtitle) {
-            annualBannerSubtitle.innerHTML = `📊 <b>Standardowe ceny podstawowe za dzień:</b> <b>${baseSingleStr}</b> / pojedynczy dzień lub <b>${baseWeekStr} / dzień</b> w pakiecie tygodniowym (Raport + Mapa: <b>2×</b>). Pakiet roczny 2027 zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję ceny za dzień.`;
+            annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${baseDayStr} / dzień</b> (Raport + Mapa: <b>2×</b>, czyli <b>${mapDayStr} / dzień</b>). Pakiet roczny 2027 zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
         }
         if (proposedRateSuffix) {
             proposedRateSuffix.textContent = `${currencySymbol} / dzień`;
@@ -1036,9 +1032,9 @@
 
             calcPlanName.innerHTML = `Abonament roczny (${selectedYear}) — <b>do indywidualnej wyceny</b>`;
             if (currentFormat === 'Raport + Mapa') {
-                calcUnitPrice.textContent = `${mapSingleStr} / poj. dzień • ${mapWeekStr} / dzień (pakiet tyg.)`;
+                calcUnitPrice.textContent = `${mapDayStr} / dzień (wariant 2×)`;
             } else {
-                calcUnitPrice.textContent = `${baseSingleStr} / poj. dzień • ${baseWeekStr} / dzień (pakiet tyg.)`;
+                calcUnitPrice.textContent = `${baseDayStr} / dzień`;
             }
 
             const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
