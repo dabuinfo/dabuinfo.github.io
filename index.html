@@ -810,7 +810,11 @@
             color: #9fb0c4;
             line-height: 1.35;
         }
-        .qo-pills-row,
+        .qo-pills-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
         .qo-days-row {
             display: flex;
             flex-wrap: wrap;
@@ -828,6 +832,25 @@
             font-family: inherit;
             cursor: pointer;
             transition: all 0.15s ease;
+        }
+        .qo-when-btn {
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2px 5px;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .qo-when-title,
+        .qo-when-dates {
+            white-space: nowrap;
+        }
+        .qo-when-dates {
+            font-size: 0.86em;
+            opacity: 0.88;
         }
         .qo-when-btn:hover,
         .qo-day-btn:hover {
@@ -1602,7 +1625,8 @@
             .qo-choice { padding: 10px 11px; }
             .qo-stepper-btn { padding: 7px 5px; font-size: 0.75rem; gap: 4px; }
             .qo-step-num { width: 18px; height: 18px; font-size: 0.7rem; }
-            .qo-when-btn, .qo-day-btn { padding: 8px 10px; font-size: 0.84rem; }
+            .qo-day-btn { padding: 8px 10px; font-size: 0.84rem; }
+            .qo-when-btn { flex-direction: column; padding: 8px 6px; font-size: 0.82rem; gap: 2px; }
             .qo-nav-btn { padding: 10px 12px; font-size: 0.86rem; }
             .qo-send-btn { padding: 13px 12px; font-size: 0.92rem; }
             .qo-regions-list {
@@ -1666,6 +1690,10 @@
                 padding: 8px 10px;
                 font-size: 0.83rem;
             }
+        }
+        @media (max-width: 340px) {
+            .qo-pills-row { grid-template-columns: 1fr; }
+            .qo-when-btn { flex-direction: row; gap: 5px; }
         }
     </style>
 </head>
@@ -2537,6 +2565,8 @@
                         weekNum: iso.week,
                         year: iso.year,
                         mondayDate: new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()),
+                        prefix: prefix,
+                        rangeStr: rangeStr,
                         btnText: prefix + " (" + rangeStr + ")",
                         fullLabel: "KW " + iso.week + " (" + rangeStr + "." + sun.getFullYear() + ")"
                     });
@@ -2566,7 +2596,7 @@
                 weeksOptions.forEach(function(w) {
                     var isActive = activeIds.has(w.id);
                     var mark = isActive ? "☑ " : "☐ ";
-                    html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '">' + mark + w.btnText + '</button>';
+                    html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + w.prefix + '</span><span class="qo-when-dates">(' + w.rangeStr + ')</span></button>';
                 });
                 weeksRow.innerHTML = html;
 
