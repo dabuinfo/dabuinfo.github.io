@@ -1687,7 +1687,7 @@
         <section class="quick-order-card" id="quickOrderCard">
             <div class="qo-window-topbar">
                 <h2 class="qo-window-title">⚡ Szybkie Zamówienie Trasy</h2>
-                <div class="qo-live-badge" id="qoLivePriceBadge">💰 80 zł</div>
+                <div class="qo-live-badge" id="qoLivePriceBadge">💰 40 zł</div>
             </div>
 
             <div class="qo-stepper" role="tablist" aria-label="Etapy zamówienia">
@@ -1764,8 +1764,8 @@
                     <div id="qoDaysBlock" style="margin-top: 14px;">
                         <span class="qo-sub-label" id="qoDaysSubLabel" style="margin-top: 0;">Ile dni w trasie?</span>
                         <div class="qo-days-row">
-                            <button type="button" class="qo-day-btn" data-days="1">1 dzień</button>
-                            <button type="button" class="qo-day-btn active" data-days="2">2 dni</button>
+                            <button type="button" class="qo-day-btn active" data-days="1">1 dzień</button>
+                            <button type="button" class="qo-day-btn" data-days="2">2 dni</button>
                             <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                             <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
                             <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień</button>
@@ -1805,7 +1805,7 @@
                         <div class="qo-proposed-rate-hint">Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.</div>
                     </div>
 
-                    <div class="qo-step2-preview" id="qoStep2PricePreview">💰 Cena końcowa: 80 zł</div>
+                    <div class="qo-step2-preview" id="qoStep2PricePreview">💰 Cena końcowa: 40 zł</div>
 
                     <div class="qo-wizard-nav">
                         <button type="button" class="qo-nav-btn qo-nav-back" id="btnQoBack2">← Wstecz</button>
@@ -1840,8 +1840,8 @@
                     </div>
 
                     <div class="qo-price-box" id="qoPriceBox">
-                        <div class="qo-price-main" id="qoPriceMain">💰 Cena końcowa: 80 zł</div>
-                        <div class="qo-price-sub" id="qoPriceSub">2 dni × 40 zł za dzień • Metoda płatności: BLIK.</div>
+                        <div class="qo-price-main" id="qoPriceMain">💰 Cena końcowa: 40 zł</div>
+                        <div class="qo-price-sub" id="qoPriceSub">1 dzień × 40 zł za dzień • Metoda płatności: BLIK.</div>
                     </div>
 
                     <div class="qo-inputs-grid">
@@ -2021,7 +2021,7 @@
 
             var selectedService = "wystawki";
             var selectedWeekIds = new Set();
-            var selectedDays = "2";
+            var selectedDays = "1";
             var selectedCountry = "Niemcy";
             var selectedOverlays = new Set();
             var selectedRegions = new Map(); // key -> { name, land, inDb }
@@ -3316,7 +3316,7 @@
                         setSerwisySelectedDates(srvAvail);
                         datesWereAutoSelected = true;
                     } else {
-                        var reqN = parseInt(selectedDays, 10) || 2;
+                        var reqN = parseInt(selectedDays, 10) || 1;
                         if (srvAvail.length <= reqN) {
                             if (reason === "dayBtn" || srvCur.length === 0) {
                                 setSerwisySelectedDates(srvAvail);
@@ -3349,7 +3349,7 @@
                     return;
                 }
 
-                var nDays = parseInt(selectedDays, 10) || 2;
+                var nDays = parseInt(selectedDays, 10) || 1;
                 var anyHadMoreThanN = false;
                 var allAutoSelected = true;
 
@@ -3555,7 +3555,7 @@
                 }
 
                 var showKw = getActiveSelectedWeeks().length > 1;
-                var reqDays = parseInt(selectedDays, 10) || 2;
+                var reqDays = parseInt(selectedDays, 10) || 1;
 
                 if (selectedService === "serwisy") {
                     var srvAvail = getSerwisyAvailableDates();
@@ -3609,7 +3609,7 @@
                         srvClearBtn.addEventListener("click", function() {
                             setSerwisySelectedDates([]);
                             datesWereAutoSelected = false;
-                            if (selectedDays === "tydzien") setActiveDayButton("2");
+                            if (selectedDays === "tydzien") setActiveDayButton("1");
                             clearError();
                             renderAvailableDaysUI(availableList, false);
                             updateServiceVisibilityAndPrice(availableList);
@@ -3746,7 +3746,7 @@
                         clearBtn.addEventListener("click", function() {
                             setClusterSelectedDates(cSingle, []);
                             datesWereAutoSelected = false;
-                            if (selectedDays === "tydzien") setActiveDayButton("2");
+                            if (selectedDays === "tydzien") setActiveDayButton("1");
                             clearError();
                             syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
@@ -4088,7 +4088,7 @@
 
                 var weeksCount = Math.max(1, getActiveSelectedWeeks().length);
                 var isWeekPack = (selectedDays === "tydzien");
-                var requestedDays = parseInt(selectedDays, 10) || 2;
+                var requestedDays = parseInt(selectedDays, 10) || 1;
                 var overlayCount = selectedOverlays.size;
                 var weekPackTitle = weeksCount === 1 ? "Pakiet tygodniowy" : ("Pakiet " + weeksCount + " tygodni");
                 var weekPackGenitive = weeksCount === 1 ? "pakiet tygodniowy" : ("pakiet " + weeksCount + " tygodni");
@@ -4747,7 +4747,7 @@
             document.querySelectorAll(".qo-day-btn").forEach(function(btn) {
                 btn.addEventListener("click", function() {
                     hasClickedDayBtn = true;
-                    var val = btn.getAttribute("data-days") || "2";
+                    var val = btn.getAttribute("data-days") || "1";
                     setActiveDayButton(val);
                     clearError();
                     var avail = getCurrentAvailableRegions();
