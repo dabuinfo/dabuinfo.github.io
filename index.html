@@ -810,6 +810,55 @@
             color: #9fb0c4;
             line-height: 1.35;
         }
+        .qo-format-block {
+            margin-bottom: 14px;
+        }
+        .qo-format-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .qo-format-btn {
+            background: #141c27;
+            border: 1.5px solid #2c3b4f;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #e2e8f0;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: all 0.16s ease;
+        }
+        .qo-format-btn:hover {
+            border-color: #2ecc71;
+            background: #182431;
+        }
+        .qo-format-btn.active {
+            background: rgba(46, 204, 113, 0.16);
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.45);
+        }
+        .qo-format-btn.is-map.active {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+        }
+        .qo-format-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .qo-format-btn.is-map .qo-format-title {
+            color: #38bdf8;
+        }
+        .qo-format-sub {
+            font-size: 0.77rem;
+            color: #9fb0c4;
+            line-height: 1.35;
+        }
         .qo-pills-row {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1617,6 +1666,7 @@
             .offer-subheader { font-size: 0.83rem; margin-bottom: 14px; padding-bottom: 10px; }
             .how-it-works-grid,
             .qo-service-grid,
+            .qo-format-grid,
             .qo-inputs-grid,
             .qo-actions-grid,
             .intl-seo-grid { grid-template-columns: 1fr; }
@@ -1767,6 +1817,20 @@
             <div class="qo-step-panel" id="qoStepPanel2">
                 <div class="qo-step">
                     <span class="qo-step-label" id="qoStep2Label">2. Wybierz termin, rejon i dni</span>
+
+                    <div id="qoFormatBlock" class="qo-format-block">
+                        <span class="qo-sub-label" style="margin-top: 0;">Wybierz wariant pakietu:</span>
+                        <div class="qo-format-grid" id="qoFormatGrid">
+                            <button type="button" class="qo-format-btn active" data-format="raport">
+                                <span class="qo-format-title">📑 Raport PRO (☀️ Jasny / 🌙 Ciemny)</span>
+                                <span class="qo-format-sub">Interaktywny raport z linkami GPS (<strong id="qoFormatRateReport">40 zł / dzień</strong> • z łączeniem w korytarze)</span>
+                            </button>
+                            <button type="button" class="qo-format-btn is-map" data-format="raport_mapa">
+                                <span class="qo-format-title">🗺️ Raport PRO i Mapa Online</span>
+                                <span class="qo-format-sub">Raport PRO + mapa z narysowanymi ulicami lub pinami (<strong id="qoFormatRateMap">40 zł / dzień</strong> • bez korytarzy)</span>
+                            </button>
+                        </div>
+                    </div>
 
                     <div id="qoWeeksBlock">
                         <span class="qo-sub-label">Wybierz tydzień lub kilka tygodni (możesz zaznaczyć więcej niż jeden):</span>
@@ -2048,6 +2112,7 @@
             ];
 
             var selectedService = "wystawki";
+            var selectedOrderFormat = "raport";
             var selectedWeekIds = new Set();
             var selectedDays = "1";
             var selectedCountry = "Niemcy";
@@ -2128,6 +2193,13 @@
                 return "Płatność: " + getShortPaymentLabel();
             }
 
+            function isMapFormatActive() {
+                return (selectedService === "wystawki" || selectedService === "oba") && selectedOrderFormat === "raport_mapa";
+            }
+            function getSelectedFormatLabel() {
+                return isMapFormatActive() ? "Raport PRO i Mapa Online" : "Raport PRO (Jasny/Ciemny)";
+            }
+
             var SERVICE_LABELS = {
                 wystawki: "Wystawki w Niemczech (Sperrmüll)",
                 serwisy: "Serwisy i sklepy po drodze",
@@ -2156,6 +2228,7 @@
             var btnQoNext2 = document.getElementById("btnQoNext2");
             var btnQoBack3 = document.getElementById("btnQoBack3");
             var currentWizardStep = 1;
+            var formatBlock = document.getElementById("qoFormatBlock");
             var weeksBlock = document.getElementById("qoWeeksBlock");
             var daysBlock = document.getElementById("qoDaysBlock");
             var daysSubLabelEl = document.getElementById("qoDaysSubLabel");
@@ -2216,6 +2289,11 @@
                     updateServiceVisibilityAndPrice();
                 });
             });
+
+            var formatRateReportEl = document.getElementById("qoFormatRateReport");
+            var formatRateMapEl = document.getElementById("qoFormatRateMap");
+            if (formatRateReportEl) formatRateReportEl.textContent = QO_RATE_TEXT + " / dzień";
+            if (formatRateMapEl) formatRateMapEl.textContent = QO_RATE_TEXT + " / dzień";
 
             if (proposedRateUnitEl) {
                 proposedRateUnitEl.textContent = qoCurrencySymbol + " / dzień";
@@ -2796,28 +2874,33 @@
                     };
                 }
 
+                var mapFormatOnly = isMapFormatActive();
                 var unassigned = selectedKeys.slice();
                 var rawClusters = [];
-                while (unassigned.length > 0) {
-                    var seed = unassigned.shift();
-                    var currentCluster = [seed];
-                    var changed = true;
-                    while (changed) {
-                        changed = false;
-                        for (var i = 0; i < unassigned.length; i++) {
-                            var candidate = unassigned[i];
-                            var canJoin = currentCluster.some(function(inCluster) {
-                                return areRegionsNeighbors(inCluster, candidate);
-                            });
-                            if (canJoin) {
-                                currentCluster.push(candidate);
-                                unassigned.splice(i, 1);
-                                changed = true;
-                                break;
+                if (mapFormatOnly) {
+                    rawClusters = unassigned.map(function(k) { return [k]; });
+                } else {
+                    while (unassigned.length > 0) {
+                        var seed = unassigned.shift();
+                        var currentCluster = [seed];
+                        var changed = true;
+                        while (changed) {
+                            changed = false;
+                            for (var i = 0; i < unassigned.length; i++) {
+                                var candidate = unassigned[i];
+                                var canJoin = currentCluster.some(function(inCluster) {
+                                    return areRegionsNeighbors(inCluster, candidate);
+                                });
+                                if (canJoin) {
+                                    currentCluster.push(candidate);
+                                    unassigned.splice(i, 1);
+                                    changed = true;
+                                    break;
+                                }
                             }
                         }
+                        rawClusters.push(currentCluster);
                     }
-                    rawClusters.push(currentCluster);
                 }
 
                 var totalBillableDays = 0;
@@ -2865,14 +2948,14 @@
                     totalRawDaysSum: totalRawDaysSum,
                     totalSavedDays: totalSavedDays,
                     uniqueCalendarDays: allUniqueDates.size,
-                    isMergedSingleCorridor: selectedKeys.length > 1 && clusters.length === 1,
-                    hasAnyMergedCorridor: clusters.some(function(c) { return c.keys.length > 1; }),
+                    isMergedSingleCorridor: !mapFormatOnly && selectedKeys.length > 1 && clusters.length === 1,
+                    hasAnyMergedCorridor: !mapFormatOnly && clusters.some(function(c) { return c.keys.length > 1; }),
                     hasSeparateCorridors: clusters.length > 1
                 };
             }
 
             function getNearbyAvailableRegions(availableList) {
-                if (selectedService === "rok2027" || selectedService === "serwisy" || selectedRegions.size === 0 || !isApiLoaded) {
+                if (selectedService === "rok2027" || selectedService === "serwisy" || isMapFormatActive() || selectedRegions.size === 0 || !isApiLoaded) {
                     return [];
                 }
                 var list = availableList || getCurrentAvailableRegions();
@@ -3046,8 +3129,11 @@
                             '<div class="qo-corridor-meta">' + mergedMeta + '</div>';
                         corridorSummaryEl.style.display = "block";
                     } else {
+                        var mapNoCorr = isMapFormatActive();
                         corridorSummaryEl.className = "qo-corridor-summary is-split";
-                        var splitTitle = '🔀 Wykryto ' + corridors.clustersCount + ' osobne trasy';
+                        var splitTitle = mapNoCorr
+                            ? ('🗺️ Wariant z Mapą Online — ' + corridors.clustersCount + ' rejony liczone osobno')
+                            : ('🔀 Wykryto ' + corridors.clustersCount + ' osobne trasy');
                         if (corridors.totalBillableDays > 0) {
                             splitTitle += ' (' + corridors.totalBillableDays + ' ' + formatDayWord(corridors.totalBillableDays) + ' łącznie w bazie)';
                         }
@@ -3057,15 +3143,18 @@
                             if (c.billableDays > 0) {
                                 infoParts.push(c.billableDays + ' ' + formatDayWord(c.billableDays));
                             }
-                            if (c.keys.length > 1) {
+                            if (!mapNoCorr && c.keys.length > 1) {
                                 infoParts.push("korytarz wspólny");
                             }
                             return '<li class="qo-corridor-item"><strong>Trasa ' + (idx + 1) + ':</strong> ' + namesHtml + (infoParts.length ? ' (' + infoParts.join(' — ') + ')' : '') + '</li>';
                         }).join("");
+                        var splitMetaText = mapNoCorr
+                            ? 'W wariancie Raport PRO i Mapa Online każdy wybrany rejon liczony jest osobno (bez łączenia w korytarze wspólne).'
+                            : 'Wybrane rejony nie sąsiadują ze sobą — każda osobna trasa liczona jest oddzielnie.';
                         corridorSummaryEl.innerHTML =
                             '<div class="qo-corridor-title">' + splitTitle + '</div>' +
                             '<ul class="qo-corridor-list">' + itemsHtml + '</ul>' +
-                            '<div class="qo-corridor-meta">Wybrane rejony nie sąsiadują ze sobą — każda osobna trasa liczona jest oddzielnie.</div>';
+                            '<div class="qo-corridor-meta">' + splitMetaText + '</div>';
                         corridorSummaryEl.style.display = "block";
                     }
                 }
@@ -4273,7 +4362,7 @@
                                     ? ("1 wspólna trasa — nakładające się dni liczone raz (oszczędzasz " + corridors.totalSavedDays + " " + formatDayWord(corridors.totalSavedDays) + ")")
                                     : "1 wspólna trasa dla wybranych sąsiednich rejonów");
                             } else if (corridors.hasSeparateCorridors) {
-                                mainTitleWp = "💰 Cena końcowa (" + corridors.clustersCount + " osobne trasy): " + wpPay.finalText;
+                                mainTitleWp = "💰 Cena końcowa (" + corridors.clustersCount + (isMapFormatActive() ? " rejony osobno" : " osobne trasy") + "): " + wpPay.finalText;
                                 subPartsWp.push(splitBreakdownText);
                             }
                             if (!hasAnySelectedDates) {
@@ -4334,7 +4423,7 @@
                     if (corridors && corridors.isMergedSingleCorridor) {
                         singleMain = "💰 Cena końcowa (korytarz wspólny): " + wystPay.finalText;
                     } else if (corridors && corridors.hasSeparateCorridors) {
-                        singleMain = "💰 Cena końcowa (" + corridors.clustersCount + " osobne trasy): " + wystPay.finalText;
+                        singleMain = "💰 Cena końcowa (" + corridors.clustersCount + (isMapFormatActive() ? " rejony osobno" : " osobne trasy") + "): " + wystPay.finalText;
                     }
                     var singleSubParts = [];
                     if (corridors && corridors.hasSeparateCorridors) {
@@ -4396,7 +4485,7 @@
                 if (corridors && corridors.isMergedSingleCorridor) {
                     routeLabel = "korytarz wspólny";
                 } else if (corridors && corridors.hasSeparateCorridors) {
-                    routeLabel = corridors.clustersCount + " osobne trasy";
+                    routeLabel = corridors.clustersCount + (isMapFormatActive() ? " rejony osobno" : " osobne trasy");
                 }
 
                 if (isWeekPack) {
@@ -4451,7 +4540,7 @@
                     };
                 }
 
-                var comboSingleMain = "💰 Cena końcowa" + (corridors && corridors.hasSeparateCorridors ? " (" + corridors.clustersCount + " osobne trasy)" : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + comboPay.finalText;
+                var comboSingleMain = "💰 Cena końcowa" + (corridors && corridors.hasSeparateCorridors ? (" (" + corridors.clustersCount + (isMapFormatActive() ? " rejony osobno" : " osobne trasy") + ")") : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + comboPay.finalText;
                 var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
                 return {
                     isExact: overlayCount > 0,
@@ -4518,10 +4607,17 @@
                         ? "🔍 Szukaj wśród dostępnych rejonów rocznych 2027 (wpisz powiat, miasto lub land)..."
                         : "🔍 Szukaj wśród dostępnych rejonów (wpisz miasto, powiat lub land)...";
                 }
+                if (formatBlock) {
+                    formatBlock.style.display = (!isAnnual && !isSrvOnly) ? "block" : "none";
+                }
                 if (responsibilityNoteEl) {
-                    responsibilityNoteEl.innerHTML = isAnnual
-                        ? 'ℹ️ <strong>Rejony na cały rok 2027 wybierasz samodzielnie z dostępnych w bazie</strong> — pakiet roczny wyceniamy indywidualnie (bez pokazywania sztywnych kwot). Poniżej możesz opcjonalnie wpisać swoją propozycję ceny za 1 dzień.'
-                        : 'ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. Sąsiadujące ze sobą rejony łączą się automatycznie w jeden korytarz wspólny (nakładające się dni liczone są tylko raz).';
+                    if (isAnnual) {
+                        responsibilityNoteEl.innerHTML = 'ℹ️ <strong>Rejony na cały rok 2027 wybierasz samodzielnie z dostępnych w bazie</strong> — pakiet roczny wyceniamy indywidualnie (bez pokazywania sztywnych kwot). Poniżej możesz opcjonalnie wpisać swoją propozycję ceny za 1 dzień.';
+                    } else if (isMapFormatActive()) {
+                        responsibilityNoteEl.innerHTML = 'ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. W wariancie <strong>Raport PRO i Mapa Online</strong> każdy wybrany rejon liczony jest osobno (bez korytarzy wspólnych).';
+                    } else {
+                        responsibilityNoteEl.innerHTML = 'ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. Sąsiadujące ze sobą rejony łączą się automatycznie w jeden korytarz wspólny (nakładające się dni liczone są tylko raz).';
+                    }
                 }
                 if (servicesBlock) {
                     servicesBlock.style.display = (isSrvOnly || selectedService === "oba") ? "block" : "none";
@@ -4655,6 +4751,9 @@
                 var serviceName = SERVICE_LABELS[selectedService] || SERVICE_LABELS.wystawki;
                 var rowsHtml = [];
                 rowsHtml.push('<div class="qo-recap-row"><strong>Usługa:</strong> ' + escapeHtml(serviceName) + "</div>");
+                if (selectedService === "wystawki" || selectedService === "oba") {
+                    rowsHtml.push('<div class="qo-recap-row"><strong>Wariant:</strong> ' + escapeHtml(getSelectedFormatLabel()) + (isMapFormatActive() ? " (bez korytarzy)" : "") + "</div>");
+                }
 
                 if (selectedService === "rok2027") {
                     var annNames = [];
@@ -4774,6 +4873,16 @@
                 });
             });
 
+            document.querySelectorAll(".qo-format-btn").forEach(function(btn) {
+                btn.addEventListener("click", function() {
+                    document.querySelectorAll(".qo-format-btn").forEach(function(b) { b.classList.remove("active"); });
+                    btn.classList.add("active");
+                    selectedOrderFormat = btn.getAttribute("data-format") || "raport";
+                    clearError();
+                    refreshRegionSelectionUI();
+                });
+            });
+
             document.querySelectorAll(".qo-day-btn").forEach(function(btn) {
                 btn.addEventListener("click", function() {
                     hasClickedDayBtn = true;
@@ -4889,7 +4998,10 @@
                         corridorInfoText = "Korytarz wspólny (1 wspólna trasa" +
                             (est.corridors.totalBillableDays > 0 ? ", " + est.corridors.totalBillableDays + " " + formatDayWord(est.corridors.totalBillableDays) + " zbiórek w bazie" : "") + ")";
                     } else if (est.corridors.hasSeparateCorridors) {
-                        corridorInfoText = est.corridors.clustersCount + " osobne trasy: " + est.corridors.clusters.map(function(c, i) {
+                        var separatePrefix = isMapFormatActive()
+                            ? (est.corridors.clustersCount + " rejony osobno (wariant z Mapą Online, bez korytarzy): ")
+                            : (est.corridors.clustersCount + " osobne trasy: ");
+                        corridorInfoText = separatePrefix + est.corridors.clusters.map(function(c, i) {
                             return "Trasa " + (i + 1) + ": " + c.names.join(" + ") + (c.billableDays > 0 ? " (" + c.billableDays + " " + formatDayWord(c.billableDays) + ")" : "");
                         }).join("; ");
                     }
@@ -4916,6 +5028,9 @@
                         : ("Dzień dobry, zamawiam trasę [#" + orderId + "]."),
                     "Usługa: " + serviceName
                 ];
+                if (selectedService === "wystawki" || selectedService === "oba") {
+                    msgLines.push("Wariant: " + getSelectedFormatLabel() + (isMapFormatActive() ? " (każdy rejon osobno, bez korytarzy)" : ""));
+                }
                 if (selectedService === "rok2027" && annualRegionsWithDaysText) {
                     msgLines.push("Wybrane rejony (" + selectedRegions.size + "): " + annualRegionsWithDaysText);
                     if (est.daysNum > 0) {
@@ -5031,14 +5146,15 @@
                     serviceDays: est.srvDays || 0,
                     serviceSelectedDates: est.serviceSelectedDates || [],
                     paymentMethod: selectedPaymentMethod,
-                    reportTheme: serviceName + (needsOverlays ? (" (" + selectedCountry + ": " + overlaysText + ")") : ""),
-                    mapAddon: needsOverlays,
+                    reportTheme: ((selectedService === "wystawki" || selectedService === "oba") ? (getSelectedFormatLabel() + " | ") : "") + serviceName + (needsOverlays ? (" (" + selectedCountry + ": " + overlaysText + ")") : ""),
+                    mapAddon: needsOverlays || isMapFormatActive(),
                     paypalFee: paypalFeeValue,
                     regions: payloadRegions,
                     weeks: (selectedService === "rok2027") ? ["Pakiet roczny 2027"] : activeWeeks.map(function(w) { return w.fullLabel; }),
                     isRegularCustomer: false,
                     loyaltyClientId: "",
                     rawSummary: "Szybkie zamówienie ze strony głównej (" + channel.toUpperCase() + ") | " + serviceName +
+                        ((selectedService === "wystawki" || selectedService === "oba") ? (" | Wariant: " + getSelectedFormatLabel()) : "") +
                         (needsRegions ? (" | Rejony: " + (annualRegionsWithDaysText || regionsText)) : "") +
                         (corridorInfoText ? (" | Układ tras: " + corridorInfoText) : "") +
                         (needsOverlays ? (" | Serwisy (" + selectedCountry + "): " + overlaysText) : "") +
