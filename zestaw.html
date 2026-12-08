@@ -527,7 +527,7 @@
         }
         @media (min-width: 768px) {
             .report-format-options-grid {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(2, 1fr);
             }
         }
         .format-card-radio {
@@ -765,7 +765,7 @@
                     
                     <div class="format-pro-box">
                         <p style="color: #2ecc71; font-weight: 800; margin: 0 0 12px 0; font-size: clamp(1rem, 1.6vw, 1.15rem); text-transform: uppercase;">
-                            📱 Raport Operacyjny PRO & Interaktywna Mapa GPS
+                            📱 Raport Operacyjny PRO lub Interaktywna Mapa GPS
                         </p>
                         <div class="format-pro-grid">
                             <ul class="benefit-list">
@@ -858,7 +858,7 @@
                 <div class="form-header">📄 3. Wybierz wariant pakietu:</div>
                 <div class="extra-options-group" id="formatBox" style="background: rgba(10, 14, 20, 0.45); border: 1px solid rgba(46, 204, 113, 0.35); border-radius: var(--radius-sm); padding: 12px;">
                     <div style="font-size: 0.86rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.4;">
-                        Wybierz sam <b>Raport PRO</b> (z przełącznikiem motywu ☀️ Jasny / 🌙 Ciemny) lub samą <b>Mapę Online</b> w cenie standardowej, albo zamów <b>obie wersje razem</b>:
+                        Wybierz <b>Raport PRO</b> (z przełącznikiem motywu ☀️ Jasny / 🌙 Ciemny) <b>albo</b> samą <b>Mapę Online (GPS)</b> w cenie standardowej (każdy wariant zamawiany jest osobno):
                     </div>
 
                     <div class="report-format-options-grid">
@@ -882,17 +882,6 @@
                             </div>
                             <div class="format-card-desc">
                                 Interaktywna Mapa GPS z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu – bez pliku raportu (cena standardowa).
-                            </div>
-                        </div>
-
-                        <!-- OPCJA 3: RAPORT + MAPA ONLINE (DWIE WERSJE) -->
-                        <div class="format-card-radio" onclick="wybierzFormat('Raport+Mapa', this)">
-                            <div class="format-card-header">
-                                <input type="radio" name="reportTheme" value="Raport+Mapa" style="accent-color: #38bdf8; margin: 0; width: 18px; height: 18px;">
-                                <span style="color: #38bdf8;">🗺️ Raport PRO + Mapa Online</span>
-                            </div>
-                            <div class="format-card-desc">
-                                Pełny pakiet (2 wersje): <b>Raport z przełącznikiem trybów + Interaktywna Mapa GPS</b> z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu.
                             </div>
                         </div>
 
@@ -2369,9 +2358,9 @@
 
             let selectedThemeRadio = document.querySelector('input[name="reportTheme"]:checked');
             let selectedThemeVal = selectedThemeRadio ? selectedThemeRadio.value : 'Raport Interaktywny (Jasny/Ciemny)';
-            let isDualFormat = (selectedThemeVal === 'Raport+Mapa');
+            let isDualFormat = false;
             let isMapOnly = (selectedThemeVal === 'Mapa Online');
-            let isMapSelected = isDualFormat || isMapOnly;
+            let isMapSelected = isMapOnly;
 
             let pickupChk = document.getElementById('pickupOption');
             let isPickup = pickupChk ? pickupChk.checked : false;
@@ -2472,7 +2461,7 @@
             let reportRateNoMap = Math.round((baseRateStandard * (1 - discountPercent / 100)) * 100) / 100;
 
             // Dopłata za dwie wersje (Raport + Mapa, mnożnik 2.0)
-            let multiplier = isDualFormat ? 2.0 : 1.0;
+            let multiplier = 1.0;
             let ratePerDay = Math.round((reportRateNoMap * multiplier) * 100) / 100;
             let regularBaseReference = Math.round((baseRateStandard * multiplier) * 100) / 100;
 
@@ -2664,9 +2653,7 @@
             var selectedThemeEl = document.querySelector('input[name="reportTheme"]:checked');
             var selectedThemeVal = selectedThemeEl ? selectedThemeEl.value : 'Raport Interaktywny (Jasny/Ciemny)';
             var variantInfoHtml = '';
-            if (selectedThemeVal === 'Raport+Mapa') {
-                variantInfoHtml = '🗺️ Wybrany wariant: <b style="color:#38bdf8;">Raport PRO + Mapa Online</b> — cena obejmuje <b>dopłatę za dwie wersje</b>';
-            } else if (selectedThemeVal === 'Mapa Online') {
+            if (selectedThemeVal === 'Mapa Online') {
                 variantInfoHtml = '📍 Wybrany wariant: <b style="color:#2ecc71;">Tylko Mapa Online (GPS)</b> — <b>cena standardowa</b>';
             } else {
                 variantInfoHtml = '📑 Wybrany wariant: <b style="color:#2ecc71;">Raport PRO (Jasny/Ciemny)</b> — <b>cena standardowa</b>';
@@ -2756,9 +2743,7 @@
                 }
                 
                 let loyaltyNotice = '';
-                if (calc.isDualFormat) {
-                    loyaltyNotice += ` | <b style="color:#38bdf8;">Dopłata za dwie wersje (Raport + Mapa)</b>`;
-                } else if (calc.isMapOnly) {
+                if (calc.isMapOnly) {
                     loyaltyNotice += ` | <b style="color:#2ecc71;">Wariant: Tylko Mapa Online (cena standardowa)</b>`;
                 }
                 if (window.aktualnaProwizjaPayPal && window.aktualnaProwizjaPayPal > 0) {
@@ -3214,7 +3199,7 @@
                 totalDays: calc.totalDays,
                 paymentMethod: selectedPaymentMethod ? selectedPaymentMethod.value : "Nie wybrano",
                 reportTheme: selectedThemeVal,
-                mapAddon: (selectedThemeVal === 'Raport+Mapa' || selectedThemeVal === 'Mapa Online'),
+                mapAddon: (selectedThemeVal === 'Mapa Online'),
                 paypalFee: (window.aktualnaProwizjaPayPal || 0),
                 regions: Array.from(wR).map(cb => cb.value.trim()),
                 weeks: Array.from(wT).map(cb => cb.value.trim()),

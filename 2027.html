@@ -72,10 +72,10 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
 
-        /* WYBÓR FORMATU PRODUKTU: RAPORT VS RAPORT + MAPA */
+        /* FORMAT PRODUKTU: TYLKO RAPORT ROCZNY */
         .format-selector-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
             gap: 15px;
             margin: 15px 0 25px 0;
         }
@@ -498,30 +498,19 @@
             </a>
         </div>
 
-        <!-- 1. WYBÓR FORMATU: RAPORT CZY RAPORT + MAPA -->
+        <!-- 1. FORMAT PRODUKTU: TYLKO RAPORT ROCZNY -->
         <div style="font-size: 0.95rem; font-weight: bold; color: var(--accent-gold); margin-bottom: 8px;">
-            1. Wybierz preferowaną formę dostępu:
+            1. Forma dostępu — Raport roczny 2027:
         </div>
         <div class="format-selector-grid">
             <label class="format-card active" id="cardFormatReport">
                 <input type="radio" name="orderProductFormat" value="Raport" checked>
-                <div class="plan-title">📑 Raport cyfrowy (Tabela / XLS)</div>
+                <div class="plan-title">📑 Raport roczny cyfrowy (Tabela / XLS)</div>
                 <div class="plan-desc" id="descFormatReport">
                     Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.
                 </div>
                 <div class="plan-surcharge-badge" id="badgeReportPrice" style="border-color: var(--accent-green); color: var(--accent-green); background: rgba(46, 204, 113, 0.12);">
                     Cena podstawowa: 40 zł / dzień
-                </div>
-            </label>
-
-            <label class="format-card" id="cardFormatMap">
-                <input type="radio" name="orderProductFormat" value="Raport + Mapa">
-                <div class="plan-title">🗺️ Raport + Interaktywna Mapa (GPS)</div>
-                <div class="plan-desc" id="descFormatMap">
-                    Pełny raport cyfrowy rozszerzony o interaktywną wizualizację punktów i sektorów wywozu na mapie GPS dzień po dniu.
-                </div>
-                <div class="plan-surcharge-badge" id="badgeMapSurcharge">
-                    Cena podstawowa (2×): 80 zł / dzień
                 </div>
             </label>
         </div>
@@ -534,7 +523,7 @@
                         <span>⭐</span> Abonament Roczny 2027 — Zamówienie do Indywidualnej Wyceny
                     </div>
                     <div id="annualBannerSubtitle" style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-                        📊 Cena podstawowa: 40 zł / dzień (Raport + Mapa: 2×, czyli 80 zł / dzień). Pakiet roczny 2027 wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
+                        📊 Cena podstawowa: 40 zł / dzień (wyłącznie raport roczny). Pakiet roczny 2027 wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
                     </div>
                 </div>
                 <div class="annual-rate-tag" id="labelPriceYear">
@@ -567,7 +556,7 @@
             <div class="price-calculation-box">
                 <div class="price-line">
                     <span>Wybrany format:</span>
-                    <b id="calcFormatName" style="color: var(--accent-green);">Raport cyfrowy (Tabela / XLS)</b>
+                    <b id="calcFormatName" style="color: var(--accent-green);">Raport roczny cyfrowy (Tabela / XLS)</b>
                 </div>
                 <div class="price-line">
                     <span>Wybrany model:</span>
@@ -701,16 +690,12 @@
 
         // --- STANDARDOWA CENA PODSTAWOWA ZA DZIEŃ (40 zł PL / 10 € poza PL) ---
         const BASE_DAY_RATE = isPolish ? 40 : 10;
-        const MAP_DAY_RATE = isPolish ? 80 : 20;
 
         const baseDayStr = `${BASE_DAY_RATE} ${currencySymbol}`;
-        const mapDayStr = `${MAP_DAY_RATE} ${currencySymbol}`;
 
         // Aktualizacja opisów i etykiet cen podstawowych (bez wyliczania ceny rocznej)
         const badgeReportPrice = document.getElementById('badgeReportPrice');
-        const badgeMapSurcharge = document.getElementById('badgeMapSurcharge');
         const descFormatReport = document.getElementById('descFormatReport');
-        const descFormatMap = document.getElementById('descFormatMap');
         const labelPriceYear = document.getElementById('labelPriceYear');
         const annualBannerSubtitle = document.getElementById('annualBannerSubtitle');
         const proposedRateSuffix = document.getElementById('proposedRateSuffix');
@@ -718,20 +703,14 @@
         if (badgeReportPrice) {
             badgeReportPrice.textContent = `Cena podstawowa: ${baseDayStr} / dzień`;
         }
-        if (badgeMapSurcharge) {
-            badgeMapSurcharge.textContent = `Cena podstawowa (2×): ${mapDayStr} / dzień`;
-        }
         if (descFormatReport) {
             descFormatReport.innerHTML = `Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.`;
-        }
-        if (descFormatMap) {
-            descFormatMap.innerHTML = `Pełny raport cyfrowy rozszerzony o interaktywną wizualizację punktów i sektorów wywozu na mapie GPS dzień po dniu (wariant 2×).`;
         }
         if (labelPriceYear) {
             labelPriceYear.textContent = `💬 Do indywidualnej wyceny`;
         }
         if (annualBannerSubtitle) {
-            annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${baseDayStr} / dzień</b> (Raport + Mapa: <b>2×</b>, czyli <b>${mapDayStr} / dzień</b>). Pakiet roczny 2027 zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
+            annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${baseDayStr} / dzień</b> (wyłącznie raport roczny). Pakiet roczny 2027 zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
         }
         if (proposedRateSuffix) {
             proposedRateSuffix.textContent = `${currencySymbol} / dzień`;
@@ -809,7 +788,6 @@
         const calcTotalPrice = document.getElementById('calcTotalPrice');
         const orderLimitAlertBox = document.getElementById('orderLimitAlertBox');
         const cardFormatReport = document.getElementById('cardFormatReport');
-        const cardFormatMap = document.getElementById('cardFormatMap');
         const proposedRateInput = document.getElementById('clientProposedRateInput');
         const emailInput = document.getElementById('clientEmailInput');
         const phoneInput = document.getElementById('clientPhoneInput');
@@ -967,24 +945,16 @@
             wczytajDniZApi(selectedYear);
         });
 
-        // Wybór formatu: Raport / Raport + Mapa
-        cardFormatReport.addEventListener('click', () => {
-            currentFormat = 'Raport';
-            cardFormatReport.classList.add('active');
-            cardFormatMap.classList.remove('active');
-            cardFormatReport.querySelector('input').checked = true;
-            calcFormatName.textContent = 'Raport cyfrowy (Tabela / XLS)';
-            updateCalculation();
-        });
-
-        cardFormatMap.addEventListener('click', () => {
-            currentFormat = 'Raport + Mapa';
-            cardFormatMap.classList.add('active');
-            cardFormatReport.classList.remove('active');
-            cardFormatMap.querySelector('input').checked = true;
-            calcFormatName.textContent = 'Raport + Interaktywna Mapa (GPS) (wariant 2×)';
-            updateCalculation();
-        });
+        // Format produktu: wyłącznie Raport roczny
+        if (cardFormatReport) {
+            cardFormatReport.addEventListener('click', () => {
+                currentFormat = 'Raport';
+                cardFormatReport.classList.add('active');
+                cardFormatReport.querySelector('input').checked = true;
+                calcFormatName.textContent = 'Raport roczny cyfrowy (Tabela / XLS)';
+                updateCalculation();
+            });
+        }
 
         if (proposedRateInput) {
             proposedRateInput.addEventListener('input', () => {
@@ -1031,11 +1001,7 @@
             }
 
             calcPlanName.innerHTML = `Abonament roczny (${selectedYear}) — <b>do indywidualnej wyceny</b>`;
-            if (currentFormat === 'Raport + Mapa') {
-                calcUnitPrice.textContent = `${mapDayStr} / dzień (wariant 2×)`;
-            } else {
-                calcUnitPrice.textContent = `${baseDayStr} / dzień`;
-            }
+            calcUnitPrice.textContent = `${baseDayStr} / dzień`;
 
             const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
             const parsedProposed = rawProposed !== '' ? parseFloat(rawProposed) : NaN;
@@ -1177,7 +1143,7 @@
                 clientId: clientPhone || clientEmail || 'Brak',
                 channel: channel,
                 format: currentFormat,
-                mapAddon: currentFormat === 'Raport + Mapa',
+                mapAddon: false,
                 paymentMethod: currentPayment,
                 year: selectedYear,
                 weeks: okresOpis,
@@ -1296,7 +1262,7 @@
                     clientId: clientPhone,
                     pin: pinVal,
                     format: currentFormat,
-                    mapAddon: currentFormat === 'Raport + Mapa',
+                    mapAddon: false,
                     plan: 'year',
                     paymentMethod: currentPayment,
                     year: selectedYear,
