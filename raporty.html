@@ -27,8 +27,19 @@
             margin: 0; padding: 16px; background-color: var(--bg-page); color: var(--text-dark);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13.5px; line-height: 1.45;
         }
+        body.is-map-view {
+            padding: 6px 8px; margin: 0; height: 100vh; height: 100dvh; overflow: hidden; background-color: #0b1120;
+        }
         .wrapper { max-width: 1040px; margin: 0 auto; position: relative; }
-        .wrapper.map-mode { max-width: 100% !important; padding: 0 !important; }
+        .wrapper.map-mode {
+            max-width: 100% !important; height: 100%; padding: 0 !important; display: flex; flex-direction: column;
+        }
+        .wrapper.map-mode .top-bar {
+            margin-bottom: 6px; padding: 6px 12px; flex-shrink: 0;
+        }
+        .wrapper.map-mode #mapFrame {
+            flex: 1; height: auto; min-height: 0; border-color: #334155; background: #0f172a;
+        }
 
         #authOverlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
@@ -68,8 +79,6 @@
             padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 12px;
             cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent;
         }
-        .btn-print { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
-        .btn-print:hover { background: #e2e8f0; }
         .logout-btn { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
         .logout-btn:hover { background: #fecaca; }
 
@@ -135,14 +144,16 @@
         }
 
         @media print {
-            body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; margin: 0 !important; font-size: 10pt !important; }
-            #authOverlay, .top-bar, .search-box, footer, .btn-action, #mapFrame { display: none !important; }
-            .wrapper { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-            .town-block, .village-card, .stat-card, .table-container { background: #ffffff !important; border: 1px solid #000000 !important; box-shadow: none !important; color: #000000 !important; page-break-inside: avoid; margin-bottom: 8px !important; }
-            .main-header { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000000 !important; padding: 4px 0 !important; }
-            h1, .town-title, .village-title { color: #000000 !important; }
-            .street-item a { color: #000000 !important; text-decoration: none !important; }
-            table.order-table, table.order-table th, table.order-table td { background: #ffffff !important; color: #000000 !important; border: 1px solid #000000 !important; }
+            body * { display: none !important; }
+            body::before {
+                content: "Drukowanie oraz zapis do PDF tego dokumentu są zablokowane.";
+                display: block !important;
+                text-align: center;
+                font-size: 20px;
+                font-weight: bold;
+                color: #0f172a;
+                margin-top: 5rem;
+            }
         }
     </style>
 </head>
@@ -162,7 +173,6 @@
     <div class="top-bar">
         <div class="top-bar-info">Aktywny PIN: <span id="currentPinBadge">---</span></div>
         <div class="top-bar-actions">
-            <button id="btnPrint" class="btn-action btn-print" onclick="window.print()">🖨️ Drukuj</button>
             <button class="btn-action logout-btn" onclick="wyloguj()">🔒 Wyloguj</button>
         </div>
     </div>
@@ -171,10 +181,30 @@
     <div id="reportContainer"></div>
     
     <!-- Izolowana ramka na mapy -->
-    <iframe id="mapFrame" sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-same-origin allow-downloads"></iframe>
+    <iframe id="mapFrame" allow="geolocation; fullscreen" allowfullscreen sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-same-origin allow-downloads"></iframe>
 </div>
 
 <script>
+    // BLOKADA DRUKOWANIA I ZAPISU DO PDF
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            alert("Drukowanie tego dokumentu jest zablokowane.");
+            return false;
+        }
+    });
+    window.print = function() {
+        alert("Drukowanie tego dokumentu jest zablokowane.");
+        return false;
+    };
+    window.addEventListener('beforeprint', function() {
+        document.body.style.visibility = 'hidden';
+    });
+    window.addEventListener('afterprint', function() {
+        document.body.style.visibility = 'visible';
+    });
+
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxMppkJLz3yBZyquq-GDNjqBOz4JNw0g5VroIQEg61PdUqGpv8KjbqS31XljwNpx00S/exec";
     const STORAGE_KEY = "dabu_global_order_pin";
     const MAX_LOCAL_ATTEMPTS = 5;
@@ -306,22 +336,29 @@
                     const wrapper = document.getElementById('mainContent');
                     const report = document.getElementById('reportContainer');
                     const mapFrame = document.getElementById('mapFrame');
-                    const btnPrint = document.getElementById('btnPrint');
 
-                    const isMap = data.content.includes("leaflet") || data.content.includes("folium") || pin.toUpperCase().startsWith("ATV-");
+                    const isMap = data.content.includes("dabu-bundle-2in1")
+                        || data.content.includes("bundle-root")
+                        || data.content.includes("leaflet")
+                        || data.content.includes("folium")
+                        || pin.toUpperCase().startsWith("ATV-");
 
                     if (isMap) {
+                        document.body.classList.add('is-map-view');
                         wrapper.classList.add('map-mode');
+                        wrapper.style.display = 'flex';
+                        report.innerHTML = '';
                         report.style.display = 'none';
                         mapFrame.style.display = 'block';
-                        btnPrint.style.display = 'none';
 
                         mapFrame.srcdoc = data.content;
                     } else {
+                        document.body.classList.remove('is-map-view');
                         wrapper.classList.remove('map-mode');
+                        wrapper.style.display = 'block';
+                        mapFrame.srcdoc = '';
                         mapFrame.style.display = 'none';
                         report.style.display = 'block';
-                        btnPrint.style.display = 'inline-flex';
 
                         report.innerHTML = data.content;
 
