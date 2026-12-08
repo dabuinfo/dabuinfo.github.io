@@ -754,7 +754,7 @@
                     
                     <ul class="strategy-list" style="margin-bottom: 20px;">
                         <li>Wybierz interesujące Cię <b>rejony</b> oraz <b>tygodnie z najbliższych 4 tygodni</b> (do godz. 18:00 zamawiasz terminy od jutra, a po 18:00 od pojutrza, by zdążyć przed poranną zbiórką; harmonogram tygodni przesuwa się automatycznie w czwartek o 18:00 lub w piątek o 18:00 przy zbiórkach w sobotę).</li>
-                        <li>Stawka bazowa: <b><span id="dynamicBaseRateInfo">40 PLN / dzień (w Polsce) lub 10 € / dzień (poza Polską)</span></b>.</li>
+                        <li>Stawka bazowa: <b><span id="dynamicBaseRateInfo">40 PLN / dzień (Raport PRO) lub 60 PLN / dzień (Raport i Mapa)</span></b>.</li>
                         <li>Sąsiadujące rejony łączymy w <b>korytarz wspólny</b> – płacisz tylko raz za dany dzień wyjazdu.</li>
                         <li>Baza zawiera obecnie <b><span id="dynamicRegionCount">...</span> rejonów</b> do wyboru. O rejony aktualnie niedostępne lub spoza bazy możesz zapytać bezpośrednio przez SMS!</li>
                     </ul>
@@ -765,7 +765,7 @@
                     
                     <div class="format-pro-box">
                         <p style="color: #2ecc71; font-weight: 800; margin: 0 0 12px 0; font-size: clamp(1rem, 1.6vw, 1.15rem); text-transform: uppercase;">
-                            📱 Raport Operacyjny PRO lub Interaktywna Mapa GPS
+                            📱 Raport Operacyjny PRO & Interaktywna Mapa GPS
                         </p>
                         <div class="format-pro-grid">
                             <ul class="benefit-list">
@@ -858,7 +858,7 @@
                 <div class="form-header">📄 3. Wybierz wariant pakietu:</div>
                 <div class="extra-options-group" id="formatBox" style="background: rgba(10, 14, 20, 0.45); border: 1px solid rgba(46, 204, 113, 0.35); border-radius: var(--radius-sm); padding: 12px;">
                     <div style="font-size: 0.86rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.4;">
-                        Wybierz <b>Raport PRO</b> (z przełącznikiem motywu ☀️ Jasny / 🌙 Ciemny) <b>albo</b> samą <b>Mapę Online (GPS)</b> w cenie standardowej (każdy wariant zamawiany jest osobno):
+                        Wybierz sam <b>Raport PRO</b> (<span id="formatRateReportInline">40 PLN / dzień</span>) albo pełny pakiet <b>Raport i Mapa</b> (<span id="formatRateComboInline">60 PLN / dzień</span>):
                     </div>
 
                     <div class="report-format-options-grid">
@@ -870,18 +870,18 @@
                                 <span>📑 Raport PRO (☀️ Jasny / 🌙 Ciemny)</span>
                             </div>
                             <div class="format-card-desc">
-                                Jeden interaktywny raport z przełącznikiem motywu Jasny (do druku A4 i w słońcu) / Ciemny (OLED na noc) wewnątrz pliku oraz aktywnymi linkami nawigacji (cena standardowa).
+                                Jeden interaktywny raport z przełącznikiem motywu Jasny (do druku A4 i w słońcu) / Ciemny (OLED na noc) wewnątrz pliku oraz aktywnymi linkami nawigacji (<b id="formatRateReportDesc">40 PLN / dzień</b>).
                             </div>
                         </div>
 
-                        <!-- OPCJA 2: TYLKO MAPA ONLINE (CENA STANDARDOWA) -->
-                        <div class="format-card-radio" onclick="wybierzFormat('Mapa Online', this)">
+                        <!-- OPCJA 2: RAPORT + MAPA ONLINE -->
+                        <div class="format-card-radio" onclick="wybierzFormat('Raport i Mapa', this)">
                             <div class="format-card-header">
-                                <input type="radio" name="reportTheme" value="Mapa Online" style="accent-color: #2ecc71; margin: 0; width: 18px; height: 18px;">
-                                <span style="color: #2ecc71;">📍 Tylko Mapa Online (GPS)</span>
+                                <input type="radio" name="reportTheme" value="Raport i Mapa" style="accent-color: #38bdf8; margin: 0; width: 18px; height: 18px;">
+                                <span style="color: #38bdf8;">🗺️ Raport i Mapa (<span id="formatRateComboBadge">60 PLN / dzień</span>)</span>
                             </div>
                             <div class="format-card-desc">
-                                Interaktywna Mapa GPS z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu – bez pliku raportu (cena standardowa).
+                                Pełny zestaw: <b>Raport PRO (Jasny/Ciemny) + Interaktywna Mapa Online (GPS)</b> z naniesionymi punktami wywozów, podziałem na dni tygodnia i warstwami podkładu (<b id="formatRateComboDesc">60 PLN / dzień</b>).
                             </div>
                         </div>
 
@@ -1193,14 +1193,20 @@
 
     document.addEventListener("DOMContentLoaded", function() {
         var userLangInit = (navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase();
+        var reportRateText = (userLangInit === 'pl') ? '40 PLN / dzień' : '10 € / dzień';
+        var comboRateText = (userLangInit === 'pl') ? '60 PLN / dzień' : '15 € / dzień';
         var baseRateInfoEl = document.getElementById('dynamicBaseRateInfo');
         if (baseRateInfoEl) {
-            if (userLangInit === 'pl') {
-                baseRateInfoEl.textContent = '40 PLN / dzień (pojedynczy rejon oraz korytarz wspólny)';
-            } else {
-                baseRateInfoEl.textContent = '10 € / dzień (pojedynczy rejon oraz korytarz wspólny)';
-            }
+            baseRateInfoEl.textContent = reportRateText + ' (Raport PRO) lub ' + comboRateText + ' (Raport i Mapa)';
         }
+        ['formatRateReportInline', 'formatRateReportDesc'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = reportRateText;
+        });
+        ['formatRateComboInline', 'formatRateComboBadge', 'formatRateComboDesc'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = comboRateText;
+        });
 
         var w = document.getElementById('inpostGeowidget');
         if (w) {
@@ -2343,7 +2349,7 @@
 
         // ========================================================
         // KALKULACJA - STAWKA BAZOWA (40 PLN / 10 EUR)
-        // Z WARIANTEM DWÓCH WERSJI (RAPORT + MAPA)
+        // ORAZ WARIANT RAPORT I MAPA (60 PLN / 15 EUR)
         // ========================================================
         function calculateActiveDaysAndPrice() {
             let selectedRegionNodes = document.querySelectorAll('.region-chk:checked');
@@ -2358,9 +2364,9 @@
 
             let selectedThemeRadio = document.querySelector('input[name="reportTheme"]:checked');
             let selectedThemeVal = selectedThemeRadio ? selectedThemeRadio.value : 'Raport Interaktywny (Jasny/Ciemny)';
-            let isDualFormat = false;
-            let isMapOnly = (selectedThemeVal === 'Mapa Online');
-            let isMapSelected = isMapOnly;
+            let isDualFormat = (selectedThemeVal === 'Raport i Mapa');
+            let isMapOnly = false;
+            let isMapSelected = isDualFormat;
 
             let pickupChk = document.getElementById('pickupOption');
             let isPickup = pickupChk ? pickupChk.checked : false;
@@ -2451,8 +2457,9 @@
             let isSingleCluster = (clusters.length === 1 && selectedRegions.length > 1);
             let czyKorytarzWspolny = (selectedRegions.length > 1);
 
-            // BAZOWA CENA KATALOGOWA ZA 1 DZIEŃ (40 PLN w PL / 10 EUR poza PL)
+            // BAZOWA CENA KATALOGOWA ZA 1 DZIEŃ (Raport PRO: 40 PLN / 10 EUR; Raport i Mapa: 60 PLN / 15 EUR)
             let baseRateStandard = isEuro ? 10.00 : 40.00;
+            let comboRateStandard = isEuro ? 15.00 : 60.00;
 
             // Brak rabatów ilościowych
             let discountPercent = 0;
@@ -2460,10 +2467,9 @@
             // Stawka bazowa za dzień (baza 40 PLN / 10 EUR)
             let reportRateNoMap = Math.round((baseRateStandard * (1 - discountPercent / 100)) * 100) / 100;
 
-            // Dopłata za dwie wersje (Raport + Mapa, mnożnik 2.0)
-            let multiplier = 1.0;
-            let ratePerDay = Math.round((reportRateNoMap * multiplier) * 100) / 100;
-            let regularBaseReference = Math.round((baseRateStandard * multiplier) * 100) / 100;
+            // Stawka za dzień zależna od wariantu (Raport PRO: 40 PLN / 10 EUR, Raport i Mapa: 60 PLN / 15 EUR)
+            let ratePerDay = isDualFormat ? comboRateStandard : reportRateNoMap;
+            let regularBaseReference = isDualFormat ? comboRateStandard : baseRateStandard;
 
             let regularPrice = Math.round((totalDays * regularBaseReference) * 100) / 100;
             let totalPriceNetto = Math.round((totalDays * ratePerDay) * 100) / 100;
@@ -2652,11 +2658,12 @@
 
             var selectedThemeEl = document.querySelector('input[name="reportTheme"]:checked');
             var selectedThemeVal = selectedThemeEl ? selectedThemeEl.value : 'Raport Interaktywny (Jasny/Ciemny)';
+            var isEuroBreak = ((navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase() !== 'pl');
             var variantInfoHtml = '';
-            if (selectedThemeVal === 'Mapa Online') {
-                variantInfoHtml = '📍 Wybrany wariant: <b style="color:#2ecc71;">Tylko Mapa Online (GPS)</b> — <b>cena standardowa</b>';
+            if (selectedThemeVal === 'Raport i Mapa') {
+                variantInfoHtml = '🗺️ Wybrany wariant: <b style="color:#38bdf8;">Raport i Mapa (GPS)</b> — <b>' + (isEuroBreak ? '15 € / dzień' : '60 PLN / dzień') + '</b>';
             } else {
-                variantInfoHtml = '📑 Wybrany wariant: <b style="color:#2ecc71;">Raport PRO (Jasny/Ciemny)</b> — <b>cena standardowa</b>';
+                variantInfoHtml = '📑 Wybrany wariant: <b style="color:#2ecc71;">Raport PRO (Jasny/Ciemny)</b> — <b>' + (isEuroBreak ? '10 € / dzień' : '40 PLN / dzień') + '</b>';
             }
             html += '<div style="margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.85rem; color: #e2e8f0;">' + variantInfoHtml + '</div>';
 
@@ -2743,8 +2750,8 @@
                 }
                 
                 let loyaltyNotice = '';
-                if (calc.isMapOnly) {
-                    loyaltyNotice += ` | <b style="color:#2ecc71;">Wariant: Tylko Mapa Online (cena standardowa)</b>`;
+                if (calc.isDualFormat) {
+                    loyaltyNotice += ` | <b style="color:#38bdf8;">Wariant: Raport i Mapa (${calc.ratePerDay.toFixed(0)} ${calc.currency}/dzień)</b>`;
                 }
                 if (window.aktualnaProwizjaPayPal && window.aktualnaProwizjaPayPal > 0) {
                     let curr = (typeof currentCurrency !== 'undefined') ? currentCurrency : 'PLN';
@@ -3199,7 +3206,7 @@
                 totalDays: calc.totalDays,
                 paymentMethod: selectedPaymentMethod ? selectedPaymentMethod.value : "Nie wybrano",
                 reportTheme: selectedThemeVal,
-                mapAddon: (selectedThemeVal === 'Mapa Online'),
+                mapAddon: (selectedThemeVal === 'Raport i Mapa'),
                 paypalFee: (window.aktualnaProwizjaPayPal || 0),
                 regions: Array.from(wR).map(cb => cb.value.trim()),
                 weeks: Array.from(wT).map(cb => cb.value.trim()),
