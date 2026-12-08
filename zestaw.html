@@ -754,8 +754,8 @@
                     
                     <ul class="strategy-list" style="margin-bottom: 20px;">
                         <li>Wybierz interesujące Cię <b>rejony</b> oraz <b>tygodnie z najbliższych 4 tygodni</b> (do godz. 18:00 zamawiasz terminy od jutra, a po 18:00 od pojutrza, by zdążyć przed poranną zbiórką; harmonogram tygodni przesuwa się automatycznie w czwartek o 18:00 lub w piątek o 18:00 przy zbiórkach w sobotę).</li>
-                        <li>Stawka bazowa: <b><span id="dynamicBaseRateInfo">40 PLN / dzień (Raport PRO) lub 60 PLN / dzień (Raport i Mapa)</span></b>.</li>
-                        <li>Sąsiadujące rejony łączymy w <b>korytarz wspólny</b> – płacisz tylko raz za dany dzień wyjazdu.</li>
+                        <li>Stawka bazowa: <b><span id="dynamicBaseRateInfo">40 PLN / dzień (w Polsce) lub 10 € / dzień (poza Polską)</span></b>.</li>
+                        <li>Sąsiadujące rejony łączymy w <b>korytarz wspólny</b> – płacisz tylko raz za dany dzień wyjazdu <i>(dotyczy wariantu Raport PRO; w wariancie z Mapą Online każdy rejon liczony jest osobno)</i>.</li>
                         <li>Baza zawiera obecnie <b><span id="dynamicRegionCount">...</span> rejonów</b> do wyboru. O rejony aktualnie niedostępne lub spoza bazy możesz zapytać bezpośrednio przez SMS!</li>
                     </ul>
 
@@ -858,7 +858,7 @@
                 <div class="form-header">📄 3. Wybierz wariant pakietu:</div>
                 <div class="extra-options-group" id="formatBox" style="background: rgba(10, 14, 20, 0.45); border: 1px solid rgba(46, 204, 113, 0.35); border-radius: var(--radius-sm); padding: 12px;">
                     <div style="font-size: 0.86rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.4;">
-                        Wybierz sam <b>Raport PRO</b> (<span id="formatRateReportInline">40 PLN / dzień</span>) albo pełny pakiet <b>Raport i Mapa</b> (<span id="formatRateComboInline">60 PLN / dzień</span>):
+                        Wybierz sam <b>Raport PRO</b> (<span id="formatRateReportInline">40 PLN / dzień</span>, z korytarzami) albo pakiet <b>Raport PRO i Mapa Online</b> (<span id="formatRateComboInline">40 PLN / dzień</span>, bez korytarzy):
                     </div>
 
                     <div class="report-format-options-grid">
@@ -881,7 +881,7 @@
                                 <span style="color: #38bdf8;">🗺️ Raport PRO i Mapa Online</span>
                             </div>
                             <div class="format-card-desc">
-                                Pełny zestaw: <b>Raport PRO (Jasny/Ciemny) + Interaktywna Mapa Online (GPS)</b> z narysowanymi ulicami lub pinami na mapie, podziałem na dni tygodnia i warstwami podkładu (<b id="formatRateComboDesc">60 PLN / dzień</b>).
+                                Pełny zestaw: <b>Raport PRO (Jasny/Ciemny) + Interaktywna Mapa Online (GPS)</b> z narysowanymi ulicami lub pinami na mapie, podziałem na dni tygodnia i warstwami podkładu (<b id="formatRateComboDesc">40 PLN / dzień</b> • bez łączenia w korytarze wspólne).
                             </div>
                         </div>
 
@@ -1194,10 +1194,10 @@
     document.addEventListener("DOMContentLoaded", function() {
         var userLangInit = (navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase();
         var reportRateText = (userLangInit === 'pl') ? '40 PLN / dzień' : '10 € / dzień';
-        var comboRateText = (userLangInit === 'pl') ? '60 PLN / dzień' : '15 € / dzień';
+        var comboRateText = reportRateText;
         var baseRateInfoEl = document.getElementById('dynamicBaseRateInfo');
         if (baseRateInfoEl) {
-            baseRateInfoEl.textContent = reportRateText + ' (Raport PRO) lub ' + comboRateText + ' (Raport i Mapa)';
+            baseRateInfoEl.textContent = reportRateText + ' (Raport PRO z korytarzami lub Raport PRO i Mapa Online — bez korytarzy)';
         }
         ['formatRateReportInline', 'formatRateReportDesc'].forEach(function(id) {
             var el = document.getElementById(id);
@@ -2129,6 +2129,9 @@
         function renderNeighborClusterSuggestions() {
             document.querySelectorAll('.cluster-suggestion-box').forEach(el => el.remove());
 
+            let selectedThemeRadio = document.querySelector('input[name="reportTheme"]:checked');
+            if (selectedThemeRadio && selectedThemeRadio.value === 'Raport i Mapa') return;
+
             let checkedBoxes = Array.from(document.querySelectorAll('.region-chk:checked'));
             if (checkedBoxes.length === 0) return;
 
@@ -2349,7 +2352,7 @@
 
         // ========================================================
         // KALKULACJA - STAWKA BAZOWA (40 PLN / 10 EUR)
-        // ORAZ WARIANT RAPORT I MAPA (60 PLN / 15 EUR)
+        // ORAZ WARIANT RAPORT PRO I MAPA ONLINE (40 PLN / 10 EUR, BEZ KORYTARZY)
         // ========================================================
         function calculateActiveDaysAndPrice() {
             let selectedRegionNodes = document.querySelectorAll('.region-chk:checked');
@@ -2421,26 +2424,30 @@
             let unassigned = Object.keys(regionDatesMap);
             let clusters = [];
 
-            while (unassigned.length > 0) {
-                let seed = unassigned.shift();
-                let currentCluster = [seed];
+            if (isDualFormat) {
+                clusters = unassigned.map(rKey => [rKey]);
+            } else {
+                while (unassigned.length > 0) {
+                    let seed = unassigned.shift();
+                    let currentCluster = [seed];
 
-                let changed = true;
-                while (changed) {
-                    changed = false;
-                    for (let i = 0; i < unassigned.length; i++) {
-                        let candidate = unassigned[i];
-                        let canJoin = currentCluster.some(inCluster => areRegionsNeighbors(inCluster, candidate));
+                    let changed = true;
+                    while (changed) {
+                        changed = false;
+                        for (let i = 0; i < unassigned.length; i++) {
+                            let candidate = unassigned[i];
+                            let canJoin = currentCluster.some(inCluster => areRegionsNeighbors(inCluster, candidate));
 
-                        if (canJoin) {
-                            currentCluster.push(candidate);
-                            unassigned.splice(i, 1);
-                            changed = true;
-                            break;
+                            if (canJoin) {
+                                currentCluster.push(candidate);
+                                unassigned.splice(i, 1);
+                                changed = true;
+                                break;
+                            }
                         }
                     }
+                    clusters.push(currentCluster);
                 }
-                clusters.push(currentCluster);
             }
 
             let billableDaysTotal = 0;
@@ -2454,12 +2461,12 @@
             });
 
             let totalDays = billableDaysTotal;
-            let isSingleCluster = (clusters.length === 1 && selectedRegions.length > 1);
-            let czyKorytarzWspolny = (selectedRegions.length > 1);
+            let isSingleCluster = (!isDualFormat && clusters.length === 1 && selectedRegions.length > 1);
+            let czyKorytarzWspolny = (!isDualFormat && selectedRegions.length > 1);
 
-            // BAZOWA CENA KATALOGOWA ZA 1 DZIEŃ (Raport PRO: 40 PLN / 10 EUR; Raport i Mapa: 60 PLN / 15 EUR)
+            // BAZOWA CENA KATALOGOWA ZA 1 DZIEŃ (Raport PRO oraz Raport PRO i Mapa Online: 40 PLN / 10 EUR)
             let baseRateStandard = isEuro ? 10.00 : 40.00;
-            let comboRateStandard = isEuro ? 15.00 : 60.00;
+            let comboRateStandard = baseRateStandard;
 
             // Brak rabatów ilościowych
             let discountPercent = 0;
@@ -2467,7 +2474,7 @@
             // Stawka bazowa za dzień (baza 40 PLN / 10 EUR)
             let reportRateNoMap = Math.round((baseRateStandard * (1 - discountPercent / 100)) * 100) / 100;
 
-            // Stawka za dzień zależna od wariantu (Raport PRO: 40 PLN / 10 EUR, Raport i Mapa: 60 PLN / 15 EUR)
+            // Stawka za dzień zależna od wariantu (40 PLN / 10 EUR)
             let ratePerDay = isDualFormat ? comboRateStandard : reportRateNoMap;
             let regularBaseReference = isDualFormat ? comboRateStandard : baseRateStandard;
 
@@ -2661,7 +2668,7 @@
             var isEuroBreak = ((navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase() !== 'pl');
             var variantInfoHtml = '';
             if (selectedThemeVal === 'Raport i Mapa') {
-                variantInfoHtml = '🗺️ Wybrany wariant: <b style="color:#38bdf8;">Raport i Mapa (GPS)</b> — <b>' + (isEuroBreak ? '15 € / dzień' : '60 PLN / dzień') + '</b>';
+                variantInfoHtml = '🗺️ Wybrany wariant: <b style="color:#38bdf8;">Raport PRO i Mapa Online (GPS)</b> — <b>' + (isEuroBreak ? '10 € / dzień' : '40 PLN / dzień') + '</b> (bez korytarzy)';
             } else {
                 variantInfoHtml = '📑 Wybrany wariant: <b style="color:#2ecc71;">Raport PRO (Jasny/Ciemny)</b> — <b>' + (isEuroBreak ? '10 € / dzień' : '40 PLN / dzień') + '</b>';
             }
@@ -2741,7 +2748,9 @@
                 let extraNotice = hasMixedSpecial ? ' + Wycena indyw.' : '';
                 
                 let clusterInfoText = '';
-                if (calc.isSingleCluster) {
+                if (calc.isDualFormat && calc.clustersCount > 1) {
+                    clusterInfoText = ` (${calc.totalDays} DNI | ${calc.clustersCount} REJONY OSOBNO${extraNotice})`;
+                } else if (calc.isSingleCluster) {
                     clusterInfoText = ` (${calc.totalDays} DNI W TRASIE | KORYTARZ WSPÓLNY${extraNotice})`;
                 } else if (calc.clustersCount > 1) {
                     clusterInfoText = ` (${calc.totalDays} DNI RAPORTOWYCH | ${calc.clustersCount} OSOBNE TRASY${extraNotice})`;
@@ -2771,7 +2780,9 @@
                     if (svgPriceSub) svgPriceSub.textContent = `${calc.totalPrice.toFixed(2)} ${calc.currency}${extraNotice}`;
                     if (configPrice) configPrice.textContent = `${calc.totalPrice.toFixed(2)} ${calc.currency}${extraNotice}`;
                     if (configSubtitle) {
-                        if (calc.clustersCount > 1) {
+                        if (calc.isDualFormat && calc.clustersCount > 1) {
+                            configSubtitle.innerHTML = `Wariant z Mapą Online — każdy z ${calc.clustersCount} wybranych rejonów liczony jest osobno (bez korytarzy). Łącznie dni: <b style="color:#2ecc71;">${calc.totalDays}</b>${loyaltyNotice}`;
+                        } else if (calc.clustersCount > 1) {
                             configSubtitle.innerHTML = `Wybrano rejony z różnych obszarów (${calc.clustersCount} osobne trasy). Łączna pula dni raportowych do opracowania: <b style="color:#2ecc71;">${calc.totalDays}</b>${loyaltyNotice}`;
                         } else if (calc.savings > 0) {
                             configSubtitle.innerHTML = `Oszczędzasz <b style="color:#2ecc71;">${calc.savings.toFixed(2)} ${calc.currency}</b> (Dni w trasie: ${calc.totalDays} | Pula zbiórek: ${calc.totalRegionDaysSum})${loyaltyNotice}`;
