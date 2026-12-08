@@ -627,6 +627,20 @@
             </div>
 
             <div>
+                <label class="field-label" for="reportLanguage2027">🌐 Język przygotowania raportu rocznego:</label>
+                <select id="reportLanguage2027" class="email-field-input notranslate" translate="no">
+                    <option value="pl">🇵🇱 Polski</option>
+                    <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
+                    <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
+                    <option value="cs">🇨🇿 Czeski (Čeština)</option>
+                    <option value="hu">🇭🇺 Węgierski (Magyar)</option>
+                    <option value="ro">🇷🇴 Rumuński (Română)</option>
+                    <option value="bs">🇧🇦 Bośniacki (Bosanski)</option>
+                    <option value="uk">🇺🇦 Ukraiński (Українська)</option>
+                </select>
+            </div>
+
+            <div>
                 <label class="field-label">Twój adres e-mail (do przesłania kodu PIN oraz indywidualnej wyceny):</label>
                 <input type="email" id="clientEmailInput" class="email-field-input" placeholder="Wpisz swój adres e-mail..." required>
             </div>
@@ -790,6 +804,24 @@
         const cardFormatReport = document.getElementById('cardFormatReport');
         const proposedRateInput = document.getElementById('clientProposedRateInput');
         const emailInput = document.getElementById('clientEmailInput');
+        const reportLang2027Select = document.getElementById('reportLanguage2027');
+        if (reportLang2027Select) {
+            let defLang2027 = 'pl';
+            if (userLang === 'de' || userLang === 'sk' || userLang === 'cs' || userLang === 'hu' || userLang === 'ro' || userLang === 'pl') {
+                defLang2027 = userLang;
+            } else if (userLang === 'bs' || userLang === 'hr' || userLang === 'sr') {
+                defLang2027 = 'bs';
+            } else if (userLang === 'uk' || userLang === 'ru' || userLang === 'be') {
+                defLang2027 = 'uk';
+            }
+            reportLang2027Select.value = defLang2027;
+        }
+        function getReportLang2027Label() {
+            if (reportLang2027Select && reportLang2027Select.selectedIndex >= 0) {
+                return reportLang2027Select.options[reportLang2027Select.selectedIndex].text;
+            }
+            return '🇵🇱 Polski';
+        }
         const phoneInput = document.getElementById('clientPhoneInput');
         const pinBox = document.getElementById('pinStepBox');
         const pinInput = document.getElementById('pinInput');
@@ -1096,6 +1128,7 @@
             const lines = [
                 `Dzień dobry, proszę o wycenę Abonamentu Rocznego ${selectedYear} [#${orderId}].`,
                 `Format: ${currentFormat}`,
+                `Język raportu: ${getReportLang2027Label()}`,
                 `Wybrane rejony (${regionsArr.length}, łącznie ${calculatedDays} dni): ${regionsDesc}`
             ];
 
@@ -1136,6 +1169,7 @@
             const regionsWithDaysArr = regionsArr.map(r => `${r} (${getDaysForRegion(r)} dni)`);
             const msgText = buildOwnerQuoteMessage(orderId, regionsArr, propCalc, clientEmail, clientPhone);
 
+            const reportLangLabel = getReportLang2027Label();
             const bgPayload = {
                 akcja: 'zapisz_zamowienie',
                 orderId: orderId,
@@ -1143,6 +1177,7 @@
                 clientId: clientPhone || clientEmail || 'Brak',
                 channel: channel,
                 format: currentFormat,
+                reportLanguage: reportLangLabel,
                 mapAddon: false,
                 paymentMethod: currentPayment,
                 year: selectedYear,
@@ -1154,7 +1189,7 @@
                 proposedRatePerDay: propCalc.proposedRateStr,
                 proposedTotal: propCalc.proposedTotalStr,
                 currency: currencyCode,
-                rawSummary: `Zapytanie 2027 (${channel.toUpperCase()}, DO WYCENY) | Format: ${currentFormat} | Okres: ${okresOpis} (${calculatedDays} dni) | ${propCalc.calcSummaryLine}${propCalc.perRegionBreakdown.length > 1 ? ' | Rozbicie: ' + propCalc.perRegionBreakdown.join('; ') : ''} | Płatność: ${currentPayment} | Tel: ${clientPhone || 'Brak'} | Rejony: ${regionsWithDaysArr.join(', ')}`
+                rawSummary: `Zapytanie 2027 (${channel.toUpperCase()}, DO WYCENY) | Format: ${currentFormat} | Język raportu: ${reportLangLabel} | Okres: ${okresOpis} (${calculatedDays} dni) | ${propCalc.calcSummaryLine}${propCalc.perRegionBreakdown.length > 1 ? ' | Rozbicie: ' + propCalc.perRegionBreakdown.join('; ') : ''} | Płatność: ${currentPayment} | Tel: ${clientPhone || 'Brak'} | Rejony: ${regionsWithDaysArr.join(', ')}`
             };
 
             try {
@@ -1255,6 +1290,7 @@
                 submitBtn.disabled = true;
                 submitBtn.textContent = "⏳ Wysyłanie zapytania do wyceny...";
 
+                const reportLangLabel = getReportLang2027Label();
                 const payload = {
                     akcja: 'zapisz_zamowienie',
                     orderId: orderId,
@@ -1262,6 +1298,7 @@
                     clientId: clientPhone,
                     pin: pinVal,
                     format: currentFormat,
+                    reportLanguage: reportLangLabel,
                     mapAddon: false,
                     plan: 'year',
                     paymentMethod: currentPayment,
@@ -1276,7 +1313,7 @@
                     proposedRatePerDay: propCalc.proposedRateStr,
                     proposedTotal: propCalc.proposedTotalStr,
                     currency: currencyCode,
-                    rawSummary: `Zapytanie o wycenę roczną ${selectedYear} (DO WYCENY). Format: ${currentFormat}. Okres: ${okresOpis} (łącznie ${calculatedDays} dni). ${propCalc.calcSummaryLine}.${propCalc.perRegionBreakdown.length > 1 ? ' Rozbicie wg propozycji: ' + propCalc.perRegionBreakdown.join('; ') + '.' : ''} Preferowana płatność: ${currentPayment}. Tel: ${clientPhone}. Rejony: ${regionsWithDaysArr.join(', ')}`
+                    rawSummary: `Zapytanie o wycenę roczną ${selectedYear} (DO WYCENY). Format: ${currentFormat}. Język raportu: ${reportLangLabel}. Okres: ${okresOpis} (łącznie ${calculatedDays} dni). ${propCalc.calcSummaryLine}.${propCalc.perRegionBreakdown.length > 1 ? ' Rozbicie wg propozycji: ' + propCalc.perRegionBreakdown.join('; ') + '.' : ''} Preferowana płatność: ${currentPayment}. Tel: ${clientPhone}. Rejony: ${regionsWithDaysArr.join(', ')}`
                 };
 
                 try {

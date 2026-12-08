@@ -886,6 +886,20 @@
                         </div>
 
                     </div>
+
+                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.14);">
+                        <label for="reportLanguageSelect" style="display: block; color: #93c5fd; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">🌐 Język przygotowania zestawienia / mapy:</label>
+                        <select id="reportLanguageSelect" class="client-input notranslate" translate="no" style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
+                            <option value="pl">🇵🇱 Polski</option>
+                            <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
+                            <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
+                            <option value="cs">🇨🇿 Czeski (Čeština)</option>
+                            <option value="hu">🇭🇺 Węgierski (Magyar)</option>
+                            <option value="ro">🇷🇴 Rumuński (Română)</option>
+                            <option value="bs">🇧🇦 Bośniacki (Bosanski)</option>
+                            <option value="uk">🇺🇦 Ukraiński (Українська)</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- KROK 4: OPCJE DODATKOWE (KOMPAKTOWE) -->
@@ -1207,6 +1221,19 @@
             var el = document.getElementById(id);
             if (el) el.textContent = comboRateText;
         });
+
+        var reportLangSelInit = document.getElementById('reportLanguageSelect');
+        if (reportLangSelInit) {
+            var defReportLang = 'pl';
+            if (userLangInit === 'de' || userLangInit === 'sk' || userLangInit === 'cs' || userLangInit === 'hu' || userLangInit === 'ro' || userLangInit === 'pl') {
+                defReportLang = userLangInit;
+            } else if (userLangInit === 'bs' || userLangInit === 'hr' || userLangInit === 'sr') {
+                defReportLang = 'bs';
+            } else if (userLangInit === 'uk' || userLangInit === 'ru' || userLangInit === 'be') {
+                defReportLang = 'uk';
+            }
+            reportLangSelInit.value = defReportLang;
+        }
 
         var w = document.getElementById('inpostGeowidget');
         if (w) {
@@ -2672,6 +2699,9 @@
             } else {
                 variantInfoHtml = '📑 Wybrany wariant: <b style="color:#2ecc71;">Raport PRO (Jasny/Ciemny)</b> — <b>' + (isEuroBreak ? '10 € / dzień' : '40 PLN / dzień') + '</b>';
             }
+            var reportLangSelLive = document.getElementById('reportLanguageSelect');
+            var reportLangLiveText = (reportLangSelLive && reportLangSelLive.selectedIndex >= 0) ? reportLangSelLive.options[reportLangSelLive.selectedIndex].text : '🇵🇱 Polski';
+            variantInfoHtml += ' | 🌐 Język: <b style="color:#f8fafc;">' + reportLangLiveText + '</b>';
             html += '<div style="margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.85rem; color: #e2e8f0;">' + variantInfoHtml + '</div>';
 
             details.innerHTML = html;
@@ -3053,7 +3083,7 @@
         });
 
         document.querySelector('#formContent').addEventListener('change', function(e) {
-            if(e.target && (e.target.classList.contains('region-chk') || e.target.classList.contains('week-chk') || e.target.id === 'schrottOption' || e.target.id === 'dhlOption' || e.target.id === 'pickupOption' || e.target.id === 'regularCustomerOption' || e.target.name === 'reportTheme' || e.target.name === 'payment' || e.target.name === 'orderChannel')) {
+            if(e.target && (e.target.classList.contains('region-chk') || e.target.classList.contains('week-chk') || e.target.id === 'schrottOption' || e.target.id === 'dhlOption' || e.target.id === 'pickupOption' || e.target.id === 'regularCustomerOption' || e.target.id === 'reportLanguageSelect' || e.target.name === 'reportTheme' || e.target.name === 'payment' || e.target.name === 'orderChannel')) {
                 if (e.target.id === 'pickupOption') {
                     var cashRadio = document.querySelector('input[name="payment"][value="GOTÓWKA PRZY ODBIORZE"]');
                     if (e.target.checked && cashRadio) {
@@ -3121,6 +3151,8 @@
             var regularProof = document.getElementById('regularClientIdInput')?.value.trim();
             var selectedThemeEl = document.querySelector('input[name="reportTheme"]:checked');
             var selectedThemeVal = selectedThemeEl ? selectedThemeEl.value : "Light Mode";
+            var reportLangSelSubmit = document.getElementById('reportLanguageSelect');
+            var reportLangLabel = (reportLangSelSubmit && reportLangSelSubmit.selectedIndex >= 0) ? reportLangSelSubmit.options[reportLangSelSubmit.selectedIndex].text : "🇵🇱 Polski";
             var selectedPaymentMethod = document.querySelector('input[name="payment"]:checked');
 
             var isShippingChecked = document.getElementById('dhlOption')?.checked || false;
@@ -3159,6 +3191,7 @@
                 "Rejony (" + wR.length + "): " + rejonyListaTekst + "\n" +
                 "Tygodnie: " + (tygodnieListaTekst || "Zastrzeżone/Brak") + "\n" +
                 "Format: " + selectedThemeVal + "\n" +
+                "Język zestawienia: " + reportLangLabel + "\n" +
                 "Dostawa: " + dostawaTekst + "\n" +
                 "Płatność: " + platnoscTekst;
 
@@ -3217,6 +3250,7 @@
                 totalDays: calc.totalDays,
                 paymentMethod: selectedPaymentMethod ? selectedPaymentMethod.value : "Nie wybrano",
                 reportTheme: selectedThemeVal,
+                reportLanguage: reportLangLabel,
                 mapAddon: (selectedThemeVal === 'Raport i Mapa'),
                 paypalFee: (window.aktualnaProwizjaPayPal || 0),
                 regions: Array.from(wR).map(cb => cb.value.trim()),
@@ -3226,7 +3260,7 @@
                 deliveryMethod: dostawaTekst,
                 carrier: isShippingChecked ? selectedCarrier : "",
                 paczkomat: isShippingChecked ? paczkomatVal : "",
-                rawSummary: "Automatyczny zapis ze strony www (" + selectedOrderChannel.toUpperCase() + ") | Dostawa: " + dostawaTekst
+                rawSummary: "Automatyczny zapis ze strony www (" + selectedOrderChannel.toUpperCase() + ") | Język zestawienia: " + reportLangLabel + " | Dostawa: " + dostawaTekst
             };
 
             fetch(apiURL, {

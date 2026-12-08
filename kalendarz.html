@@ -710,44 +710,78 @@
         border: 1px solid #333;
     }
 
-    /* Opcja mapy w koszyku */
-    .cart-map-addon-box {
-        background: rgba(15, 23, 42, 0.75);
-        border: 1px solid rgba(56, 189, 248, 0.35);
+    /* Wybór wariantu pakietu w koszyku (Raport PRO vs Raport PRO i Mapa Online) */
+    .cal-format-box {
+        background: rgba(10, 14, 20, 0.55);
+        border: 1px solid rgba(46, 204, 113, 0.32);
         border-radius: 8px;
-        padding: 12px 14px;
-        transition: all 0.2s ease;
+        padding: 10px 12px;
+        width: 100%;
+        box-sizing: border-box;
     }
-    .cart-map-addon-box.is-checked {
-        background: rgba(46, 204, 113, 0.12);
-        border-color: #2ecc71;
+    .cal-format-heading {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #cbd5e1;
+        margin-bottom: 8px;
     }
-    .cart-map-addon-label {
+    .cal-format-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .cal-format-card {
         display: flex;
         align-items: flex-start;
-        gap: 11px;
+        gap: 9px;
+        background: #141c27;
+        border: 1.5px solid #2c3b4f;
+        border-radius: 8px;
+        padding: 9px 11px;
         cursor: pointer;
-        margin: 0;
+        transition: all 0.16s ease;
+        text-align: left;
     }
-    .cart-map-addon-label input[type="checkbox"] {
-        width: 20px;
-        height: 20px;
-        margin-top: 2px;
+    .cal-format-card:hover {
+        border-color: #2ecc71;
+        background: #182431;
+    }
+    .cal-format-card.is-active {
+        background: rgba(46, 204, 113, 0.14);
+        border-color: #2ecc71;
+        box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.35);
+    }
+    .cal-format-card.is-map.is-active {
+        background: rgba(56, 189, 248, 0.14);
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+    .cal-format-card input[type="radio"] {
+        margin: 2px 0 0 0;
+        width: 17px;
+        height: 17px;
         accent-color: #2ecc71;
-        cursor: pointer;
         flex-shrink: 0;
+        cursor: pointer;
     }
-    .cart-map-addon-title {
-        font-size: 0.9rem;
-        font-weight: 700;
+    .cal-format-card.is-map input[type="radio"] {
+        accent-color: #38bdf8;
+    }
+    .cal-format-title {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 800;
         color: #f8fafc;
-        display: block;
+        line-height: 1.25;
     }
-    .cart-map-addon-desc {
-        font-size: 0.79rem;
-        color: #94a3b8;
+    .cal-format-card.is-map .cal-format-title {
+        color: #38bdf8;
+    }
+    .cal-format-desc {
         display: block;
-        margin-top: 2px;
+        font-size: 0.76rem;
+        color: #94a3b8;
+        margin-top: 3px;
         line-height: 1.35;
     }
 
@@ -1058,6 +1092,7 @@
 
         .cart-info { text-align: left; font-size: 0.92rem; }
         .cart-client-fields { grid-template-columns: 1fr 1fr; }
+        .cal-format-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 </style>
 </head>
@@ -1124,15 +1159,38 @@
                     </div>
                 </div>
 
-                <!-- OPCJA DODATKOWA W KOSZYKU: MAPA Z NANIESIONYMI ADRESAMI -->
-                <div class="cart-map-addon-box" id="calMapAddonBox">
-                    <label class="cart-map-addon-label" for="calMapAddonCheckbox">
-                        <input type="checkbox" id="calMapAddonCheckbox" />
-                        <div>
-                            <span class="cart-map-addon-title" id="calMapAddonTitle">🗺️ Przygotowanie mapy z naniesionymi adresami</span>
-                            <span class="cart-map-addon-desc" id="calMapAddonDesc">Interaktywna mapa online z naniesionymi punktami odbioru, podziałem na dni tygodnia oraz warstwami nawigacyjnymi.</span>
-                        </div>
-                    </label>
+                <!-- WYBÓR WARIANTU PAKIETU: RAPORT PRO VS RAPORT PRO I MAPA ONLINE -->
+                <div class="cal-format-box" id="calFormatBox">
+                    <div class="cal-format-heading" id="calFormatHeading">📄 Wybierz wariant pakietu:</div>
+                    <div class="cal-format-grid">
+                        <label class="cal-format-card is-active" id="calFormatCardReport">
+                            <input type="radio" name="calReportFormat" value="Raport Interaktywny (Jasny/Ciemny)" checked />
+                            <div>
+                                <span class="cal-format-title" id="calFormatTitleReport">📑 Raport PRO (☀️ Jasny / 🌙 Ciemny)</span>
+                                <span class="cal-format-desc" id="calFormatDescReport">Interaktywny raport z linkami GPS (40 PLN / dzień • z łączeniem w korytarze)</span>
+                            </div>
+                        </label>
+                        <label class="cal-format-card is-map" id="calFormatCardMap">
+                            <input type="radio" name="calReportFormat" value="Raport i Mapa" />
+                            <div>
+                                <span class="cal-format-title" id="calFormatTitleMap">🗺️ Raport PRO i Mapa Online</span>
+                                <span class="cal-format-desc" id="calFormatDescMap">Raport PRO + mapa z narysowanymi ulicami lub pinami (40 PLN / dzień • bez korytarzy)</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div style="margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(255, 255, 255, 0.12);">
+                        <label for="calReportLanguageSelect" id="calReportLangLabel" style="display: block; font-size: 0.8rem; font-weight: 700; color: #93c5fd; margin-bottom: 5px;">🌐 Język przygotowania zestawienia / mapy:</label>
+                        <select id="calReportLanguageSelect" class="cart-client-input notranslate" translate="no" style="padding: 8px 10px; font-size: 0.86rem;">
+                            <option value="pl">🇵🇱 Polski</option>
+                            <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
+                            <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
+                            <option value="cs">🇨🇿 Czeski (Čeština)</option>
+                            <option value="hu">🇭🇺 Węgierski (Magyar)</option>
+                            <option value="ro">🇷🇴 Rumuński (Română)</option>
+                            <option value="bs">🇧🇦 Bośniacki (Bosanski)</option>
+                            <option value="uk">🇺🇦 Ukraiński (Українська)</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- STREFA VIP / STAŁEGO KLIENTA / KOD RABATOWY -->
@@ -2029,8 +2087,51 @@
             const cartTotalEl = document.getElementById('cart-total');
             const cartFeeNoteEl = document.getElementById('cart-fee-note');
             const submitBtn = document.getElementById('cart-submit-btn');
-            const mapAddonCheckbox = document.getElementById('calMapAddonCheckbox');
-            const mapAddonBox = document.getElementById('calMapAddonBox');
+            const calFormatCardReport = document.getElementById('calFormatCardReport');
+            const calFormatCardMap = document.getElementById('calFormatCardMap');
+            const isCalMapSelected = () => document.querySelector('input[name="calReportFormat"]:checked')?.value === 'Raport i Mapa';
+            const calReportLangSel = document.getElementById('calReportLanguageSelect');
+            if (calReportLangSel) {
+                let defCalLang = 'pl';
+                if (userLang === 'de' || userLang === 'sk' || userLang === 'cs' || userLang === 'hu' || userLang === 'ro' || userLang === 'pl') {
+                    defCalLang = userLang;
+                } else if (userLang === 'bs' || userLang === 'hr' || userLang === 'sr') {
+                    defCalLang = 'bs';
+                } else if (userLang === 'uk' || userLang === 'ru' || userLang === 'be') {
+                    defCalLang = 'uk';
+                }
+                calReportLangSel.value = defCalLang;
+            }
+            const getCalReportLangLabel = () => {
+                if (calReportLangSel && calReportLangSel.selectedIndex >= 0) {
+                    return calReportLangSel.options[calReportLangSel.selectedIndex].text;
+                }
+                return '🇵🇱 Polski';
+            };
+
+            if (!isPolish) {
+                const fHeading = document.getElementById('calFormatHeading');
+                const fTitleReport = document.getElementById('calFormatTitleReport');
+                const fDescReport = document.getElementById('calFormatDescReport');
+                const fTitleMap = document.getElementById('calFormatTitleMap');
+                const fDescMap = document.getElementById('calFormatDescMap');
+                const fLangLabel = document.getElementById('calReportLangLabel');
+                if (userLang === 'de') {
+                    if (fHeading) fHeading.textContent = '📄 Paketvariante wählen:';
+                    if (fTitleReport) fTitleReport.textContent = '📑 Bericht PRO (☀️ Hell / 🌙 Dunkel)';
+                    if (fDescReport) fDescReport.textContent = 'Interaktiver Bericht mit GPS-Links (10 € / Tag • inkl. Korridore)';
+                    if (fTitleMap) fTitleMap.textContent = '🗺️ Bericht PRO & Online-Karte';
+                    if (fDescMap) fDescMap.textContent = 'Bericht PRO + Karte mit gezeichneten Straßen oder Pins (10 € / Tag • ohne Korridore)';
+                    if (fLangLabel) fLangLabel.textContent = '🌐 Sprache der Zusammenfassung / Karte:';
+                } else {
+                    if (fHeading) fHeading.textContent = '📄 Select package variant:';
+                    if (fTitleReport) fTitleReport.textContent = '📑 PRO Report (☀️ Light / 🌙 Dark)';
+                    if (fDescReport) fDescReport.textContent = 'Interactive report with GPS links (10 € / day • with shared corridors)';
+                    if (fTitleMap) fTitleMap.textContent = '🗺️ PRO Report & Online Map';
+                    if (fDescMap) fDescMap.textContent = 'PRO report + map with drawn streets or pins (10 € / day • without corridors)';
+                    if (fLangLabel) fLangLabel.textContent = '🌐 Report / map language:';
+                }
+            }
 
             // =========================================================================
             // OBSŁUGA STREFY VIP / KODÓW RABATOWYCH STAŁEGO KLIENTA
@@ -2176,6 +2277,7 @@
                 const neighborMatches = [];
                 const sameLandMatches = [];
 
+                const mapSelected = isCalMapSelected();
                 allNextWeekEntries.forEach(entry => {
                     const rKey = cleanNameForCompare(entry.region);
                     if (rKey === targetKey) {
@@ -2183,12 +2285,12 @@
                             ...entry,
                             matchType: 'same_region'
                         });
-                    } else if (neighborKeys.includes(rKey)) {
+                    } else if (!mapSelected && neighborKeys.includes(rKey)) {
                         neighborMatches.push({
                             ...entry,
                             matchType: 'neighbor'
                         });
-                    } else if (targetLandName && entry.land && cleanNameForCompare(entry.land) === cleanNameForCompare(targetLandName)) {
+                    } else if (!mapSelected && targetLandName && entry.land && cleanNameForCompare(entry.land) === cleanNameForCompare(targetLandName)) {
                         sameLandMatches.push({
                             ...entry,
                             matchType: 'same_land'
@@ -2215,6 +2317,7 @@
             // WYSZUKIWANIE PROPOZYCJI W OKOLICY (BIEŻĄCY DZIEŃ + KOLEJNY WIDOCZNY TYDZIEŃ)
             // =========================================================================
             function buildSameDayNearbyProposals(targetRegionName, targetLandName) {
+                if (isCalMapSelected()) return [];
                 const targetKey = cleanNameForCompare(targetRegionName);
                 const neighborKeys = getNeighborKeysForRegion(targetRegionName);
                 const proposals = [];
@@ -2394,14 +2497,17 @@
                 });
             }
 
-            if (mapAddonCheckbox) {
-                mapAddonCheckbox.addEventListener('change', function() {
-                    if (mapAddonBox) {
-                        mapAddonBox.classList.toggle('is-checked', this.checked);
+            document.querySelectorAll('input[name="calReportFormat"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const mapActive = isCalMapSelected();
+                    if (calFormatCardReport) calFormatCardReport.classList.toggle('is-active', !mapActive);
+                    if (calFormatCardMap) calFormatCardMap.classList.toggle('is-active', mapActive);
+                    if (mapActive) {
+                        document.querySelectorAll('.nearby-suggestion-box.is-visible').forEach(el => el.classList.remove('is-visible'));
                     }
                     refreshCartUI();
                 });
-            }
+            });
 
             // Stawka podstawowa za dzień: 40 PLN / 10 €
             function getRateForDateDisplay(dateDisp, isEuro) {
@@ -2411,7 +2517,7 @@
             function calculateTotals() {
                 const totalTermsCount = globalCart.size;
                 const isEuro = !isPolish;
-                const isMapSelected = mapAddonCheckbox ? mapAddonCheckbox.checked : false;
+                const isMapSelected = isCalMapSelected();
 
                 const uniqueDates = new Set();
                 const regionDatesMap = {};
@@ -2456,30 +2562,34 @@
                     };
                 }
 
-                // Grupowanie sąsiadujących rejonów w korytarze wspólne
+                // Grupowanie sąsiadujących rejonów w korytarze wspólne (wyłączone w wariancie Raport PRO i Mapa Online)
                 let unassigned = Object.keys(regionDatesMap);
                 let clusters = [];
 
-                while (unassigned.length > 0) {
-                    let seed = unassigned.shift();
-                    let currentCluster = [seed];
+                if (isMapSelected) {
+                    clusters = unassigned.map(rKey => [rKey]);
+                } else {
+                    while (unassigned.length > 0) {
+                        let seed = unassigned.shift();
+                        let currentCluster = [seed];
 
-                    let changed = true;
-                    while (changed) {
-                        changed = false;
-                        for (let i = 0; i < unassigned.length; i++) {
-                            let candidate = unassigned[i];
-                            let canJoin = currentCluster.some(inCluster => areRegionsNeighbors(inCluster, candidate));
+                        let changed = true;
+                        while (changed) {
+                            changed = false;
+                            for (let i = 0; i < unassigned.length; i++) {
+                                let candidate = unassigned[i];
+                                let canJoin = currentCluster.some(inCluster => areRegionsNeighbors(inCluster, candidate));
 
-                            if (canJoin) {
-                                currentCluster.push(candidate);
-                                unassigned.splice(i, 1);
-                                changed = true;
-                                break;
+                                if (canJoin) {
+                                    currentCluster.push(candidate);
+                                    unassigned.splice(i, 1);
+                                    changed = true;
+                                    break;
+                                }
                             }
                         }
+                        clusters.push(currentCluster);
                     }
-                    clusters.push(currentCluster);
                 }
 
                 let billableDaysTotal = 0;
@@ -2497,13 +2607,13 @@
                 });
 
                 const totalDays = billableDaysTotal;
-                const isSingleCluster = (clusters.length === 1 && selectedRegionsCount > 1);
-                const czyKorytarzWspolny = (selectedRegionsCount > 1);
+                const isSingleCluster = (!isMapSelected && clusters.length === 1 && selectedRegionsCount > 1);
+                const czyKorytarzWspolny = (!isMapSelected && selectedRegionsCount > 1);
 
                 let discountPercent = 0;
 
-                // Doliczenie +100% wartości zamówienia za przygotowanie mapy z naniesionymi adresami
-                const mapMultiplier = isMapSelected ? 2.0 : 1.0;
+                // Brak dopłaty 2x — wariant z Mapą Online w cenie 40 PLN / 10 EUR za dzień, bez łączenia w korytarze
+                const mapMultiplier = 1.0;
                 const regularPrice = Math.round((baseNettoStandardTotal * mapMultiplier) * 100) / 100;
                 let totalNetto = regularPrice;
 
@@ -2636,7 +2746,9 @@
                     const terminyOdmiana = odmienSlowo(calc.termsCount, "termin", "terminy", "terminów");
                     const dniTrasyOdmiana = odmienSlowo(calc.billableDays, "dzień w trasie", "dni w trasie", "dni w trasie");
                     let modeTag = '';
-                    if (calc.isSingleCluster) {
+                    if (calc.isMapSelected && calc.clustersCount > 1) {
+                        modeTag = ` | ${calc.clustersCount} rejony osobno (bez korytarzy)`;
+                    } else if (calc.isSingleCluster) {
                         modeTag = ' | Korytarz wspólny';
                     } else if (calc.clustersCount > 1) {
                         modeTag = ` | ${calc.clustersCount} osobne trasy`;
@@ -2648,7 +2760,9 @@
                     }
                 } else {
                     let modeTagDe = '';
-                    if (calc.isSingleCluster) {
+                    if (calc.isMapSelected && calc.clustersCount > 1) {
+                        modeTagDe = ` | ${calc.clustersCount} Gebiete einzeln (ohne Korridore)`;
+                    } else if (calc.isSingleCluster) {
                         modeTagDe = ' | Gemeinsamer Korridor';
                     } else if (calc.clustersCount > 1) {
                         modeTagDe = ` | ${calc.clustersCount} Routen`;
@@ -2669,7 +2783,7 @@
                     discountTag = ` [-${calc.discountPercent}%]`;
                 }
 
-                let mapBadgeNote = calc.isMapSelected ? (isPolish ? ' | 🗺️ Z mapą adresów' : ' | 🗺️ Inkl. Adresskarte') : '';
+                let mapBadgeNote = calc.isMapSelected ? (isPolish ? ' | 🗺️ Raport PRO i Mapa Online (bez korytarzy)' : ' | 🗺️ Bericht PRO & Online-Karte (ohne Korridore)') : '';
                 let vipNote = (activeLoyaltyDiscount && calc.loyaltyDeduction > 0)
                     ? (isPolish
                         ? ` | 👑 Rabat VIP: -${calc.loyaltyDeduction.toFixed(2)} PLN`
@@ -2692,8 +2806,8 @@
                                 : `(Preis: ${calc.ratePerDay.toFixed(2)} €/Tag | Ersparnis: ${calc.savings.toFixed(2)} €${vipNote}${mapBadgeNote})`;
                         } else {
                             cartFeeNoteEl.textContent = isPolish
-                                ? `(Pakiet: Raport + Mapa z naniesionymi adresami)`
-                                : `(Paket: Bericht + Adresskarte)`;
+                                ? `(Pakiet: Raport PRO i Mapa Online — 40 PLN/dzień, bez korytarzy)`
+                                : `(Paket: Bericht PRO & Online-Karte — 10 €/Tag, ohne Korridore)`;
                         }
                     } else {
                         cartFeeNoteEl.style.display = "none";
@@ -2786,9 +2900,9 @@
                             paymentInfoText += ` (Kwota: ${calc.finalAmount.toFixed(2)} ${currencyUnit})`;
                         }
 
-                        const wariantPakietuTekst = calc.isMapSelected 
-                            ? (isPolish ? "Raport + Mapa z naniesionymi adresami" : "Bericht + Karte mit Adressen")
-                            : (isPolish ? "Raport Interaktywny (Jasny/Ciemny)" : "Interaktiver Bericht");
+                        const wariantPakietuTekst = calc.isMapSelected
+                            ? (isPolish ? "Raport PRO i Mapa Online (bez korytarzy)" : "Bericht PRO & Online-Karte (ohne Korridore)")
+                            : (isPolish ? "Raport PRO (Jasny/Ciemny)" : "Interaktiver Bericht PRO");
 
                         const vipLinePl = (isRegular && appliedVipCode)
                             ? `\nKod VIP / Stały klient: ${appliedVipCode}${calc.loyaltyDeduction > 0 ? ` (-${calc.loyaltyDeduction.toFixed(2)} PLN)` : ' (do weryfikacji)'}`
@@ -2797,10 +2911,13 @@
                             ? `\nVIP-Code / Stammkunde: ${appliedVipCode}${calc.loyaltyDeduction > 0 ? ` (-${calc.loyaltyDeduction.toFixed(2)} €)` : ' (zur Prüfung)'}`
                             : '';
 
-                        const trybPakietu = calc.czyKorytarzWspolny ? "Pakiet tras / Korytarz wspólny" : "Pojedynczy rejon";
+                        const reportLangLabel = getCalReportLangLabel();
+                        const trybPakietu = calc.isMapSelected
+                            ? (calc.clustersCount > 1 ? `${calc.clustersCount} rejony osobno (bez korytarzy)` : "Pojedynczy rejon (Mapa Online)")
+                            : (calc.czyKorytarzWspolny ? "Pakiet tras / Korytarz wspólny" : "Pojedynczy rejon");
                         const krotkaWiadomosc = isPolish
-                            ? `Dzień dobry, zamawiam dostęp do rejonów [ID: ${globalOrderId}].\nTwój ID/Telefon: ${phoneVal || "Brak"}\nE-mail: ${emailVal || "Brak"}${vipLinePl}\nWariant: ${wariantPakietuTekst}\nTryb: ${trybPakietu}\nŁącznie: ${uniqueRegionsCount} rejonów | ${calc.termsCount} terminów (${calc.billableDays} dni w trasie).\nDo zapłaty: ${calc.finalAmount.toFixed(2)} PLN${discountTag}\nWybrane terminy zbiórek:${detailsText}\n${paymentInfoText}\nPozdrawiam.`
-                            : `Hallo, ich möchte Zugang für folgende Gebiete bestellen [Bestell-Nr: ${globalOrderId}]:\nTelefon/ID: ${phoneVal || "-"}\nE-Mail: ${emailVal || "-"}${vipLineDe}\nVariante: ${wariantPakietuTekst}\nGesamt: ${uniqueRegionsCount} Gebiete (${calc.termsCount} Termine / ${calc.billableDays} Fahrtage)\nZu zahlen: ${calc.finalAmount.toFixed(2)} €${discountTag}\nTermine:${detailsText}\n${paymentInfoText}. Danke!`;
+                            ? `Dzień dobry, zamawiam dostęp do rejonów [ID: ${globalOrderId}].\nTwój ID/Telefon: ${phoneVal || "Brak"}\nE-mail: ${emailVal || "Brak"}${vipLinePl}\nWariant: ${wariantPakietuTekst}\nJęzyk zestawienia: ${reportLangLabel}\nTryb: ${trybPakietu}\nŁącznie: ${uniqueRegionsCount} rejonów | ${calc.termsCount} terminów (${calc.billableDays} dni w trasie).\nDo zapłaty: ${calc.finalAmount.toFixed(2)} PLN${discountTag}\nWybrane terminy zbiórek:${detailsText}\n${paymentInfoText}\nPozdrawiam.`
+                            : `Hallo, ich möchte Zugang für folgende Gebiete bestellen [Bestell-Nr: ${globalOrderId}]:\nTelefon/ID: ${phoneVal || "-"}\nE-Mail: ${emailVal || "-"}${vipLineDe}\nVariante: ${wariantPakietuTekst}\nSprache: ${reportLangLabel}\nGesamt: ${uniqueRegionsCount} Gebiete (${calc.termsCount} Termine / ${calc.billableDays} Fahrtage)\nZu zahlen: ${calc.finalAmount.toFixed(2)} €${discountTag}\nTermine:${detailsText}\n${paymentInfoText}. Danke!`;
 
                         // Payload zgodny ze strukturą zapisu w zestaw.html
                         const orderPayload = {
@@ -2814,14 +2931,15 @@
                             currency: currencyCode,
                             totalDays: calc.billableDays,
                             paymentMethod: calc.paymentMethod,
-                            reportTheme: calc.isMapSelected ? "Raport+Mapa" : "Raport Interaktywny (Jasny/Ciemny)",
+                            reportTheme: calc.isMapSelected ? "Raport PRO i Mapa Online" : "Raport Interaktywny (Jasny/Ciemny)",
+                            reportLanguage: reportLangLabel,
                             mapAddon: calc.isMapSelected,
                             paypalFee: calc.paypalFee || 0,
                             regions: Array.from(uniqueRegions),
                             weeks: weeksAndDatesList,
                             isRegularCustomer: isRegular || false,
                             loyaltyClientId: isRegular ? appliedVipCode : "",
-                            rawSummary: `Zapis z kalendarz.html (${selectedOrderChannel.toUpperCase()}) | Wariant: ${wariantPakietuTekst}${isRegular && appliedVipCode ? ` | VIP: ${appliedVipCode} (-${calc.loyaltyDeduction.toFixed(2)} ${currencyCode})` : ''} | Terminy:${detailsText.replace(/\n/g, ' ')}`
+                            rawSummary: `Zapis z kalendarz.html (${selectedOrderChannel.toUpperCase()}) | Wariant: ${wariantPakietuTekst} | Język zestawienia: ${reportLangLabel}${isRegular && appliedVipCode ? ` | VIP: ${appliedVipCode} (-${calc.loyaltyDeduction.toFixed(2)} ${currencyCode})` : ''} | Terminy:${detailsText.replace(/\n/g, ' ')}`
                         };
 
                         const staryTekstBtn = submitBtn.innerHTML;

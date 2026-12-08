@@ -845,6 +845,19 @@
                                 <option value="EUR">EUR (€)</option>
                             </select>
                         </div>
+                        <div class="param-field-wrap">
+                            <label for="clientReportLanguage">8. Język mapy / zestawienia:</label>
+                            <select id="clientReportLanguage" class="notranslate" translate="no">
+                                <option value="pl">🇵🇱 Polski</option>
+                                <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
+                                <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
+                                <option value="cs">🇨🇿 Czeski (Čeština)</option>
+                                <option value="hu">🇭🇺 Węgierski (Magyar)</option>
+                                <option value="ro">🇷🇴 Rumuński (Română)</option>
+                                <option value="bs">🇧🇦 Bośniacki (Bosanski)</option>
+                                <option value="uk">🇺🇦 Ukraiński (Українська)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div id="quoteReasonAlert" class="quote-reason-alert"></div>
@@ -1191,6 +1204,8 @@
             const telefon = document.getElementById('clientPhone').value.trim();
             const email = document.getElementById('clientEmail').value.trim();
             const waluta = document.getElementById('clientCurrency').value;
+            const langSelEl = document.getElementById('clientReportLanguage');
+            const reportLangLabel = (langSelEl && langSelEl.selectedIndex >= 0) ? langSelEl.options[langSelEl.selectedIndex].text : '🇵🇱 Polski';
 
             if (wybrane.length === 0 && !czyPoiNav) {
                 alert('Proszę zaznaczyć przynajmniej jedną nakładkę serwisową lub pakiet punktów POI pod nawigację!');
@@ -1222,11 +1237,11 @@
 
             const nr = czyWycenaIndywidualna ? `WYCENA-${pobierzKluczCzasu()}` : `MAPA-${pobierzKluczCzasu()}`;
             const opisPoi = czyPoiNav ? " + PUNKTY POI POD NAWIGACJĘ (Wycena indywidualna)" : "";
-            const podsumowanieTekst = `Państwo: ${kraj} | Serwisy: ${listaNakladek}${opisPoi} | Okres: ${dniEtykieta} (${zakresDat})`;
+            const podsumowanieTekst = `Państwo: ${kraj} | Serwisy: ${listaNakladek}${opisPoi} | Język: ${reportLangLabel} | Okres: ${dniEtykieta} (${zakresDat})`;
 
             const trescSms = czyWycenaIndywidualna
-                ? `Zapytanie o wycenę indywidualną.\nNr: ${nr}\nPaństwo: ${kraj}\nOkres: ${dniEtykieta} (${zakresDat})\nZakres: ${listaNakladek}${opisPoi}\nKontakt: ${telefon || email}`
-                : `Zamówienie dostępu do mapy serwisów.\nNr: ${nr}\nPaństwo: ${kraj}\nOkres: ${dniEtykieta} (${zakresDat})\nSerwisy (${iloscSerwisow}): ${listaNakladek}\nKwota: ${kwotaWybrana} ${cur.unit}`;
+                ? `Zapytanie o wycenę indywidualną.\nNr: ${nr}\nPaństwo: ${kraj}\nJęzyk: ${reportLangLabel}\nOkres: ${dniEtykieta} (${zakresDat})\nZakres: ${listaNakladek}${opisPoi}\nKontakt: ${telefon || email}`
+                : `Zamówienie dostępu do mapy serwisów.\nNr: ${nr}\nPaństwo: ${kraj}\nJęzyk: ${reportLangLabel}\nOkres: ${dniEtykieta} (${zakresDat})\nSerwisy (${iloscSerwisow}): ${listaNakladek}\nKwota: ${kwotaWybrana} ${cur.unit}`;
 
             pokazPanelPotwierdzenia(nr, trescSms, !czyWycenaIndywidualna);
 
@@ -1242,6 +1257,7 @@
                 totalDays: dni,
                 paymentMethod: czyWycenaIndywidualna ? "Wycena indywidualna" : "Przelew / BLIK / PayPal",
                 reportTheme: "Mapa Online",
+                reportLanguage: reportLangLabel,
                 mapAddon: true,
                 regions: `${kraj} — ${listaNakladek}${opisPoi}`,
                 weeks: `${dniEtykieta} (${zakresDat})`,
@@ -1287,6 +1303,15 @@
             const curSelect = document.getElementById('clientCurrency');
             if (curSelect) {
                 curSelect.value = DATA_IS_POLISH ? 'PLN' : 'EUR';
+            }
+            const langSelect = document.getElementById('clientReportLanguage');
+            if (langSelect) {
+                const rawNav = (navigator.language || navigator.userLanguage || 'pl').toLowerCase().slice(0, 2);
+                let defLang = 'pl';
+                if (['de', 'sk', 'cs', 'hu', 'ro', 'pl'].includes(rawNav)) defLang = rawNav;
+                else if (['bs', 'hr', 'sr'].includes(rawNav)) defLang = 'bs';
+                else if (['uk', 'ru', 'be'].includes(rawNav)) defLang = 'uk';
+                langSelect.value = defLang;
             }
             odswiezEtykietyWaluty();
             przeliczNakladkiWyjazd();

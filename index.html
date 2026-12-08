@@ -1938,6 +1938,19 @@
 
                     <div class="qo-inputs-grid">
                         <div class="qo-field">
+                            <label for="qoReportLanguage">🌐 Język przygotowania zestawienia / mapy</label>
+                            <select id="qoReportLanguage" class="qo-input notranslate" translate="no">
+                                <option value="pl">🇵🇱 Polski</option>
+                                <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
+                                <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
+                                <option value="cs">🇨🇿 Czeski (Čeština)</option>
+                                <option value="hu">🇭🇺 Węgierski (Magyar)</option>
+                                <option value="ro">🇷🇴 Rumuński (Română)</option>
+                                <option value="bs">🇧🇦 Bośniacki (Bosanski)</option>
+                                <option value="uk">🇺🇦 Ukraiński (Українська)</option>
+                            </select>
+                        </div>
+                        <div class="qo-field">
                             <label for="qoContact">Twój numer telefonu lub e-mail</label>
                             <input type="text" id="qoContact" class="qo-input" placeholder="np. 600 123 456 lub twoj@email.pl" autocomplete="tel">
                         </div>
@@ -2253,6 +2266,23 @@
             var priceSubEl = document.getElementById("qoPriceSub");
             var contactInput = document.getElementById("qoContact");
             var contactHintEl = document.getElementById("qoContactHint");
+            var reportLangSelect = document.getElementById("qoReportLanguage");
+            function detectDefaultReportLang() {
+                var raw = (navigator.language || navigator.userLanguage || "pl").toLowerCase().slice(0, 2);
+                if (raw === "de" || raw === "sk" || raw === "cs" || raw === "hu" || raw === "ro" || raw === "pl") return raw;
+                if (raw === "bs" || raw === "hr" || raw === "sr") return "bs";
+                if (raw === "uk" || raw === "ru" || raw === "be") return "uk";
+                return "pl";
+            }
+            if (reportLangSelect) {
+                reportLangSelect.value = detectDefaultReportLang();
+            }
+            function getSelectedReportLangLabel() {
+                if (reportLangSelect && reportLangSelect.selectedIndex >= 0) {
+                    return reportLangSelect.options[reportLangSelect.selectedIndex].text;
+                }
+                return "🇵🇱 Polski";
+            }
             var errorBox = document.getElementById("qoErrorMsg");
             var successBox = document.getElementById("qoSuccessBox");
             var successIdEl = document.getElementById("qoSuccessId");
@@ -5031,6 +5061,8 @@
                 if (selectedService === "wystawki" || selectedService === "oba") {
                     msgLines.push("Wariant: " + getSelectedFormatLabel() + (isMapFormatActive() ? " (każdy rejon osobno, bez korytarzy)" : ""));
                 }
+                var reportLangLabel = getSelectedReportLangLabel();
+                msgLines.push("Język zestawienia: " + reportLangLabel);
                 if (selectedService === "rok2027" && annualRegionsWithDaysText) {
                     msgLines.push("Wybrane rejony (" + selectedRegions.size + "): " + annualRegionsWithDaysText);
                     if (est.daysNum > 0) {
@@ -5147,6 +5179,7 @@
                     serviceSelectedDates: est.serviceSelectedDates || [],
                     paymentMethod: selectedPaymentMethod,
                     reportTheme: ((selectedService === "wystawki" || selectedService === "oba") ? (getSelectedFormatLabel() + " | ") : "") + serviceName + (needsOverlays ? (" (" + selectedCountry + ": " + overlaysText + ")") : ""),
+                    reportLanguage: reportLangLabel,
                     mapAddon: needsOverlays || isMapFormatActive(),
                     paypalFee: paypalFeeValue,
                     regions: payloadRegions,
@@ -5155,6 +5188,7 @@
                     loyaltyClientId: "",
                     rawSummary: "Szybkie zamówienie ze strony głównej (" + channel.toUpperCase() + ") | " + serviceName +
                         ((selectedService === "wystawki" || selectedService === "oba") ? (" | Wariant: " + getSelectedFormatLabel()) : "") +
+                        " | Język zestawienia: " + reportLangLabel +
                         (needsRegions ? (" | Rejony: " + (annualRegionsWithDaysText || regionsText)) : "") +
                         (corridorInfoText ? (" | Układ tras: " + corridorInfoText) : "") +
                         (needsOverlays ? (" | Serwisy (" + selectedCountry + "): " + overlaysText) : "") +
