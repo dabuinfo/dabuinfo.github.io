@@ -329,39 +329,166 @@
                     box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
                 }
 
-                .dabu-footer-nav {
-                    max-width: 1200px;
-                    margin: 25px auto 0;
-                    padding-top: 25px;
-                    border-top: 1px solid #222;
+                /* NOWOCZESNE MENU GÓRNE */
+                .dabu-top-nav {
+                    position: sticky;
+                    top: 0;
+                    z-index: 9990;
+                    width: 100%;
+                    box-sizing: border-box;
+                    background: rgba(15, 23, 42, 0.86);
+                    backdrop-filter: blur(14px);
+                    -webkit-backdrop-filter: blur(14px);
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+                    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
                 }
-                .dabu-footer-boxes {
+                .dabu-top-nav-inner {
+                    max-width: 1240px;
+                    margin: 0 auto;
+                    padding: 10px 18px;
                     display: flex;
-                    flex-wrap: wrap;
-                    justify-content: center;
-                    gap: 12px;
-                    list-style: none;
-                    padding: 0;
-                    margin: 0;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 16px;
+                    box-sizing: border-box;
+                    position: relative;
                 }
-                .dabu-footer-boxes li a {
-                    display: inline-block;
-                    background: #1a1a1a;
-                    color: #ddd;
+                .dabu-nav-brand {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 9px;
+                    color: #f8fafc;
+                    font-weight: 800;
+                    font-size: 1.02rem;
+                    letter-spacing: 0.6px;
                     text-decoration: none;
-                    font-size: 0.85em;
-                    font-weight: 500;
-                    padding: 8px 16px;
-                    border-radius: 6px;
-                    border: 1px solid #2d2d2d;
-                    transition: all 0.25s ease-in-out;
+                    white-space: nowrap;
+                    flex-shrink: 0;
                 }
-                .dabu-footer-boxes li a:hover {
-                    background: #242424;
-                    color: #2ecc71;
-                    border-color: #2ecc71;
-                    transform: translateY(-2px);
-                    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.15);
+                .dabu-nav-brand:hover {
+                    color: #ffffff;
+                    text-decoration: none;
+                }
+                .dabu-nav-brand-dot {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 999px;
+                    background: #2ecc71;
+                    box-shadow: 0 0 10px rgba(46, 204, 113, 0.75);
+                    flex-shrink: 0;
+                }
+                .dabu-nav-links {
+                    display: flex;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                    gap: 6px;
+                    list-style: none;
+                    margin: 0;
+                    padding: 0;
+                }
+                .dabu-nav-link {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 7px 12px;
+                    border-radius: 999px;
+                    border: 1px solid transparent;
+                    color: #cbd5e1;
+                    text-decoration: none;
+                    font-size: 0.86rem;
+                    font-weight: 600;
+                    white-space: nowrap;
+                    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+                }
+                .dabu-nav-link:hover {
+                    background: rgba(255, 255, 255, 0.07);
+                    color: #ffffff;
+                    border-color: rgba(255, 255, 255, 0.12);
+                    text-decoration: none;
+                    transform: translateY(-1px);
+                }
+                .dabu-nav-link.is-active {
+                    background: rgba(46, 204, 113, 0.16);
+                    color: #4ade80;
+                    border-color: rgba(46, 204, 113, 0.45);
+                    box-shadow: 0 0 14px rgba(46, 204, 113, 0.14);
+                }
+                .dabu-nav-toggle {
+                    display: none;
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 10px;
+                    background: rgba(255, 255, 255, 0.06);
+                    border: 1px solid rgba(255, 255, 255, 0.14);
+                    cursor: pointer;
+                    padding: 0;
+                    align-items: center;
+                    justify-content: center;
+                    flex-direction: column;
+                    gap: 5px;
+                    flex-shrink: 0;
+                    transition: background-color 0.2s ease, border-color 0.2s ease;
+                }
+                .dabu-nav-toggle:hover {
+                    background: rgba(46, 204, 113, 0.14);
+                    border-color: rgba(46, 204, 113, 0.45);
+                }
+                .dabu-nav-toggle span {
+                    display: block;
+                    width: 18px;
+                    height: 2px;
+                    border-radius: 2px;
+                    background: #e2e8f0;
+                    transition: transform 0.2s ease, opacity 0.2s ease;
+                }
+                .dabu-nav-toggle.is-open span:nth-child(1) {
+                    transform: translateY(7px) rotate(45deg);
+                }
+                .dabu-nav-toggle.is-open span:nth-child(2) {
+                    opacity: 0;
+                }
+                .dabu-nav-toggle.is-open span:nth-child(3) {
+                    transform: translateY(-7px) rotate(-45deg);
+                }
+                @media (max-width: 980px) {
+                    .dabu-nav-toggle {
+                        display: inline-flex;
+                    }
+                    .dabu-nav-links {
+                        display: none;
+                        position: absolute;
+                        top: 100%;
+                        left: 0;
+                        right: 0;
+                        background: rgba(15, 23, 42, 0.97);
+                        backdrop-filter: blur(16px);
+                        -webkit-backdrop-filter: blur(16px);
+                        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+                        padding: 12px 16px 16px;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        gap: 8px;
+                    }
+                    .dabu-nav-links.is-open {
+                        display: grid;
+                    }
+                    .dabu-nav-link {
+                        width: 100%;
+                        min-height: 44px;
+                        justify-content: flex-start;
+                        padding: 10px 12px;
+                        border-radius: 10px;
+                        background: rgba(255, 255, 255, 0.04);
+                        border-color: rgba(255, 255, 255, 0.08);
+                        box-sizing: border-box;
+                    }
+                }
+                @media (max-width: 480px) {
+                    .dabu-nav-links {
+                        grid-template-columns: 1fr;
+                    }
                 }
 
                 .dabu-footer-bottom {
@@ -444,28 +571,6 @@
                         min-height: 44px;
                         box-sizing: border-box;
                     }
-                    .dabu-footer-nav {
-                        margin-top: 24px;
-                        padding-top: 24px;
-                    }
-                    .dabu-footer-boxes {
-                        display: grid;
-                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                        gap: 8px;
-                    }
-                    .dabu-footer-boxes li {
-                        display: flex;
-                    }
-                    .dabu-footer-boxes li a {
-                        width: 100%;
-                        text-align: center;
-                        font-size: 0.82em;
-                        padding: 11px 8px;
-                        box-sizing: border-box;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
                     .dabu-footer-bottom {
                         margin-top: 24px;
                     }
@@ -476,6 +581,71 @@
         }
 
         const currentYear = new Date().getFullYear();
+
+        // 1B. NOWOCZESNE MENU GÓRNE
+        if (!document.getElementById('dabu-top-nav')) {
+            const rawPath = (window.location.pathname || '/').toLowerCase();
+            const isHome = (rawPath === '/' || rawPath === '/index.html' || rawPath.endsWith('/index.html'));
+            const navItems = [
+                { href: 'https://dabu-info.com/', label: '🏠 Strona Główna', match: () => isHome },
+                { href: 'https://dabu-info.com/zestaw.html', label: '📦 Zestaw Tygodniowy', match: () => rawPath.includes('zestaw.html') },
+                { href: 'https://dabu-info.com/mapa.html', label: '🗺️ Mapa Wystawek', match: () => rawPath.includes('mapa.html') },
+                { href: 'https://dabu-info.com/kalendarz.html', label: '📅 Kalendarz', match: () => rawPath.includes('kalendarz.html') },
+                { href: 'https://dabu-info.com/data.html', label: '🗄️ Bazy Danych', match: () => rawPath.includes('data.html') },
+                { href: 'https://dabu-info.com/gieldy.html', label: '🏪 Adresy Giełd', match: () => rawPath.includes('gieldy.html') },
+                { href: 'https://dabu-info.com/kontakt.html', label: '✉️ Kontakt', match: () => rawPath.includes('kontakt.html') }
+            ];
+
+            const navElement = document.createElement('nav');
+            navElement.id = 'dabu-top-nav';
+            navElement.className = 'dabu-top-nav';
+            navElement.setAttribute('aria-label', 'Nawigacja główna');
+            navElement.innerHTML = `
+                <div class="dabu-top-nav-inner">
+                    <a href="https://dabu-info.com/" class="dabu-nav-brand">
+                        <span class="dabu-nav-brand-dot" aria-hidden="true"></span>
+                        <span>DABU-INFO</span>
+                    </a>
+                    <button type="button" class="dabu-nav-toggle" id="dabu-nav-toggle" aria-expanded="false" aria-controls="dabu-nav-links" aria-label="Otwórz menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <ul class="dabu-nav-links" id="dabu-nav-links">
+                        ${navItems.map(item => `<li><a href="${item.href}" class="dabu-nav-link${item.match() ? ' is-active' : ''}">${item.label}</a></li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            document.body.prepend(navElement);
+
+            const navToggle = document.getElementById('dabu-nav-toggle');
+            const navLinks = document.getElementById('dabu-nav-links');
+
+            function closeNavMenu() {
+                if (navToggle) {
+                    navToggle.classList.remove('is-open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                }
+                if (navLinks) navLinks.classList.remove('is-open');
+            }
+
+            if (navToggle && navLinks) {
+                navToggle.addEventListener('click', function() {
+                    const willOpen = !navLinks.classList.contains('is-open');
+                    navToggle.classList.toggle('is-open', willOpen);
+                    navLinks.classList.toggle('is-open', willOpen);
+                    navToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closeNavMenu();
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!navElement.contains(e.target)) closeNavMenu();
+                });
+            }
+        }
 
         // 2. TWORZENIE STOPKI
         if (!document.querySelector('.dabu-footer')) {
@@ -531,22 +701,8 @@
                     </a>
                 </div>
 
-                <!-- NAWIGACJA (BEZ DUBLOWANIA STREFY KLIENTA) -->
-                <div class="dabu-footer-nav">
-                    <ul class="dabu-footer-boxes">
-                        <li><a href="https://dabu-info.com/">Strona Główna</a></li>
-                        <li><a href="https://dabu-info.com/zestaw.html">Zestaw Tygodniowy</a></li>
-                        <li><a href="https://dabu-info.com/mapa.html">Mapa Wystawek</a></li>
-                        <li><a href="https://dabu-info.com/kalendarz.html">Kalendarz Wystawek</a></li>
-                        <li><a href="https://dabu-info.com/data.html">Bazy Danych</a></li>
-                        <li><a href="https://dabu-info.com/gieldy.html">Adresy Giełd</a></li>
-                        <li><a href="https://dabu-info.com/kontakt.html">Kontakt</a></li>
-                        <li><a href="https://dabu-info.com/politykaprywatnosci.html">Polityka Prywatności</a></li>
-                    </ul>
-                </div>
-                
                 <div class="dabu-footer-bottom">
-                    <p>&copy; <span>${currentYear}</span> <a href="https://dabu-info.com/">dabu-info</a>. Wszelkie prawa zastrzeżone.</p>
+                    <p>&copy; <span>${currentYear}</span> <a href="https://dabu-info.com/">dabu-info</a>. Wszelkie prawa zastrzeżone. &nbsp;&middot;&nbsp; <a href="https://dabu-info.com/politykaprywatnosci.html">Polityka Prywatności</a></p>
                 </div>
             `;
             document.body.appendChild(footerElement);
