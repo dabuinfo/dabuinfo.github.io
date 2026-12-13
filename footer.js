@@ -581,17 +581,6 @@
                     </div>
 
                     <div class="dabu-footer-col">
-                        <h4 class="dabu-footer-heading">Kontakt i Zamówienia</h4>
-                        <ul class="dabu-footer-contact">
-                            <li id="dabu-phone-contact"></li>
-                            <li class="dabu-hours-note">
-                                <span>🕒 <strong>Tel:</strong> Pn, Śr–Pt 16:00–20:00 | Wt 16:00–18:00</span>
-                                <span>💬 <strong>Poza godz. i weekendy:</strong> SMS lub WhatsApp</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="dabu-footer-col">
                         <h4 class="dabu-footer-heading">Dane Firmy i Płatności</h4>
                         <ul class="dabu-footer-contact">
                             <li>👤 Właściciel: <strong>Ewa Buczkowska</strong></li>
@@ -653,46 +642,6 @@
                 </div>
             `;
             document.body.appendChild(footerElement);
-
-            // Dynamiczne przełączanie przycisków kontaktu w zależności od dnia i godziny (bez wyświetlania numeru)
-            function updatePhoneContact() {
-                const phoneEl = document.getElementById('dabu-phone-contact');
-                if (!phoneEl) return;
-
-                if (isCallAllowedNow()) {
-                    phoneEl.innerHTML = `
-                        <div class="dabu-phone-block">
-                            <div class="dabu-action-buttons">
-                                <a href="tel:${PHONE_RAW}" class="dabu-action-btn dabu-btn-call" title="Zadzwoń">
-                                    📞 Zadzwoń
-                                </a>
-                                <a href="sms:${PHONE_RAW}" class="dabu-action-btn dabu-btn-primary" title="Wyślij SMS">
-                                    💬 Wyślij SMS
-                                </a>
-                                <a href="${WA_URL}" target="_blank" rel="noopener noreferrer" class="dabu-action-btn dabu-btn-wa" title="Napisz wiadomość na WhatsApp">
-                                    ${WA_ICON_SVG} WhatsApp
-                                </a>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    phoneEl.innerHTML = `
-                        <div class="dabu-phone-block">
-                            <div class="dabu-action-buttons">
-                                <a href="sms:${PHONE_RAW}" class="dabu-action-btn dabu-btn-primary" title="Wyślij SMS">
-                                    💬 Wyślij SMS
-                                </a>
-                                <a href="${WA_URL}" target="_blank" rel="noopener noreferrer" class="dabu-action-btn dabu-btn-wa" title="Napisz wiadomość na WhatsApp">
-                                    ${WA_ICON_SVG} WhatsApp
-                                </a>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-
-            updatePhoneContact();
-            setInterval(updatePhoneContact, 60000);
 
             // Obsługa odkrywania i kopiowania danych do płatności (BLIK, PayPal, IBAN)
             const isPoland = (browserLang === 'pl');
