@@ -1100,6 +1100,7 @@
 
     <div id="google_translate_element" style="display:none;"></div>
 
+<script src="region-coords.js"></script>
 <script>
 //<![CDATA[
     function wybierzFormat(wartosc, el) {
@@ -1691,6 +1692,72 @@
             return neighborsA.includes(keyB) || neighborsB.includes(keyA);
         }
 
+        const MAX_CORRIDOR_NEIGHBORS = 3;
+        let selectedRegionOrder = [];
+
+        function syncSelectedRegionOrder() {
+            const currentChecked = Array.from(document.querySelectorAll('.region-chk:checked'))
+                .map(c => cleanNameForCompare(c.value));
+            const currentSet = new Set(currentChecked);
+            selectedRegionOrder = selectedRegionOrder.filter(k => currentSet.has(k));
+            currentChecked.forEach(k => {
+                if (!selectedRegionOrder.includes(k)) selectedRegionOrder.push(k);
+            });
+            return selectedRegionOrder;
+        }
+
+        function getRegionDistanceKm(rA, rB) {
+            if (typeof window.getDabuRegionDistanceKm === 'function') {
+                return window.getDabuRegionDistanceKm(cleanNameForCompare(rA), cleanNameForCompare(rB));
+            }
+            return Infinity;
+        }
+
+        function getAllDirectNeighborKeys(rKey) {
+            const key = cleanNameForCompare(rKey);
+            const result = new Set();
+            (NEIGHBOR_CLUSTERS_MAP[key] || []).forEach(n => {
+                const nk = cleanNameForCompare(n);
+                if (nk && nk !== key) result.add(nk);
+            });
+            for (const [k, list] of Object.entries(NEIGHBOR_CLUSTERS_MAP)) {
+                const ck = cleanNameForCompare(k);
+                if (ck === key) continue;
+                if ((list || []).some(n => cleanNameForCompare(n) === key)) {
+                    result.add(ck);
+                }
+            }
+            return Array.from(result);
+        }
+
+        function buildCorridorClusters(orderedKeys, isDualFormat) {
+            const unassigned = orderedKeys.slice();
+            if (isDualFormat) {
+                return unassigned.map(rKey => [rKey]);
+            }
+            const clusters = [];
+            while (unassigned.length > 0) {
+                const seed = unassigned.shift();
+                const currentCluster = [seed];
+                const directMatches = unassigned
+                    .filter(candidate => areRegionsNeighbors(seed, candidate))
+                    .sort((a, b) => {
+                        const da = getRegionDistanceKm(seed, a);
+                        const db = getRegionDistanceKm(seed, b);
+                        if (da !== db) return da - db;
+                        return a.localeCompare(b, 'pl', { sensitivity: 'base' });
+                    })
+                    .slice(0, MAX_CORRIDOR_NEIGHBORS);
+                directMatches.forEach(matchedKey => {
+                    currentCluster.push(matchedKey);
+                    const idx = unassigned.indexOf(matchedKey);
+                    if (idx !== -1) unassigned.splice(idx, 1);
+                });
+                clusters.push(currentCluster);
+            }
+            return clusters;
+        }
+
         const iconHourglass = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzJlY2M3MSI+PHBhdGggZD0iTTYgMnY2aC4wMUw2IDguMDEgMTAgMTJsLTQgNCAuMDEuMDFINlYyMmgxMnYtNS45OWgtLjAxTDE4IDE2bC00LTQgNC0zLjk5LS4wMS0uMDFIMThWMkg2em0xMCAxNC41VjIwSDh2LTMuNWw0LTQgNCA4em0tNC01bC00LTRWNGg4djMuNWwtNCA4eiIvPjwvc3ZnPg==" style="width: 1.1em; height: 1.1em; vertical-align: text-bottom; margin-right: 6px;">';
 
         let availabilityMatrixAll = {}; 
@@ -2165,11 +2232,18 @@
             if (selectedThemeRadio && selectedThemeRadio.value === 'Raport i Mapa') return;
 
             let checkedBoxes = Array.from(document.querySelectorAll('.region-chk:checked'));
-            if (checkedBoxes.length === 0) return;
+            if (checkedBoxes.length === 0) {
+                syncSelectedRegionOrder();
+                return;
+            }
+
+            syncSelectedRegionOrder();
 
             let allCoveredKeys = new Set();
+            let checkedByKey = new Map();
             checkedBoxes.forEach(c => {
                 let k = cleanNameForCompare(c.value);
+                checkedByKey.set(k, c);
                 if (typeof getAssociatedKeys === 'function') {
                     getAssociatedKeys(k).forEach(subK => allCoveredKeys.add(subK));
                 } else {
@@ -2177,72 +2251,88 @@
                 }
             });
 
-            checkedBoxes.forEach(chk => {
-                let rKey = cleanNameForCompare(chk.value);
+            let orderedNonCollectiveKeys = selectedRegionOrder.filter(k => {
+                if (!checkedByKey.has(k)) return false;
+                let isCollective = (typeof REGION_SUB_AREAS_MAP !== 'undefined') && Boolean(REGION_SUB_AREAS_MAP[k]);
+                return !isCollective;
+            });
 
-                let isCollective = (typeof REGION_SUB_AREAS_MAP !== 'undefined') && Boolean(REGION_SUB_AREAS_MAP[rKey]);
-                if (isCollective) return;
+            let enabledChkByKey = new Map();
+            document.querySelectorAll('.region-chk').forEach(c => {
+                if (c.disabled) return;
+                let ck = cleanNameForCompare(c.value);
+                let isCollective = (typeof REGION_SUB_AREAS_MAP !== 'undefined') && Boolean(REGION_SUB_AREAS_MAP[ck]);
+                if (!isCollective && !enabledChkByKey.has(ck)) {
+                    enabledChkByKey.set(ck, c);
+                }
+            });
 
-                let neighbors = NEIGHBOR_CLUSTERS_MAP[rKey];
-                if (neighbors && neighbors.length > 0) {
-                    let parentLabel = chk.closest('.region-label');
-                    if (!parentLabel) return;
+            let clusters = buildCorridorClusters(orderedNonCollectiveKeys, false);
 
-                    let availableNeighborNames = [];
-                    let neighborCheckboxesToToggle = [];
+            clusters.forEach(cluster => {
+                if (!cluster || cluster.length === 0) return;
+                let anchorKey = cluster[0];
+                let remainingSlots = MAX_CORRIDOR_NEIGHBORS - (cluster.length - 1);
+                if (remainingSlots <= 0) return;
 
-                    neighbors.forEach(nKey => {
-                        let cleanNKey = cleanNameForCompare(nKey);
+                let anchorChk = checkedByKey.get(anchorKey);
+                if (!anchorChk) return;
+                let parentLabel = anchorChk.closest('.region-label');
+                if (!parentLabel) return;
 
-                        if ((typeof REGION_SUB_AREAS_MAP !== 'undefined') && REGION_SUB_AREAS_MAP[cleanNKey]) {
-                            return;
-                        }
+                let directNeighbors = getAllDirectNeighborKeys(anchorKey)
+                    .filter(nKey => enabledChkByKey.has(nKey))
+                    .sort((a, b) => {
+                        let da = getRegionDistanceKm(anchorKey, a);
+                        let db = getRegionDistanceKm(anchorKey, b);
+                        if (da !== db) return da - db;
+                        return a.localeCompare(b, 'pl', { sensitivity: 'base' });
+                    })
+                    .slice(0, MAX_CORRIDOR_NEIGHBORS);
 
-                        if (allCoveredKeys.has(cleanNKey)) {
-                            return;
-                        }
+                let availableNeighborNames = [];
+                let neighborCheckboxesToToggle = [];
 
-                        let targetChk = Array.from(document.querySelectorAll('.region-chk')).find(
-                            c => !c.disabled && cleanNameForCompare(c.value) === cleanNKey
-                        );
-                        if (targetChk) {
-                            availableNeighborNames.push(targetChk.value);
-                            if (!targetChk.checked) {
-                                neighborCheckboxesToToggle.push(targetChk);
-                            }
-                        }
+                directNeighbors.forEach(cleanNKey => {
+                    if (availableNeighborNames.length >= remainingSlots) return;
+                    if (allCoveredKeys.has(cleanNKey)) return;
+
+                    let targetChk = enabledChkByKey.get(cleanNKey);
+                    if (targetChk && !targetChk.checked) {
+                        availableNeighborNames.push(targetChk.value);
+                        neighborCheckboxesToToggle.push(targetChk);
+                    }
+                });
+
+                if (availableNeighborNames.length === 0) return;
+
+                let box = document.createElement('div');
+                box.className = 'cluster-suggestion-box notranslate';
+                box.setAttribute('translate', 'no');
+                box.style.cssText = "margin-left: 31px; margin-top: 6px; margin-bottom: 4px; padding: 6px 10px; background: rgba(46, 204, 113, 0.12); border: 1px dashed #2ecc71; border-radius: 6px; font-size: 0.8rem; color: #cbd5e1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;";
+
+                let textSpan = document.createElement('span');
+                textSpan.innerHTML = `🚐 <b>Trasa w okolicy (maks. 3 najbliższe):</b> ${availableNeighborNames.join(', ')}`;
+                box.appendChild(textSpan);
+
+                if (neighborCheckboxesToToggle.length > 0) {
+                    let addBtn = document.createElement('button');
+                    addBtn.type = "button";
+                    addBtn.innerText = `+ Dodaj okolice (${neighborCheckboxesToToggle.length})`;
+                    addBtn.style.cssText = "background: #2ecc71; color: #0d1117; font-weight: 800; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.76rem; text-transform: uppercase;";
+
+                    addBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        neighborCheckboxesToToggle.forEach(c => { c.checked = true; });
+                        updateMutualFiltering();
+                        updatePriceDisplay();
                     });
 
-                    if (availableNeighborNames.length === 0) return;
-
-                    let box = document.createElement('div');
-                    box.className = 'cluster-suggestion-box notranslate';
-                    box.setAttribute('translate', 'no');
-                    box.style.cssText = "margin-left: 31px; margin-top: 6px; margin-bottom: 4px; padding: 6px 10px; background: rgba(46, 204, 113, 0.12); border: 1px dashed #2ecc71; border-radius: 6px; font-size: 0.8rem; color: #cbd5e1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;";
-
-                    let textSpan = document.createElement('span');
-                    textSpan.innerHTML = `🚐 <b>Trasa w okolicy:</b> ${availableNeighborNames.join(', ')}`;
-                    box.appendChild(textSpan);
-
-                    if (neighborCheckboxesToToggle.length > 0) {
-                        let addBtn = document.createElement('button');
-                        addBtn.type = "button";
-                        addBtn.innerText = `+ Dodaj okolice (${neighborCheckboxesToToggle.length})`;
-                        addBtn.style.cssText = "background: #2ecc71; color: #0d1117; font-weight: 800; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.76rem; text-transform: uppercase;";
-
-                        addBtn.addEventListener('click', function(e) {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            neighborCheckboxesToToggle.forEach(c => { c.checked = true; });
-                            updateMutualFiltering();
-                            updatePriceDisplay();
-                        });
-
-                        box.appendChild(addBtn);
-                    }
-
-                    parentLabel.appendChild(box);
+                    box.appendChild(addBtn);
                 }
+
+                parentLabel.appendChild(box);
             });
         }
 
@@ -2453,34 +2543,15 @@
                 totalRegionDaysSum += datesSet.size;
             });
 
-            let unassigned = Object.keys(regionDatesMap);
-            let clusters = [];
-
-            if (isDualFormat) {
-                clusters = unassigned.map(rKey => [rKey]);
-            } else {
-                while (unassigned.length > 0) {
-                    let seed = unassigned.shift();
-                    let currentCluster = [seed];
-
-                    let changed = true;
-                    while (changed) {
-                        changed = false;
-                        for (let i = 0; i < unassigned.length; i++) {
-                            let candidate = unassigned[i];
-                            let canJoin = currentCluster.some(inCluster => areRegionsNeighbors(inCluster, candidate));
-
-                            if (canJoin) {
-                                currentCluster.push(candidate);
-                                unassigned.splice(i, 1);
-                                changed = true;
-                                break;
-                            }
-                        }
-                    }
-                    clusters.push(currentCluster);
-                }
-            }
+            syncSelectedRegionOrder();
+            let orderedKeys = Object.keys(regionDatesMap).sort((a, b) => {
+                let ia = selectedRegionOrder.indexOf(a);
+                let ib = selectedRegionOrder.indexOf(b);
+                if (ia === -1) ia = 999999;
+                if (ib === -1) ib = 999999;
+                return ia - ib;
+            });
+            let clusters = buildCorridorClusters(orderedKeys, isDualFormat);
 
             let billableDaysTotal = 0;
 
@@ -3078,6 +3149,7 @@
         }
 
         document.getElementById('btnUnselectAll').addEventListener('click', function() {
+            selectedRegionOrder = [];
             document.querySelectorAll('.region-chk, .week-chk').forEach(c => c.checked = false);
             document.querySelectorAll('.week-card-label').forEach(el => el.classList.remove('is-checked')); 
             var sInput = document.getElementById('regionSearchInput');

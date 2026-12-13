@@ -2036,6 +2036,7 @@
         })();
     </script>
 
+    <script src="region-coords.js"></script>
     <!-- LOGIKA SZYBKIEGO FORMULARZA ZAMÓWIENIA -->
     <script>
         (function() {
@@ -2889,6 +2890,15 @@
                 return n === 1 ? "dzień" : "dni";
             }
 
+            var MAX_CORRIDOR_NEIGHBORS = 3;
+
+            function getRegionDistanceKm(rA, rB) {
+                if (typeof window.getDabuRegionDistanceKm === "function") {
+                    return window.getDabuRegionDistanceKm(canonicalRegionKey(rA), canonicalRegionKey(rB));
+                }
+                return Infinity;
+            }
+
             function computeSelectedCorridors(availableList) {
                 var list = availableList || getCurrentAvailableRegions();
                 var availableByKey = new Map();
@@ -2918,22 +2928,22 @@
                     while (unassigned.length > 0) {
                         var seed = unassigned.shift();
                         var currentCluster = [seed];
-                        var changed = true;
-                        while (changed) {
-                            changed = false;
-                            for (var i = 0; i < unassigned.length; i++) {
-                                var candidate = unassigned[i];
-                                var canJoin = currentCluster.some(function(inCluster) {
-                                    return areRegionsNeighbors(inCluster, candidate);
-                                });
-                                if (canJoin) {
-                                    currentCluster.push(candidate);
-                                    unassigned.splice(i, 1);
-                                    changed = true;
-                                    break;
-                                }
-                            }
-                        }
+                        var directMatches = unassigned
+                            .filter(function(candidate) {
+                                return areRegionsNeighbors(seed, candidate);
+                            })
+                            .sort(function(a, b) {
+                                var da = getRegionDistanceKm(seed, a);
+                                var db = getRegionDistanceKm(seed, b);
+                                if (da !== db) return da - db;
+                                return a.localeCompare(b, "pl", { sensitivity: "base" });
+                            })
+                            .slice(0, MAX_CORRIDOR_NEIGHBORS);
+                        directMatches.forEach(function(matchedKey) {
+                            currentCluster.push(matchedKey);
+                            var idx = unassigned.indexOf(matchedKey);
+                            if (idx !== -1) unassigned.splice(idx, 1);
+                        });
                         rawClusters.push(currentCluster);
                     }
                 }
@@ -2997,22 +3007,44 @@
                 var availableByKey = new Map();
                 list.forEach(function(r) { availableByKey.set(r.key, r); });
 
-                var nearbyKeys = new Set();
-                selectedRegions.forEach(function(_, selKey) {
-                    var nSet = CANONICAL_NEIGHBORS_MAP[selKey];
+                var corridors = computeSelectedCorridors(list);
+                var nearbyOrdered = [];
+                var seenNearby = new Set();
+
+                corridors.clusters.forEach(function(c) {
+                    if (!c.keys || c.keys.length === 0) return;
+                    var anchorKey = c.keys[0];
+                    var remainingSlots = MAX_CORRIDOR_NEIGHBORS - (c.keys.length - 1);
+                    if (remainingSlots <= 0) return;
+
+                    var nSet = CANONICAL_NEIGHBORS_MAP[anchorKey];
                     if (!nSet) return;
-                    nSet.forEach(function(nKey) {
-                        if (!selectedRegions.has(nKey) && availableByKey.has(nKey)) {
-                            nearbyKeys.add(nKey);
+
+                    var nearestCandidates = Array.from(nSet)
+                        .filter(function(nKey) {
+                            return nKey !== anchorKey && availableByKey.has(nKey);
+                        })
+                        .sort(function(a, b) {
+                            var da = getRegionDistanceKm(anchorKey, a);
+                            var db = getRegionDistanceKm(anchorKey, b);
+                            if (da !== db) return da - db;
+                            return availableByKey.get(a).name.localeCompare(availableByKey.get(b).name, "pl", { sensitivity: "base" });
+                        })
+                        .slice(0, MAX_CORRIDOR_NEIGHBORS);
+
+                    var addedForAnchor = 0;
+                    nearestCandidates.forEach(function(nKey) {
+                        if (addedForAnchor >= remainingSlots) return;
+                        if (selectedRegions.has(nKey)) return;
+                        addedForAnchor++;
+                        if (!seenNearby.has(nKey)) {
+                            seenNearby.add(nKey);
+                            nearbyOrdered.push(nKey);
                         }
                     });
                 });
 
-                return Array.from(nearbyKeys)
-                    .map(function(k) { return availableByKey.get(k); })
-                    .sort(function(a, b) {
-                        return a.name.localeCompare(b.name, "pl", { sensitivity: "base" });
-                    });
+                return nearbyOrdered.map(function(k) { return availableByKey.get(k); });
             }
 
             function escapeHtml(str) {
@@ -3207,7 +3239,7 @@
 
                         var title = document.createElement("div");
                         title.className = "qo-nearby-title";
-                        title.textContent = "📍 Dostępne w okolicy w wybranym terminie (ten sam korytarz):";
+                        title.textContent = "📍 Najbliższe w okolicy w wybranym terminie (maks. 3 do korytarza):";
                         header.appendChild(title);
 
                         if (nearby.length >= 2) {
@@ -3260,7 +3292,7 @@
 
                         var note = document.createElement("div");
                         note.className = "qo-nearby-note";
-                        note.textContent = "Kliknięcie dodaje rejon do wspólnego korytarza — nakładające się dni liczą się tylko raz (wybór należy do Ciebie).";
+                        note.textContent = "Kliknięcie dodaje rejon do wspólnego korytarza (maks. 3 najbliższe w okolicy, bez dalszego łączenia).";
 
                         nearbyBoxEl.appendChild(header);
                         nearbyBoxEl.appendChild(chips);

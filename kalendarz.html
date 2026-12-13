@@ -1269,6 +1269,7 @@
     <!-- NIEWIDOCZNY KONTENER DLA GOOGLE TRANSLATE -->
     <div id="google_translate_element" style="display:none;"></div>
 
+    <script src="region-coords.js"></script>
     <script>
     (function() {
         const calLang = ((navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase());
@@ -1534,6 +1535,43 @@
             let neighborsB = (NEIGHBOR_CLUSTERS_MAP[keyB] || []).map(cleanNameForCompare);
 
             return neighborsA.includes(keyB) || neighborsB.includes(keyA);
+        }
+
+        const MAX_CORRIDOR_NEIGHBORS = 3;
+
+        function getRegionDistanceKm(rA, rB) {
+            if (typeof window.getDabuRegionDistanceKm === 'function') {
+                return window.getDabuRegionDistanceKm(cleanNameForCompare(rA), cleanNameForCompare(rB));
+            }
+            return Infinity;
+        }
+
+        function buildCorridorClusters(orderedKeys, isMapSelected) {
+            const unassigned = orderedKeys.slice();
+            if (isMapSelected) {
+                return unassigned.map(rKey => [rKey]);
+            }
+            const clusters = [];
+            while (unassigned.length > 0) {
+                const seed = unassigned.shift();
+                const currentCluster = [seed];
+                const directMatches = unassigned
+                    .filter(candidate => areRegionsNeighbors(seed, candidate))
+                    .sort((a, b) => {
+                        const da = getRegionDistanceKm(seed, a);
+                        const db = getRegionDistanceKm(seed, b);
+                        if (da !== db) return da - db;
+                        return a.localeCompare(b, 'pl', { sensitivity: 'base' });
+                    })
+                    .slice(0, MAX_CORRIDOR_NEIGHBORS);
+                directMatches.forEach(matchedKey => {
+                    currentCluster.push(matchedKey);
+                    const idx = unassigned.indexOf(matchedKey);
+                    if (idx !== -1) unassigned.splice(idx, 1);
+                });
+                clusters.push(currentCluster);
+            }
+            return clusters;
         }
 
         // Algorytm obliczania świąt w Niemczech
@@ -2258,6 +2296,26 @@
                 });
             }
 
+            function getCorridorStatusForRegion(regionKey) {
+                const orderedCartKeys = [];
+                globalCart.forEach(item => {
+                    const rk = cleanNameForCompare(item.region);
+                    if (rk && !orderedCartKeys.includes(rk)) {
+                        orderedCartKeys.push(rk);
+                    }
+                });
+                const clusters = buildCorridorClusters(orderedCartKeys, false);
+                for (const c of clusters) {
+                    if (c.slice(1).includes(regionKey)) {
+                        return { isNonAnchorMember: true, remainingSlots: 0 };
+                    }
+                    if (c[0] === regionKey) {
+                        return { isNonAnchorMember: false, remainingSlots: Math.max(0, MAX_CORRIDOR_NEIGHBORS - (c.length - 1)) };
+                    }
+                }
+                return { isNonAnchorMember: false, remainingSlots: MAX_CORRIDOR_NEIGHBORS };
+            }
+
             // =========================================================================
             // POBIERANIE TERMINÓW Z KOLEJNEGO TYGODNIA WIDOCZNEGO W KALENDARZU
             // =========================================================================
@@ -2284,11 +2342,22 @@
 
                 const allNextWeekEntries = resultsPerDay.flat();
                 const targetKey = cleanNameForCompare(targetRegionName);
-                const neighborKeys = getNeighborKeysForRegion(targetRegionName);
+                const corrStatus = getCorridorStatusForRegion(targetKey);
+                const canSuggestNeighbors = !corrStatus.isNonAnchorMember && corrStatus.remainingSlots > 0;
+                const nearestNeighborKeys = canSuggestNeighbors
+                    ? getNeighborKeysForRegion(targetRegionName)
+                        .filter(nKey => allNextWeekEntries.some(e => cleanNameForCompare(e.region) === nKey))
+                        .sort((a, b) => {
+                            const da = getRegionDistanceKm(targetKey, a);
+                            const db = getRegionDistanceKm(targetKey, b);
+                            if (da !== db) return da - db;
+                            return a.localeCompare(b, 'pl', { sensitivity: 'base' });
+                        })
+                        .slice(0, Math.min(MAX_CORRIDOR_NEIGHBORS, corrStatus.remainingSlots))
+                    : [];
 
                 const sameRegionMatches = [];
                 const neighborMatches = [];
-                const sameLandMatches = [];
 
                 const mapSelected = isCalMapSelected();
                 allNextWeekEntries.forEach(entry => {
@@ -2298,23 +2367,17 @@
                             ...entry,
                             matchType: 'same_region'
                         });
-                    } else if (!mapSelected && neighborKeys.includes(rKey)) {
+                    } else if (!mapSelected && canSuggestNeighbors && nearestNeighborKeys.includes(rKey)) {
                         neighborMatches.push({
                             ...entry,
                             matchType: 'neighbor'
-                        });
-                    } else if (!mapSelected && targetLandName && entry.land && cleanNameForCompare(entry.land) === cleanNameForCompare(targetLandName)) {
-                        sameLandMatches.push({
-                            ...entry,
-                            matchType: 'same_land'
                         });
                     }
                 });
 
                 const combined = [
                     ...sameRegionMatches,
-                    ...neighborMatches,
-                    ...sameLandMatches
+                    ...neighborMatches
                 ];
 
                 const seen = new Set();
@@ -2332,7 +2395,19 @@
             function buildSameDayNearbyProposals(targetRegionName, targetLandName) {
                 if (isCalMapSelected()) return [];
                 const targetKey = cleanNameForCompare(targetRegionName);
-                const neighborKeys = getNeighborKeysForRegion(targetRegionName);
+                const corrStatus = getCorridorStatusForRegion(targetKey);
+                if (corrStatus.isNonAnchorMember || corrStatus.remainingSlots <= 0) return [];
+
+                const neighborKeys = getNeighborKeysForRegion(targetRegionName)
+                    .filter(nKey => currentDayRegionsList.some(r => cleanNameForCompare(r.region) === nKey))
+                    .sort((a, b) => {
+                        const da = getRegionDistanceKm(targetKey, a);
+                        const db = getRegionDistanceKm(targetKey, b);
+                        if (da !== db) return da - db;
+                        return a.localeCompare(b, 'pl', { sensitivity: 'base' });
+                    })
+                    .slice(0, Math.min(MAX_CORRIDOR_NEIGHBORS, corrStatus.remainingSlots));
+
                 const proposals = [];
                 const addedKeys = new Set([targetKey]);
 
@@ -2350,22 +2425,7 @@
                     }
                 });
 
-                if (proposals.length < 3 && targetLandName) {
-                    currentDayRegionsList.forEach(r => {
-                        const rKey = cleanNameForCompare(r.region);
-                        if (!addedKeys.has(rKey) && r.land === targetLandName) {
-                            addedKeys.add(rKey);
-                            proposals.push({
-                                region: r.region,
-                                dateDisplay: r.dateDisplay,
-                                dateYMD: r.dateYMD,
-                                isDirectNeighbor: false
-                            });
-                        }
-                    });
-                }
-
-                return proposals.slice(0, 5);
+                return proposals;
             }
 
             async function renderNearbyAndNextWeekPanel(rowEl, baseDateYMD, regionName, landName) {
@@ -2575,35 +2635,8 @@
                     };
                 }
 
-                // Grupowanie sąsiadujących rejonów w korytarze wspólne (wyłączone w wariancie Raport PRO i Mapa Online)
-                let unassigned = Object.keys(regionDatesMap);
-                let clusters = [];
-
-                if (isMapSelected) {
-                    clusters = unassigned.map(rKey => [rKey]);
-                } else {
-                    while (unassigned.length > 0) {
-                        let seed = unassigned.shift();
-                        let currentCluster = [seed];
-
-                        let changed = true;
-                        while (changed) {
-                            changed = false;
-                            for (let i = 0; i < unassigned.length; i++) {
-                                let candidate = unassigned[i];
-                                let canJoin = currentCluster.some(inCluster => areRegionsNeighbors(inCluster, candidate));
-
-                                if (canJoin) {
-                                    currentCluster.push(candidate);
-                                    unassigned.splice(i, 1);
-                                    changed = true;
-                                    break;
-                                }
-                            }
-                        }
-                        clusters.push(currentCluster);
-                    }
-                }
+                // Grupowanie sąsiadujących rejonów w korytarze wspólne (maks. 3 najbliższe dla rejonu bazowego, bez łańcuchowania; wyłączone w Mapie Online)
+                let clusters = buildCorridorClusters(Object.keys(regionDatesMap), isMapSelected);
 
                 let billableDaysTotal = 0;
                 let baseNettoStandardTotal = 0;
