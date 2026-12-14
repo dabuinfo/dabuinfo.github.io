@@ -166,40 +166,166 @@
             margin: 6px 0;
         }
 
-        /* BANER I NAGŁÓWEK */
-        .banner-container {
+        /* NOWOCZESNY HERO (LOGO PAJĄKA + LIVE STATUS + PIGUŁKI) */
+        .dabu-hero {
             position: relative;
             width: 100%;
-            max-width: 460px;
-            margin: 0 auto 20px auto;
+            box-sizing: border-box;
+            background: linear-gradient(135deg, rgba(13, 22, 36, 0.92) 0%, rgba(8, 13, 24, 0.96) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin: 0 0 16px 0;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+            text-align: left;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
-        .main-banner {
-            width: 100%;
-            height: auto;
-            display: block;
-            border-radius: 10px;
+        .dabu-hero::before {
+            content: "";
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .dabu-hero-content {
+            flex: 1 1 auto;
+            min-width: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(46, 204, 113, 0.12);
+            border: 1px solid rgba(46, 204, 113, 0.35);
+            color: #6ee7b7;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            letter-spacing: 0.2px;
+        }
+
+        .hero-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #2ecc71;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.85);
+            animation: heroPulse 2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes heroPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.65; }
         }
 
         .offer-header {
-            color: #2ecc71;
-            font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+            color: #f8fafc;
+            font-size: clamp(1.15rem, 2.4vw, 1.55rem);
             font-weight: 800;
-            margin: 0 0 6px 0;
+            line-height: 1.25;
+            margin: 8px 0 6px 0;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
+        }
+
+        .offer-header-accent {
+            color: #2ecc71;
         }
 
         .offer-subheader {
-            color: #a0aab4;
-            font-size: 0.94rem;
-            max-width: 880px;
-            margin: 0 auto 16px auto;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #2a2a2a;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            max-width: 680px;
+            margin: 0 0 12px 0;
+        }
+
+        .hero-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            color: #cbd5e1;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .hero-emblem-wrap {
+            flex: 0 0 auto;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-emblem-img {
+            width: 136px;
+            height: 136px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.28), 0 0 12px rgba(245, 158, 11, 0.18);
+            animation: heroFloat 4.5s ease-in-out infinite;
+            display: block;
+        }
+
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-live-dot,
+            .hero-emblem-img {
+                animation: none !important;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .dabu-hero {
+                flex-direction: column-reverse;
+                text-align: center;
+                padding: 16px 14px;
+                gap: 12px;
+            }
+            .offer-subheader {
+                margin-left: auto;
+                margin-right: auto;
+                font-size: 0.86rem;
+            }
+            .hero-pills {
+                justify-content: center;
+            }
+            .hero-emblem-img {
+                width: 84px;
+                height: 84px;
+                border-radius: 14px;
+            }
         }
 
         /* GŁÓWNE KARTY OFERTY */
@@ -1751,15 +1877,26 @@
 
     <div class="offer-wrapper">
 
-        <!-- BANER GŁÓWNY NA CAŁĄ SZEROKOŚĆ -->
-        <div class="banner-container">
-            <img src="logo-dabu.png" alt="dabu-info – Sperrmüll Termine Deutschland, Wystawki Niemcy, Mapa GPS" class="main-banner">
-        </div>
-        
-        <h1 class="offer-header"><span class="notranslate" translate="no">Sperrmüll</span> Deutschland – Wystawki i Mapy Serwisów na Telefon</h1>
-        <div class="offer-subheader">
-            Sprawdzone terminy wystawek z dokładnymi ulicami pod nawigację oraz mapy serwisów po drodze. Wybierz tydzień i konkretny dostępny rejon — realizujemy dokładnie te miejsca, które zaznaczysz.
-        </div>
+        <!-- NOWOCZESNY HERO: LOGO PAJĄKA + LIVE STATUS + PIGUŁKI -->
+        <header class="dabu-hero">
+            <div class="dabu-hero-content">
+                <div class="hero-live-pill">
+                    <span class="hero-live-dot" aria-hidden="true"></span>
+                    <span id="heroLiveStatusText">Aktualne terminy wystawek • Niemcy 2026/2027</span>
+                </div>
+                <h1 class="offer-header"><span class="offer-header-accent notranslate" translate="no">Sperrmüll</span> Deutschland – Wystawki i Mapy Serwisów na Telefon</h1>
+                <p class="offer-subheader">Sprawdzone terminy wystawek z dokładnymi ulicami pod nawigację oraz mapy serwisów po drodze. Wybierz tydzień i konkretny dostępny rejon — realizujemy dokładnie te miejsca, które zaznaczysz.</p>
+                <div class="hero-pills">
+                    <span class="hero-pill">🧭 Sortowanie według chodu</span>
+                    <span class="hero-pill">🗺️ Mapy GPS</span>
+                    <span class="hero-pill">🌍 9 języków</span>
+                    <span class="hero-pill">📅 Terminy 2026/2027</span>
+                </div>
+            </div>
+            <div class="hero-emblem-wrap">
+                <img src="hero-spider.jpg" alt="dabu-info – Sperrmüll Termine Deutschland, Wystawki Niemcy, Mapa GPS" class="hero-emblem-img" width="136" height="136">
+            </div>
+        </header>
 
         <!-- GŁÓWNE ZAMÓWIENIE W JEDNYM KOMPAKTOWYM OKNIE (KROKI 1 → 2 → 3) -->
         <section class="quick-order-card" id="quickOrderCard">
@@ -5342,10 +5479,30 @@
                     })
                     .finally(function() {
                         isApiLoading = false;
+                        updateHeroLiveStatus();
                         renderWeekButtons();
                         pruneSelectedRegionsToCurrentWeek();
                         refreshRegionSelectionUI();
                     });
+            }
+
+            function updateHeroLiveStatus() {
+                var statusEl = document.getElementById("heroLiveStatusText");
+                if (!statusEl) return;
+                if (isApiLoaded && availabilityMatrixAll && typeof availabilityMatrixAll === "object") {
+                    var activeCount = 0;
+                    Object.keys(availabilityMatrixAll).forEach(function(k) {
+                        var v = availabilityMatrixAll[k];
+                        if (Array.isArray(v) ? v.length > 0 : (v && typeof v === "object" && Object.keys(v).length > 0)) {
+                            activeCount++;
+                        }
+                    });
+                    if (activeCount > 0) {
+                        statusEl.textContent = "Dostępne rejony z terminami: " + activeCount + " • Aktualizacja na bieżąco";
+                        return;
+                    }
+                }
+                statusEl.textContent = "Aktualne terminy wystawek • Niemcy 2026/2027";
             }
 
             function loadAnnual2027Availability() {
