@@ -284,12 +284,14 @@
         }
 
         .hero-emblem-img {
-            width: 136px;
-            height: 136px;
-            object-fit: cover;
-            border-radius: 18px;
-            border: 1px solid rgba(56, 189, 248, 0.38);
-            box-shadow: 0 0 28px rgba(56, 189, 248, 0.28), 0 0 12px rgba(245, 158, 11, 0.18);
+            width: 245px;
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            filter: drop-shadow(0 0 18px rgba(46, 204, 113, 0.35));
             animation: heroFloat 4.5s ease-in-out infinite;
             display: block;
         }
@@ -322,9 +324,9 @@
                 justify-content: center;
             }
             .hero-emblem-img {
-                width: 84px;
-                height: 84px;
-                border-radius: 14px;
+                width: 210px;
+                max-width: 82%;
+                height: auto;
             }
         }
 
@@ -1894,7 +1896,7 @@
                 </div>
             </div>
             <div class="hero-emblem-wrap">
-                <img src="hero-spider.jpg" alt="dabu-info – Sperrmüll Termine Deutschland, Wystawki Niemcy, Mapa GPS" class="hero-emblem-img" width="136" height="136">
+                <img src="hero-logo.png" alt="dabu-info – Sperrmüll Termine Deutschland, Wystawki Niemcy, Mapa GPS" class="hero-emblem-img" width="245" height="138">
             </div>
         </header>
 
@@ -5490,15 +5492,79 @@
                 var statusEl = document.getElementById("heroLiveStatusText");
                 if (!statusEl) return;
                 if (isApiLoaded && availabilityMatrixAll && typeof availabilityMatrixAll === "object") {
-                    var activeCount = 0;
-                    Object.keys(availabilityMatrixAll).forEach(function(k) {
-                        var v = availabilityMatrixAll[k];
-                        if (Array.isArray(v) ? v.length > 0 : (v && typeof v === "object" && Object.keys(v).length > 0)) {
-                            activeCount++;
-                        }
+                    var nowPl = new Date();
+                    var plY = nowPl.getFullYear(), plM = nowPl.getMonth() + 1, plD = nowPl.getDate(), plH = nowPl.getHours();
+                    try {
+                        var parts = new Intl.DateTimeFormat("en-CA", {
+                            timeZone: "Europe/Warsaw",
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            hourCycle: "h23"
+                        }).formatToParts(nowPl);
+                        parts.forEach(function(p) {
+                            if (p.type === "year") plY = parseInt(p.value, 10);
+                            else if (p.type === "month") plM = parseInt(p.value, 10);
+                            else if (p.type === "day") plD = parseInt(p.value, 10);
+                            else if (p.type === "hour") plH = parseInt(p.value, 10);
+                        });
+                    } catch (e) {}
+
+                    function toIsoDate(dt) {
+                        return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+                    }
+
+                    var todayDt = new Date(plY, plM - 1, plD);
+                    var dow = todayDt.getDay(); // 0=Nd, 1=Pn, ..., 4=Cz, 5=Pt, 6=Sb
+                    var tomorrowDt = new Date(plY, plM - 1, plD + 1);
+                    var tomorrowIso = toIsoDate(tomorrowDt);
+
+                    var offsetDays = 1;
+                    if (dow === 4 && plH >= 18) offsetDays = 4; // Cz po 18:00 -> Pn
+                    else if (dow === 5) offsetDays = 3;          // Pt -> Pn
+                    else if (dow === 6) offsetDays = 2;          // Sb -> Pn
+
+                    var minTargetDt = new Date(plY, plM - 1, plD + offsetDays);
+                    var minTargetIso = toIsoDate(minTargetDt);
+
+                    var regionsByIso = {};
+                    Object.keys(availabilityMatrixAll).forEach(function(weekKey) {
+                        var weekItems = availabilityMatrixAll[weekKey];
+                        if (!Array.isArray(weekItems)) return;
+                        weekItems.forEach(function(item) {
+                            var rawName = typeof item === "string" ? item : (item && item.nazwa ? item.nazwa : "");
+                            if (!rawName) return;
+                            var cleanKey = cleanNameForCompare(rawName);
+                            var finalKey = SUB_TO_PARENT_MAP[cleanKey] || cleanKey;
+                            var dStr = (typeof item === "object" && item) ? String(item.daty || item["DATA (PN-SOB)"] || "") : "";
+                            if (!dStr || dStr === "-") return;
+                            dStr.split(/[\r\n,]+/).forEach(function(part) {
+                                var m = part.trim().match(/(\d{4})-(\d{2})-(\d{2})/);
+                                if (!m) return;
+                                var iso = m[0];
+                                if (!regionsByIso[iso]) regionsByIso[iso] = new Set();
+                                regionsByIso[iso].add(finalKey);
+                            });
+                        });
                     });
-                    if (activeCount > 0) {
-                        statusEl.textContent = "Dostępne rejony z terminami: " + activeCount + " • Aktualizacja na bieżąco";
+
+                    var sortedIsos = Object.keys(regionsByIso).filter(function(iso) {
+                        return iso >= minTargetIso && regionsByIso[iso].size > 0;
+                    }).sort();
+
+                    if (sortedIsos.length > 0) {
+                        var chosenIso = sortedIsos[0];
+                        var count = regionsByIso[chosenIso].size;
+                        var cm = chosenIso.match(/(\d{4})-(\d{2})-(\d{2})/);
+                        var cDt = new Date(parseInt(cm[1], 10), parseInt(cm[2], 10) - 1, parseInt(cm[3], 10));
+                        var dayNames = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"];
+                        var dateLabel = dayNames[cDt.getDay()] + ", " + cm[3] + "." + cm[2];
+                        if (chosenIso === tomorrowIso) {
+                            statusEl.textContent = "Dostępne rejony na jutro (" + dateLabel + "): " + count;
+                        } else {
+                            statusEl.textContent = "Dostępne rejony na najbliższy termin (" + dateLabel + "): " + count;
+                        }
                         return;
                     }
                 }
