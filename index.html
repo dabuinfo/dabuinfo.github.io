@@ -2241,32 +2241,44 @@
             };
 
             var REGION_2027_LIST = [
+                { name: "Altenkirchen (Westerwald)", land: "Rheinland-Pfalz" },
                 { name: "Altmarkkreis-Salzwedel", land: "Sachsen-Anhalt" },
-                { name: "Bonn", land: "Nordrhein-Westfalen" },
+                { name: "Amberg", land: "Bayern" },
+                { name: "Bayreuth", land: "Bayern" },
                 { name: "Bernkastel-Wittlich", land: "Rheinland-Pfalz" },
+                { name: "Bonn", land: "Nordrhein-Westfalen" },
+                { name: "Calw", land: "Baden-Württemberg" },
                 { name: "Eifelkreis Bitburg-Prüm", land: "Rheinland-Pfalz" },
                 { name: "Erftstadt", land: "Nordrhein-Westfalen" },
                 { name: "Eschwege", land: "Hessen" },
-                { name: "Fulda Stadt", land: "Hessen" },
                 { name: "Freudenstadt", land: "Baden-Württemberg" },
+                { name: "Fulda Stadt", land: "Hessen" },
                 { name: "Gifhorn", land: "Niedersachsen" },
+                { name: "Heilbronn Landkreis", land: "Baden-Württemberg" },
                 { name: "Hofheim am Taunus", land: "Hessen" },
                 { name: "Holzminden", land: "Niedersachsen" },
                 { name: "Kelkheim am Taunus", land: "Hessen" },
                 { name: "Königstein am Taunus", land: "Hessen" },
                 { name: "Limburg-Weilburg", land: "Hessen" },
                 { name: "Lüneburg", land: "Niedersachsen" },
+                { name: "Main-Kinzig-Kreis", land: "Hessen" },
+                { name: "Main-Taunus-Kreis", land: "Hessen" },
                 { name: "Mayen-Koblenz", land: "Rheinland-Pfalz" },
                 { name: "Monachium-Południowy Wschód", land: "Bayern" },
+                { name: "München Landkreis", land: "Bayern" },
                 { name: "Münster", land: "Nordrhein-Westfalen" },
                 { name: "Neustadt a.d. Waldnaab", land: "Bayern" },
                 { name: "Ortenau", land: "Baden-Württemberg" },
                 { name: "Rendsburg-Eckernförde", land: "Schleswig-Holstein" },
                 { name: "Rhein-Neckar-Kreis", land: "Baden-Württemberg" },
+                { name: "Schwedt/Oder", land: "Brandenburg" },
                 { name: "Stade", land: "Niedersachsen" },
                 { name: "Trier-Saarburg", land: "Rheinland-Pfalz" },
                 { name: "Vulkaneifel", land: "Rheinland-Pfalz" },
+                { name: "Walldorf-Mörfelden", land: "Hessen" },
+                { name: "Werra-Meissner", land: "Hessen" },
                 { name: "Westerwaldkreis", land: "Rheinland-Pfalz" },
+                { name: "Willich", land: "Nordrhein-Westfalen" },
                 { name: "Wuppertal", land: "Nordrhein-Westfalen" },
                 { name: "Zollernalb", land: "Baden-Württemberg" }
             ];
@@ -2909,6 +2921,22 @@
                     });
 
                     if (isAnnual2027Loaded && annual2027DaysMap && Object.keys(annual2027DaysMap).length > 0) {
+                        var weeklyLandFallback = new Map();
+                        if (isApiLoaded && availabilityMatrixAll && typeof availabilityMatrixAll === "object") {
+                            Object.keys(availabilityMatrixAll).forEach(function(wk) {
+                                var arr = availabilityMatrixAll[wk];
+                                if (!Array.isArray(arr)) return;
+                                arr.forEach(function(it) {
+                                    if (!it || typeof it !== "object") return;
+                                    var itName = it.nazwa ? String(it.nazwa) : "";
+                                    var itLand = (it.land || it.Land) ? String(it.land || it.Land).trim() : "";
+                                    if (!itName || !itLand) return;
+                                    weeklyLandFallback.set(cleanNameForCompare(itName), itLand);
+                                    weeklyLandFallback.set(cleanAnnual2027Key(itName), itLand);
+                                });
+                            });
+                        }
+
                         var live2027Map = new Map();
                         Object.keys(annual2027DaysMap).forEach(function(rawKey) {
                             var dni = Number(annual2027DaysMap[rawKey]) || 0;
@@ -2917,7 +2945,7 @@
                             var cleanKey = cleanAnnual2027Key(rawKey);
                             var known = known2027Map.get(cleanKey);
                             var displayName = known ? known.name : formatNazwaRejonu(rawKey);
-                            var land = known ? known.land : "";
+                            var land = (known && known.land) ? known.land : (weeklyLandFallback.get(cleanKey) || weeklyLandFallback.get(cleanNameForCompare(rawKey)) || "");
 
                             if (!live2027Map.has(cleanKey)) {
                                 live2027Map.set(cleanKey, {

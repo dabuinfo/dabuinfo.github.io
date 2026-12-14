@@ -222,6 +222,7 @@
         .region-checkbox-label:hover:not(.disabled) { background: #2f2f2f; border-color: rgba(46, 204, 113, 0.4); }
         .region-checkbox-label.checked { border-color: var(--accent-green); background: rgba(46, 204, 113, 0.1); }
         .region-checkbox-label input { margin-right: 10px; width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent-green); flex-shrink: 0; }
+        .region-land-label { display: block; font-size: 0.76rem; color: #94a3b8; font-weight: 500; margin-top: 2px; }
 
         .region-checkbox-label.disabled {
             opacity: 0.42;
@@ -785,6 +786,48 @@
             "Zollernalb"
         ];
 
+        const regionLandMap = {
+            "Altenkirchen (Westerwald)": "Rheinland-Pfalz",
+            "Altmarkkreis-Salzwedel": "Sachsen-Anhalt",
+            "Amberg": "Bayern",
+            "Bayreuth": "Bayern",
+            "Bonn": "Nordrhein-Westfalen",
+            "Bernkastel-Wittlich": "Rheinland-Pfalz",
+            "Calw": "Baden-Württemberg",
+            "Eifelkreis Bitburg-Prüm": "Rheinland-Pfalz",
+            "Erftstadt": "Nordrhein-Westfalen",
+            "Eschwege": "Hessen",
+            "Freudenstadt": "Baden-Württemberg",
+            "Fulda Stadt": "Hessen",
+            "Gifhorn": "Niedersachsen",
+            "Heilbronn Landkreis": "Baden-Württemberg",
+            "Hofheim am Taunus": "Hessen",
+            "Holzminden": "Niedersachsen",
+            "Kelkheim am Taunus": "Hessen",
+            "Königstein am Taunus": "Hessen",
+            "Limburg-Weilburg": "Hessen",
+            "Lüneburg": "Niedersachsen",
+            "Main-Kinzig-Kreis": "Hessen",
+            "Main-Taunus-Kreis": "Hessen",
+            "Mayen-Koblenz": "Rheinland-Pfalz",
+            "München Landkreis": "Bayern",
+            "Münster": "Nordrhein-Westfalen",
+            "Neustadt a.d. Waldnaab": "Bayern",
+            "Ortenau": "Baden-Württemberg",
+            "Rendsburg-Eckenförde": "Schleswig-Holstein",
+            "Rhein-Neckar-Kreis": "Baden-Württemberg",
+            "Schwedt/Oder": "Brandenburg",
+            "Stade": "Niedersachsen",
+            "Trier-Saarburg": "Rheinland-Pfalz",
+            "Vulkaneifel": "Rheinland-Pfalz",
+            "Walldorf-Mörfelden": "Hessen",
+            "Werra-Meissner": "Hessen",
+            "Westerwaldkreis": "Rheinland-Pfalz",
+            "Willich": "Nordrhein-Westfalen",
+            "Wuppertal": "Nordrhein-Westfalen",
+            "Zollernalb": "Baden-Württemberg"
+        };
+
         const noScrappersRegions = ["Rhein-Neckar", "Freudenstadt", "Eschwege"];
         const onlyScrappersRegions = ["Zollernalb"];
 
@@ -913,6 +956,14 @@
             textSpan.setAttribute('translate', 'no');
             textSpan.textContent = name;
             contentWrap.appendChild(textSpan);
+
+            if (regionLandMap[name]) {
+                const landSpan = document.createElement('span');
+                landSpan.className = 'region-land-label notranslate';
+                landSpan.setAttribute('translate', 'no');
+                landSpan.textContent = regionLandMap[name];
+                contentWrap.appendChild(landSpan);
+            }
 
             const daysBadge = document.createElement('span');
             daysBadge.className = 'region-days-badge is-pending';
