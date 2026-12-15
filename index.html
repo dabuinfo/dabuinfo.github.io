@@ -1995,11 +1995,11 @@
                     <div id="qoDaysBlock" style="margin-top: 14px;">
                         <span class="qo-sub-label" id="qoDaysSubLabel" style="margin-top: 0;">Ile dni w trasie?</span>
                         <div class="qo-days-row">
-                            <button type="button" class="qo-day-btn" data-days="1">1 dzień</button>
+                            <button type="button" class="qo-day-btn active" data-days="1">1 dzień</button>
                             <button type="button" class="qo-day-btn" data-days="2">2 dni</button>
                             <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                             <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
-                            <button type="button" class="qo-day-btn active" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień</button>
+                            <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień</button>
                         </div>
                         <div class="qo-avail-days-box" id="qoAvailableDaysBlock" style="display: none;"></div>
                     </div>
@@ -2286,7 +2286,7 @@
             var selectedService = "wystawki";
             var selectedOrderFormat = "raport";
             var selectedWeekIds = new Set();
-            var selectedDays = "tydzien";
+            var selectedDays = "1";
             var selectedCountry = "Niemcy";
             var selectedOverlays = new Set();
             var selectedRegions = new Map(); // key -> { name, land, inDb }
@@ -3678,6 +3678,9 @@
                                 setSerwisySelectedDates(srvAvail);
                                 datesWereAutoSelected = true;
                             }
+                        } else if (reqN === 1 && (srvCur.length === 0 || (reason === "dayBtn" && datesWereAutoSelected))) {
+                            setSerwisySelectedDates([srvAvail[0]]);
+                            datesWereAutoSelected = true;
                         } else if (reason === "dayBtn") {
                             if (datesWereAutoSelected) {
                                 setSerwisySelectedDates([]);
@@ -3717,6 +3720,9 @@
                         if (reason === "dayBtn" || curSel.length === 0) {
                             setClusterSelectedDates(c, availSorted);
                         }
+                    } else if (nDays === 1 && (curSel.length === 0 || (reason === "dayBtn" && datesWereAutoSelected))) {
+                        anyHadMoreThanN = true;
+                        setClusterSelectedDates(c, [availSorted[0]]);
                     } else {
                         anyHadMoreThanN = true;
                         allAutoSelected = false;
@@ -3731,9 +3737,9 @@
                 });
 
                 if (reason === "dayBtn") {
-                    datesWereAutoSelected = !anyHadMoreThanN && allAutoSelected;
-                } else if (!anyHadMoreThanN) {
-                    datesWereAutoSelected = true;
+                    datesWereAutoSelected = (nDays === 1) ? allAutoSelected : (!anyHadMoreThanN && allAutoSelected);
+                } else if (!anyHadMoreThanN || nDays === 1) {
+                    datesWereAutoSelected = allAutoSelected;
                 }
             }
 
