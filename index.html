@@ -2057,8 +2057,7 @@
                             <input type="number" id="qoProposedRateInput" class="qo-input" min="0" step="0.5" placeholder="Twoja stawka za dzień...">
                             <span class="qo-proposed-rate-unit" id="qoProposedRateUnit">zł / dzień</span>
                         </div>
-                        <div class="qo-proposed-rate-hint" id="qoProposedRateHint">Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.</div>
-                        <div id="qoProposedRateMinNote" style="display: none; margin-top: 6px; font-size: 0.8rem; font-weight: 700;"></div>
+                        <div class="qo-proposed-rate-hint">Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.</div>
                     </div>
 
                     <div class="qo-step2-preview" id="qoStep2PricePreview">💰 Cena końcowa: 40 zł</div>
@@ -2446,8 +2445,6 @@
             var proposedRateBlock = document.getElementById("qoProposedRateBlock");
             var proposedRateInput = document.getElementById("qoProposedRateInput");
             var proposedRateUnitEl = document.getElementById("qoProposedRateUnit");
-            var proposedRateMinNoteEl = document.getElementById("qoProposedRateMinNote");
-            var QO_MIN_PROPOSED_RATE = isPolishBrowser ? 8 : 2;
             var priceMainEl = document.getElementById("qoPriceMain");
             var priceSubEl = document.getElementById("qoPriceSub");
             var contactInput = document.getElementById("qoContact");
@@ -2514,29 +2511,9 @@
             if (proposedRateUnitEl) {
                 proposedRateUnitEl.textContent = qoCurrencySymbol + " / dzień";
             }
-            function updateProposedRateMinNote() {
-                if (!proposedRateInput || !proposedRateMinNoteEl) return;
-                var raw = proposedRateInput.value.trim().replace(",", ".");
-                if (raw === "") {
-                    proposedRateMinNoteEl.style.display = "none";
-                    proposedRateMinNoteEl.textContent = "";
-                    return;
-                }
-                var val = parseFloat(raw);
-                if (isNaN(val) || val < QO_MIN_PROPOSED_RATE) {
-                    proposedRateMinNoteEl.style.color = "#f87171";
-                    proposedRateMinNoteEl.textContent = "⚠️ Minimalna propozycja stawki to " + QO_MIN_PROPOSED_RATE + " " + qoCurrencySymbol + " / dzień.";
-                } else {
-                    proposedRateMinNoteEl.style.color = "#4ade80";
-                    proposedRateMinNoteEl.textContent = "✅ Minimalna propozycja stawki: " + QO_MIN_PROPOSED_RATE + " " + qoCurrencySymbol + " / dzień.";
-                }
-                proposedRateMinNoteEl.style.display = "block";
-            }
             if (proposedRateInput) {
-                proposedRateInput.min = String(QO_MIN_PROPOSED_RATE);
                 proposedRateInput.addEventListener("input", function() {
                     clearError();
-                    updateProposedRateMinNote();
                     updateServiceVisibilityAndPrice();
                 });
             }
@@ -3296,8 +3273,8 @@
 
                 var rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(",", ".") : "";
                 var parsedProposed = rawProposed !== "" ? parseFloat(rawProposed) : NaN;
-                var isInvalid = rawProposed !== "" && (isNaN(parsedProposed) || parsedProposed < QO_MIN_PROPOSED_RATE);
-                var hasProposedRate = !isNaN(parsedProposed) && parsedProposed >= QO_MIN_PROPOSED_RATE;
+                var isInvalid = rawProposed !== "" && (isNaN(parsedProposed) || parsedProposed <= 0);
+                var hasProposedRate = !isNaN(parsedProposed) && parsedProposed > 0;
 
                 var fmtMoney = function(v) {
                     return Number(v).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -5028,7 +5005,7 @@
                     return false;
                 }
                 if (selectedService === "rok2027" && est.annualSummary && est.annualSummary.isInvalid) {
-                    showError("Minimalna propozycja ceny za dzień to " + QO_MIN_PROPOSED_RATE + " " + qoCurrencySymbol + " (lub zostaw pole puste).");
+                    showError("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
                     if (proposedRateInput) proposedRateInput.focus();
                     return false;
                 }
