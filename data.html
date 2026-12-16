@@ -708,16 +708,16 @@
                         <div>
                             <div class="single-trip-title">🎯 Konfigurator trasy: wybierz nakładki, kraj i liczbę dni od dziś</div>
                             <div id="dataConfigRateDesc" style="font-size: 0.9rem; color: var(--muted-text); margin-top: 3px;">
-                                Stawka: <strong>40 PLN / dzień</strong> za każdy wybrany serwis w 1 państwie. Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.
+                                Stawka: <strong>40 PLN / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.
                             </div>
                         </div>
                         <div class="single-trip-price-badge" id="dataConfigPriceBadge">
-                            40 PLN / dzień (1 kraj + 1 serwis)
+                            40 PLN / dzień (1 kraj • dowolne serwisy)
                         </div>
                     </div>
 
                     <div>
-                        <label id="dataOverlaysLabel" style="margin-bottom: 10px; font-size: 0.92rem;">1. Zaznacz nakładki serwisowe pod Twoją trasę (40 PLN za dzień każda):</label>
+                        <label id="dataOverlaysLabel" style="margin-bottom: 10px; font-size: 0.92rem;">1. Zaznacz nakładki serwisowe pod Twoją trasę (40 PLN / dzień łącznie w 1 państwie):</label>
                         <div class="overlays-grid" id="overlaysGrid">
                             <label class="overlay-checkbox-card">
                                 <input type="checkbox" name="tripOverlay" value="Rowery Bosch eBike" data-countries="Niemcy,Włochy,Francja,Szwajcaria,Holandia,Austria,Belgia,Polska,Czechy,Dania,Norwegia,Szwecja,Islandia,Luksemburg,Wielka Brytania,Hiszpania,Finlandia" onchange="przeliczNakladkiWyjazd(this)">
@@ -954,19 +954,19 @@
             const overlaysLabel = document.getElementById('dataOverlaysLabel');
 
             if (heroDesc) {
-                heroDesc.innerHTML = `Stały cennik: <strong>${rateTxt} za dzień</strong> dla <strong>1 państwa i 1 nakładki serwisowej</strong> (do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`;
+                heroDesc.innerHTML = `Stały cennik: <strong>${rateTxt} za dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów, do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`;
             }
             if (quoteBadge) {
                 quoteBadge.textContent = `💳 ${rateTxt} za dzień`;
             }
             if (configDesc) {
-                configDesc.innerHTML = `Stawka: <strong>${rateTxt} / dzień</strong> za każdy wybrany serwis w 1 państwie. Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.`;
+                configDesc.innerHTML = `Stawka: <strong>${rateTxt} / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.`;
             }
             if (configBadge) {
-                configBadge.textContent = `${rateTxt} / dzień (1 kraj + 1 serwis)`;
+                configBadge.textContent = `${rateTxt} / dzień (1 kraj • dowolne serwisy)`;
             }
             if (overlaysLabel) {
-                overlaysLabel.textContent = `1. Zaznacz nakładki serwisowe pod Twoją trasę (${rateTxt} za dzień każda):`;
+                overlaysLabel.textContent = `1. Zaznacz nakładki serwisowe pod Twoją trasę (${rateTxt} / dzień łącznie w 1 państwie):`;
             }
         }
 
@@ -1185,11 +1185,11 @@
                 btn.classList.remove('quote-mode-btn');
 
                 if (iloscSerwisow === 0) {
-                    totalEl.innerText = `0 ${cur.unit} (${cur.rate} ${cur.unit} / dzień za 1 serwis)`;
+                    totalEl.innerText = `0 ${cur.unit} (${cur.rate} ${cur.unit} / dzień w 1 państwie)`;
                     btn.innerText = `Zamów dostęp do mapy`;
                 } else {
-                    const suma = dni * iloscSerwisow * cur.rate;
-                    totalEl.innerText = `${suma} ${cur.unit} (${iloscSerwisow} × ${dniEtykieta} × ${cur.rate} ${cur.unit})`;
+                    const suma = dni * cur.rate;
+                    totalEl.innerText = `${suma} ${cur.unit} (${dniEtykieta} × ${cur.rate} ${cur.unit} • ${iloscSerwisow} ${iloscSerwisow === 1 ? 'serwis' : 'serwisy/ów'} w 1 państwie)`;
                     btn.innerText = `Zamów dostęp (${suma} ${cur.unit})`;
                 }
             }

@@ -4520,13 +4520,13 @@
                             pln: 0,
                             eur: 0,
                             daysNum: srvOnlyDays,
-                            label: QO_RATE_TEXT + " za dzień za każdą wybraną listę serwisów",
-                            mainHtml: "💰 " + QO_RATE_TEXT + " / dzień za każdą wybraną listę serwisów",
-                            subHtml: "Zaznacz powyżej co najmniej 1 listę serwisów / hal (" + selectedCountry + ") — kwota wyliczy się automatycznie."
+                            label: QO_RATE_TEXT + " za dzień (1 kraj, bez względu na rodzaj serwisów)",
+                            mainHtml: "💰 " + QO_RATE_TEXT + " / dzień (1 kraj, bez względu na rodzaj serwisów)",
+                            subHtml: "Zaznacz powyżej co najmniej 1 listę serwisów / hal (" + selectedCountry + ") — stawka to " + QO_RATE_TEXT + " / dzień."
                         };
                     }
-                    var totalSrvPln = srvOnlyDays * overlayCount * 40;
-                    var totalSrvEur = srvOnlyDays * overlayCount * 10;
+                    var totalSrvPln = srvOnlyDays * 40;
+                    var totalSrvEur = srvOnlyDays * 10;
                     var srvPay = computePaymentTotals(totalSrvPln, totalSrvEur);
                     var srvDesc = hasSrvCustomDates
                         ? (srvOnlyDays + " " + srvDayWord + " (" + srvSelDates.map(formatIsoDateShort).join(", ") + ")")
@@ -4553,7 +4553,7 @@
                         daysNum: srvOnlyDays,
                         label: srvPay.finalText,
                         mainHtml: "💰 Cena końcowa: " + srvPay.finalText,
-                        subHtml: overlayCount + " " + (overlayCount === 1 ? "lista" : "listy/list") + " × " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ")" + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • " + getPaymentNoteSuffix(srvPay)
+                        subHtml: overlayCount + " " + (overlayCount === 1 ? "rodzaj serwisów" : "rodzaje/ów serwisów") + " • " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ")" + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • " + getPaymentNoteSuffix(srvPay)
                     };
                 }
 
@@ -4758,12 +4758,12 @@
                 var wystRateEur = 10;
                 var wystPln = wystDays * wystRatePln;
                 var wystEur = wystDays * wystRateEur;
-                var srvPln = srvDays * effectiveLists * 40;
-                var srvEur = srvDays * effectiveLists * 10;
+                var srvPln = srvDays * 40;
+                var srvEur = srvDays * 10;
                 var totalComboPln = wystPln + srvPln;
                 var totalComboEur = wystEur + srvEur;
                 var comboPay = computePaymentTotals(totalComboPln, totalComboEur);
-                var srvRateText = formatQoPrice(effectiveLists * 40, effectiveLists * 10);
+                var srvRateText = QO_RATE_TEXT;
 
                 var routeLabel = "1 trasa";
                 if (corridors && corridors.isMergedSingleCorridor) {
@@ -4775,7 +4775,7 @@
                 if (isWeekPack) {
                     if (hasDbDays) {
                         var comboWpMain = "💰 Cena końcowa (" + weekPackGenitive + ", " + routeLabel + "): " + comboPay.finalText;
-                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (!hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : "") + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
+                        var comboWpSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " (" + routeLabel + (splitBreakdownText ? ": " + splitBreakdownText : "") + ") + serwisy (" + selectedCountry + "): " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (!hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : "") + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
                         return {
                             isExact: overlayCount > 0,
                             hasExactDbDays: true,
@@ -4799,7 +4799,7 @@
                             subHtml: comboWpSub
                         };
                     }
-                    var fallbackDailyText = formatQoPrice(40 + (effectiveLists * 40), 10 + (effectiveLists * 10));
+                    var fallbackDailyText = formatQoPrice(80, 20);
                     return {
                         isExact: overlayCount > 0,
                         hasExactDbDays: false,
@@ -4825,7 +4825,7 @@
                 }
 
                 var comboSingleMain = "💰 Cena końcowa" + (corridors && corridors.hasSeparateCorridors ? (" (" + corridors.clustersCount + (isMapFormatActive() ? " rejony osobno" : " osobne trasy") + ")") : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + comboPay.finalText;
-                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy: " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + effectiveLists + " " + listWord + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
+                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy (" + selectedCountry + "): " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
                 return {
                     isExact: overlayCount > 0,
                     hasExactDbDays: hasDbDays,
