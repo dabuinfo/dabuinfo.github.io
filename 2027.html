@@ -607,7 +607,7 @@
                     <span class="proposed-rate-suffix" id="proposedRateSuffix">zł / dzień</span>
                 </div>
                 <div class="proposed-rate-hint">
-                    Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.
+                    Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.<span id="proposedRateMinNote" style="display: none; margin-top: 6px; font-size: 0.82rem; font-weight: 700;"></span>
                 </div>
             </div>
 
@@ -720,6 +720,7 @@
 
         // --- STANDARDOWA CENA PODSTAWOWA ZA DZIEŃ (40 zł PL / 10 € poza PL) ---
         const BASE_DAY_RATE = isPolish ? 40 : 10;
+        const MIN_PROPOSED_RATE = isPolish ? 8 : 2;
 
         const baseDayStr = `${BASE_DAY_RATE} ${currencySymbol}`;
 
@@ -868,6 +869,25 @@
         const orderLimitAlertBox = document.getElementById('orderLimitAlertBox');
         const cardFormatReport = document.getElementById('cardFormatReport');
         const proposedRateInput = document.getElementById('clientProposedRateInput');
+        const proposedRateMinNote = document.getElementById('proposedRateMinNote');
+        function updateProposedRateMinNote2027() {
+            if (!proposedRateInput || !proposedRateMinNote) return;
+            const raw = proposedRateInput.value.trim().replace(',', '.');
+            if (raw === '') {
+                proposedRateMinNote.style.display = 'none';
+                proposedRateMinNote.textContent = '';
+                return;
+            }
+            const val = parseFloat(raw);
+            if (isNaN(val) || val < MIN_PROPOSED_RATE) {
+                proposedRateMinNote.style.color = '#f87171';
+                proposedRateMinNote.textContent = `⚠️ Minimalna propozycja stawki to ${MIN_PROPOSED_RATE} ${currencySymbol} / dzień.`;
+            } else {
+                proposedRateMinNote.style.color = '#4ade80';
+                proposedRateMinNote.textContent = `✅ Minimalna propozycja stawki: ${MIN_PROPOSED_RATE} ${currencySymbol} / dzień.`;
+            }
+            proposedRateMinNote.style.display = 'block';
+        }
         const emailInput = document.getElementById('clientEmailInput');
         const reportLang2027Select = document.getElementById('reportLanguage2027');
         if (reportLang2027Select) {
@@ -1062,7 +1082,9 @@
         }
 
         if (proposedRateInput) {
+            proposedRateInput.min = String(MIN_PROPOSED_RATE);
             proposedRateInput.addEventListener('input', () => {
+                updateProposedRateMinNote2027();
                 updateCalculation();
             });
         }
@@ -1110,7 +1132,7 @@
 
             const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
             const parsedProposed = rawProposed !== '' ? parseFloat(rawProposed) : NaN;
-            const hasProposedRate = !isNaN(parsedProposed) && parsedProposed > 0;
+            const hasProposedRate = !isNaN(parsedProposed) && parsedProposed >= MIN_PROPOSED_RATE;
 
             if (hasProposedRate) {
                 calcTotalPrice.textContent = `💬 Do wyceny (propozycja: ${formatMoney(parsedProposed)} ${currencySymbol}/dzień)`;
@@ -1158,8 +1180,8 @@
         function getProposedQuoteCalculation(regionsArr) {
             const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
             const parsedProposed = rawProposed !== '' ? parseFloat(rawProposed) : NaN;
-            const isInvalid = rawProposed !== '' && (isNaN(parsedProposed) || parsedProposed <= 0);
-            const hasProposedRate = !isNaN(parsedProposed) && parsedProposed > 0;
+            const isInvalid = rawProposed !== '' && (isNaN(parsedProposed) || parsedProposed < MIN_PROPOSED_RATE);
+            const hasProposedRate = !isNaN(parsedProposed) && parsedProposed >= MIN_PROPOSED_RATE;
 
             if (!hasProposedRate) {
                 return {
@@ -1230,7 +1252,7 @@
             const regionsArr = Array.from(selectedRegions);
             const propCalc = getProposedQuoteCalculation(regionsArr);
             if (propCalc.isInvalid) {
-                alert("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
+                alert(`Minimalna propozycja ceny za dzień to ${MIN_PROPOSED_RATE} ${currencySymbol} (lub zostaw pole puste).`);
                 if (proposedRateInput) proposedRateInput.focus();
                 return;
             }
@@ -1313,7 +1335,7 @@
             const regionsArr = Array.from(selectedRegions);
             const propCalc = getProposedQuoteCalculation(regionsArr);
             if (propCalc.isInvalid) {
-                alert("Jeśli podajesz propozycję ceny za dzień, wpisz liczbę większą od 0 lub zostaw pole puste.");
+                alert(`Minimalna propozycja ceny za dzień to ${MIN_PROPOSED_RATE} ${currencySymbol} (lub zostaw pole puste).`);
                 proposedRateInput.focus();
                 return;
             }
