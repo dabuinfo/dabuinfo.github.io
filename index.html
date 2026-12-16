@@ -1904,7 +1904,7 @@
         <section class="quick-order-card" id="quickOrderCard">
             <div class="qo-window-topbar">
                 <h2 class="qo-window-title">⚡ Szybkie Zamówienie Trasy</h2>
-                <div class="qo-live-badge" id="qoLivePriceBadge">💰 40 zł</div>
+                <div class="qo-live-badge" id="qoLivePriceBadge">💬 Wycena • od 40 zł/dzień</div>
             </div>
 
             <div class="qo-stepper" role="tablist" aria-label="Etapy zamówienia">
@@ -2060,7 +2060,7 @@
                         <div class="qo-proposed-rate-hint">Zaproponuj stawkę, która realnie zwiększy Twój zysk z wyjazdu — albo zostaw puste, a wycenimy indywidualnie.</div>
                     </div>
 
-                    <div class="qo-step2-preview" id="qoStep2PricePreview">💰 Cena końcowa: 40 zł</div>
+                    <div class="qo-step2-preview" id="qoStep2PricePreview">💬 Do indywidualnej wyceny • Cena podstawowa: od 40 zł / dzień</div>
 
                     <div class="qo-wizard-nav">
                         <button type="button" class="qo-nav-btn qo-nav-back" id="btnQoBack2">← Wstecz</button>
@@ -2095,8 +2095,8 @@
                     </div>
 
                     <div class="qo-price-box" id="qoPriceBox">
-                        <div class="qo-price-main" id="qoPriceMain">💰 Cena końcowa: 40 zł</div>
-                        <div class="qo-price-sub" id="qoPriceSub">1 dzień × 40 zł za dzień • Metoda płatności: BLIK.</div>
+                        <div class="qo-price-main" id="qoPriceMain">💬 Do indywidualnej wyceny</div>
+                        <div class="qo-price-sub" id="qoPriceSub">Cena podstawowa: od 40 zł / dzień • Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia.</div>
                     </div>
 
                     <div class="qo-inputs-grid">
@@ -2207,6 +2207,8 @@
             var API_URL = "https://script.google.com/macros/s/AKfycbzPgIdADbokUR4ww2B6AytMt4B3JNQgmxamU5-VW5asuDk8TDMDWV5yzIT34XemPKf0HA/exec";
             var PHONE_WA = "48600812820";
             var PHONE_SMS = "+48600812820";
+            // PRZEŁĄCZNIK TRYBU CEN: true = wycena indywidualna (z dopiskiem ceny podstawowej), false = stałe ceny wyliczane automatycznie
+            var QO_INDIVIDUAL_QUOTE_MODE = true;
 
             var REGION_NAME_ALIASES = {
                 "rendsburg-eckenförde": "rendsburg-eckernförde",
@@ -2451,10 +2453,15 @@
             var contactHintEl = document.getElementById("qoContactHint");
             var reportLangSelect = document.getElementById("qoReportLanguage");
             function detectDefaultReportLang() {
-                var raw = (navigator.language || navigator.userLanguage || "pl").toLowerCase().slice(0, 2);
-                if (raw === "de" || raw === "sk" || raw === "cs" || raw === "hu" || raw === "ro" || raw === "bg" || raw === "pl") return raw;
-                if (raw === "bs" || raw === "hr" || raw === "sr") return "bs";
-                if (raw === "uk" || raw === "ru" || raw === "be") return "uk";
+                var langs = Array.isArray(navigator.languages) && navigator.languages.length
+                    ? navigator.languages
+                    : [navigator.language || navigator.userLanguage || "pl"];
+                for (var i = 0; i < langs.length; i++) {
+                    var raw = String(langs[i] || "").toLowerCase().slice(0, 2);
+                    if (raw === "de" || raw === "sk" || raw === "cs" || raw === "hu" || raw === "ro" || raw === "bg" || raw === "pl") return raw;
+                    if (raw === "bs" || raw === "hr" || raw === "sr") return "bs";
+                    if (raw === "uk" || raw === "ru" || raw === "be") return "uk";
+                }
                 return "pl";
             }
             if (reportLangSelect) {
@@ -3443,7 +3450,9 @@
                             addAllBtn.textContent = "+ Dodaj wszystkie w okolicy (" + nearby.length + ")";
                             addAllBtn.addEventListener("click", function() {
                                 nearby.forEach(function(item) {
-                                    selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
+                                    if (selectedService === "rok2027" || selectedRegions.has(item.key) || selectedRegions.size < 3) {
+                                        selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
+                                    }
                                 });
                                 clearError();
                                 refreshRegionSelectionUI();
@@ -3476,6 +3485,10 @@
                             }
 
                             chip.addEventListener("click", function() {
+                                if (selectedService !== "rok2027" && !selectedRegions.has(item.key) && selectedRegions.size >= 3) {
+                                    showError("W jednym zamówieniu możesz wybrać maksymalnie 3 dowolne rejony w wybranym tygodniu.");
+                                    return;
+                                }
                                 selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
                                 clearError();
                                 refreshRegionSelectionUI();
@@ -4418,6 +4431,10 @@
                         if (selectedRegions.has(item.key)) {
                             selectedRegions.delete(item.key);
                         } else {
+                            if (selectedService !== "rok2027" && selectedRegions.size >= 3) {
+                                showError("W jednym zamówieniu możesz wybrać maksymalnie 3 dowolne rejony w wybranym tygodniu.");
+                                return;
+                            }
                             selectedRegions.set(item.key, { name: item.name, land: item.land, inDb: true });
                         }
                         clearError();
@@ -4867,7 +4884,7 @@
                 if (regionsSubLabelEl) {
                     regionsSubLabelEl.textContent = isAnnual
                         ? "Wybierz rejony dostępne w pakiecie rocznym 2027 (obowiązkowe):"
-                        : "Wybierz docelowy rejon z dostępnych w wybranych tygodniach (obowiązkowe):";
+                        : "Wybierz do 3 dowolnych rejonów z dostępnych w wybranym tygodniu (obowiązkowe):";
                 }
                 if (regionSearchInput) {
                     regionSearchInput.placeholder = isAnnual
@@ -4898,8 +4915,15 @@
                         : "Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.";
                 }
                 var est = getEstimateData(availableList);
-                if (priceMainEl) priceMainEl.innerHTML = est.mainHtml;
-                if (priceSubEl) priceSubEl.innerHTML = est.subHtml;
+                var useQuoteUi = isAnnual || QO_INDIVIDUAL_QUOTE_MODE;
+                if (priceMainEl) {
+                    priceMainEl.innerHTML = (!isAnnual && QO_INDIVIDUAL_QUOTE_MODE) ? "💬 Do indywidualnej wyceny" : est.mainHtml;
+                }
+                if (priceSubEl) {
+                    priceSubEl.innerHTML = (!isAnnual && QO_INDIVIDUAL_QUOTE_MODE)
+                        ? ("Cena podstawowa: <strong>od " + escapeHtml(QO_RATE_TEXT) + " / dzień</strong> • Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia (metoda: " + escapeHtml(getShortPaymentLabel()) + ").")
+                        : est.subHtml;
+                }
 
                 if (tab2TextEl) {
                     if (isAnnual) {
@@ -4922,6 +4946,8 @@
                 var compactPriceLabel = "";
                 if (isAnnual) {
                     compactPriceLabel = "📆 Wycena 2027";
+                } else if (QO_INDIVIDUAL_QUOTE_MODE) {
+                    compactPriceLabel = "💬 Wycena • od " + QO_RATE_TEXT + "/dzień";
                 } else if (est.isExact && est.finalText) {
                     compactPriceLabel = "💰 " + est.finalText;
                 } else {
@@ -4935,6 +4961,8 @@
                         step2PricePreviewEl.textContent = est.annualSummary && est.annualSummary.totalAnnualDays > 0
                             ? ("📆 Wybrano " + est.annualSummary.totalAnnualDays + " " + formatDayWord(est.annualSummary.totalAnnualDays) + " w 2027 r. (indywidualna wycena)")
                             : "📆 Pakiet roczny 2027 — indywidualna wycena";
+                    } else if (QO_INDIVIDUAL_QUOTE_MODE) {
+                        step2PricePreviewEl.textContent = "💬 Do indywidualnej wyceny • Cena podstawowa: od " + QO_RATE_TEXT + " / dzień";
                     } else if (est.isExact && est.finalText) {
                         step2PricePreviewEl.textContent = "💰 Cena końcowa: " + est.finalText + " (" + getShortPaymentLabel() + ")";
                     } else {
@@ -5421,7 +5449,11 @@
                     } else if (wystDatesMsgText) {
                         msgLines.push("Wybrane dni: " + wystDatesMsgText);
                     }
-                    msgLines.push("Cena końcowa (do zapłaty): " + (est.isExact ? (est.finalText + (est.isPaypal && est.feeVal > 0 ? (" (zamówienie: " + est.baseText + " + prowizja PayPal: " + est.feeText + ")") : "")) : est.label));
+                    if (QO_INDIVIDUAL_QUOTE_MODE) {
+                        msgLines.push("Wycena: Do indywidualnej wyceny (cena podstawowa od " + QO_RATE_TEXT + "/dzień)");
+                    } else {
+                        msgLines.push("Cena końcowa (do zapłaty): " + (est.isExact ? (est.finalText + (est.isPaypal && est.feeVal > 0 ? (" (zamówienie: " + est.baseText + " + prowizja PayPal: " + est.feeText + ")") : "")) : est.label));
+                    }
                     msgLines.push("Forma płatności: " + selectedPaymentMethod);
                 }
                 if (contactVal) {
@@ -5432,9 +5464,9 @@
                 var userLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
                 var isPolish = (userLang === "pl");
                 var currencyCode = isPolish ? "PLN" : "EUR";
-                var basePriceValue = (selectedService === "rok2027") ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
-                var finalPriceValue = (selectedService === "rok2027") ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
-                var paypalFeeValue = (selectedService === "rok2027") ? 0 : (est.isExact ? est.feeVal : 0);
+                var basePriceValue = (selectedService === "rok2027" || QO_INDIVIDUAL_QUOTE_MODE) ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
+                var finalPriceValue = (selectedService === "rok2027" || QO_INDIVIDUAL_QUOTE_MODE) ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
+                var paypalFeeValue = (selectedService === "rok2027" || QO_INDIVIDUAL_QUOTE_MODE) ? 0 : (est.isExact ? est.feeVal : 0);
                 var isEmail = contactVal.indexOf("@") !== -1;
 
                 var payloadRegions = needsRegions
@@ -5490,7 +5522,9 @@
                         annualProposedSummaryPart +
                         (selectedService === "rok2027"
                             ? (" | Płatność: " + selectedPaymentMethod + " | Wycena: " + est.label)
-                            : (" | Cena końcowa: " + (est.isExact ? est.finalText : est.label) + (est.isExact && est.isPaypal && est.feeVal > 0 ? (" (netto: " + est.baseText + " + PayPal: " + est.feeText + ")") : "") + " | Płatność: " + selectedPaymentMethod))
+                            : (QO_INDIVIDUAL_QUOTE_MODE
+                                ? (" | Wycena: Do indywidualnej wyceny (od " + QO_RATE_TEXT + "/dzień) | Płatność: " + selectedPaymentMethod)
+                                : (" | Cena końcowa: " + (est.isExact ? est.finalText : est.label) + (est.isExact && est.isPaypal && est.feeVal > 0 ? (" (netto: " + est.baseText + " + PayPal: " + est.feeText + ")") : "") + " | Płatność: " + selectedPaymentMethod)))
                 };
 
                 var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -5506,7 +5540,11 @@
                     if (successIdEl) successIdEl.textContent = "✅ Zgłoszenie zostało zapisane (#" + orderId + ")";
                     if (successDetailsEl) {
                         var finalPriceSummaryHtml = "";
-                        if (selectedService !== "rok2027" && est.isExact) {
+                        if (selectedService !== "rok2027" && QO_INDIVIDUAL_QUOTE_MODE) {
+                            finalPriceSummaryHtml =
+                                "<div style=\"margin-bottom:6px;\">💬 <strong>Wycena:</strong> Do indywidualnej wyceny (cena podstawowa od " + escapeHtml(QO_RATE_TEXT) + "/dzień)<br>" +
+                                "💳 <strong>Metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
+                        } else if (selectedService !== "rok2027" && est.isExact) {
                             var payBreakdown = (est.isPaypal && est.feeVal > 0)
                                 ? (" <span style=\"opacity:0.85;\">(zamówienie: " + escapeHtml(est.baseText) + " + prowizja PayPal: " + escapeHtml(est.feeText) + ")</span>")
                                 : "";
