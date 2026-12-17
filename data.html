@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Cennik i Zamówienie Mapy Serwisów, POI i Baz Danych | dabu-info</title>
     <link rel="canonical" href="https://dabu-info.com/data.html">
+    <script>
+      // =========================================================================
+      // PRZEŁĄCZNIK TRYBU CEN DLA POLSKI (poza Polską cena zawsze jest widoczna)
+      // true  = dla Polski: wycena indywidualna BEZ podawania ceny
+      // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
+      // =========================================================================
+      window.PL_INDIVIDUAL_QUOTE_MODE = true;
+    </script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="dabu-info">
     <meta property="og:url" content="https://dabu-info.com/data.html">
@@ -932,6 +940,7 @@
 
         const DATA_USER_LANG = (navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase();
         const DATA_IS_POLISH = (DATA_USER_LANG === 'pl');
+        const DATA_INDIVIDUAL_QUOTE_MODE = Boolean(window.PL_INDIVIDUAL_QUOTE_MODE) && DATA_IS_POLISH;
 
         function getActiveCurrencyInfo() {
             const curEl = document.getElementById('clientCurrency');
@@ -954,19 +963,19 @@
             const overlaysLabel = document.getElementById('dataOverlaysLabel');
 
             if (heroDesc) {
-                heroDesc.innerHTML = `Stały cennik: <strong>${rateTxt} za dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów, do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`;
+                heroDesc.innerHTML = DATA_INDIVIDUAL_QUOTE_MODE ? `Wycena indywidualna w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów).` : `Stały cennik: <strong>${rateTxt} za dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów, do 30 dni). Powyżej 30 dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`;
             }
             if (quoteBadge) {
-                quoteBadge.textContent = `💳 ${rateTxt} za dzień`;
+                quoteBadge.textContent = DATA_INDIVIDUAL_QUOTE_MODE ? '💬 Wycena indywidualna' : `💳 ${rateTxt} za dzień`;
             }
             if (configDesc) {
-                configDesc.innerHTML = `Stawka: <strong>${rateTxt} / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.`;
+                configDesc.innerHTML = DATA_INDIVIDUAL_QUOTE_MODE ? `Wybierz nakładki serwisowe w obrębie <strong>1 państwa</strong> — wycenę prześlemy po otrzymaniu zgłoszenia.` : `Stawka: <strong>${rateTxt} / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia powyżej 30 dni lub z pakietem POI pod nawigację kierowane są do wyceny.`;
             }
             if (configBadge) {
-                configBadge.textContent = `${rateTxt} / dzień (1 kraj • dowolne serwisy)`;
+                configBadge.textContent = DATA_INDIVIDUAL_QUOTE_MODE ? '💬 Wycena indywidualna (1 kraj • dowolne serwisy)' : `${rateTxt} / dzień (1 kraj • dowolne serwisy)`;
             }
             if (overlaysLabel) {
-                overlaysLabel.textContent = `1. Zaznacz nakładki serwisowe pod Twoją trasę (${rateTxt} / dzień łącznie w 1 państwie):`;
+                overlaysLabel.textContent = DATA_INDIVIDUAL_QUOTE_MODE ? `1. Zaznacz nakładki serwisowe pod Twoją trasę (w obrębie 1 państwa):` : `1. Zaznacz nakładki serwisowe pod Twoją trasę (${rateTxt} / dzień łącznie w 1 państwie):`;
             }
         }
 
@@ -1168,7 +1177,13 @@
             const cur = getActiveCurrencyInfo();
             odswiezEtykietyWaluty();
 
-            if (czyWycenaIndywidualna) {
+            if (DATA_INDIVIDUAL_QUOTE_MODE) {
+                alertBox.style.display = 'none';
+                totalEl.classList.add('quote-mode');
+                totalEl.innerText = '💬 Do indywidualnej wyceny';
+                btn.classList.add('quote-mode-btn');
+                btn.innerText = 'Wyślij do wyceny indywidualnej';
+            } else if (czyWycenaIndywidualna) {
                 alertBox.style.display = 'block';
                 const powody = [];
                 if (czyPoiNav) powody.push('zamówienie punktów POI pod nawigację');
@@ -1254,11 +1269,11 @@
             const iloscSerwisow = wybrane.length;
             const listaNakladek = wybrane.length > 0 ? wybrane.join(' + ') : 'Tylko punkty POI pod nawigację';
             const dniEtykieta = `${dni} ${dni === 1 ? 'dzień' : 'dni'}`;
-            const czyWycenaIndywidualna = (dni > MAX_DNI_CENNIK_STALY) || czyPoiNav;
+            const czyWycenaIndywidualna = DATA_INDIVIDUAL_QUOTE_MODE || (dni > MAX_DNI_CENNIK_STALY) || czyPoiNav;
 
             const cur = getActiveCurrencyInfo();
-            const sumaPln = czyWycenaIndywidualna ? 0 : (dni * iloscSerwisow * STAWKA_PLN_DZIEN);
-            const sumaEur = czyWycenaIndywidualna ? 0 : (dni * iloscSerwisow * STAWKA_EUR_DZIEN);
+            const sumaPln = czyWycenaIndywidualna ? 0 : (dni * STAWKA_PLN_DZIEN);
+            const sumaEur = czyWycenaIndywidualna ? 0 : (dni * STAWKA_EUR_DZIEN);
             const kwotaWybrana = (waluta === 'EUR') ? sumaEur : sumaPln;
 
             const nr = czyWycenaIndywidualna ? `WYCENA-${pobierzKluczCzasu()}` : `MAPA-${pobierzKluczCzasu()}`;

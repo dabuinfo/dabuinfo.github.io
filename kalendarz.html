@@ -12,6 +12,14 @@
       gtag('js', new Date());
       gtag('config', 'G-YQTCG26T1B');
     </script>
+    <script>
+      // =========================================================================
+      // PRZEŁĄCZNIK TRYBU CEN DLA POLSKI (poza Polską cena zawsze jest widoczna)
+      // true  = dla Polski: wycena indywidualna BEZ podawania ceny
+      // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
+      // =========================================================================
+      window.PL_INDIVIDUAL_QUOTE_MODE = true;
+    </script>
     
     <meta name="description" content="Najdokładniejsze terminy wystawek, plany oraz rozpiski wywozu odpadów wielkogabarytowych (Sperrmüll) w Niemczech. Sprawdź harmonogramy dla ponad 100 rejonów w Europie.">
     <meta name="keywords" content="terminy wystawek, rozpiski, plany, harmonogramy 2026, harmonogramy 2027, gabaryty Niemcy, Sperrmüll Termine, Sperrmüllkalender, bulk waste collection Germany, termíny svozu, krupni otpad, lomtalanítás idopontok">
@@ -1755,6 +1763,7 @@
             var userLangRaw = navigator.language || navigator.userLanguage || 'pl';
             var userLang = userLangRaw.substring(0, 2).toLowerCase();
             const isPolish = (userLang === 'pl');
+            const CAL_INDIVIDUAL_QUOTE_MODE = Boolean(window.PL_INDIVIDUAL_QUOTE_MODE) && isPolish;
 
             const now = new Date();
             // Cena podstawowa za dzień: 40 PLN (PL) / 10 € (UE)
@@ -1774,9 +1783,9 @@
             const priceBadgeEl = document.getElementById('dynamic-cal-price-badge');
 
             if (priceBadgeEl) {
-                priceBadgeEl.textContent = isPolish
-                    ? `💰 Cena podstawowa: ${activeRatePln} PLN / dzień`
-                    : (userLang === 'de' ? `💰 Grundpreis: ${activeRateEur} € / Tag` : `💰 Base rate: ${activeRateEur} € / day`);
+                priceBadgeEl.textContent = CAL_INDIVIDUAL_QUOTE_MODE
+                    ? '💬 Wycena indywidualna'
+                    : (isPolish ? `💰 Cena podstawowa: ${activeRatePln} PLN / dzień` : (userLang === 'de' ? `💰 Grundpreis: ${activeRateEur} € / Tag` : `💰 Base rate: ${activeRateEur} € / day`));
             }
 
             // Metody płatności z ograniczeniem dla PL / Zagranica
@@ -1942,7 +1951,7 @@
                     const wNum = getISOWeekNumber(weekMonday);
 
                     bodyHtml += `<tr class="notranslate" translate="no">`;
-                    bodyHtml += `<td class="week-number notranslate" translate="no" data-week="${wNum}" title="${isPolish ? 'Wybierz cały tydzień na zestaw.html (40 PLN/dzień)' : 'Ganze Woche auf zestaw.html auswählen (10 €/Tag)'}">${wNum}</td>`;
+                    bodyHtml += `<td class="week-number notranslate" translate="no" data-week="${wNum}" title="${isPolish ? 'Wybierz cały tydzień na zestaw.html' : 'Ganze Woche auf zestaw.html auswählen'}">${wNum}</td>`;
 
                     for (let dIdx = 0; dIdx < 7; dIdx++) {
                         const cellDate = new Date(weekMonday);
@@ -2001,7 +2010,7 @@
                 );
                 const stripHtml = `
                     <div class="other-weeks-inquiry-strip">
-                        <span>${isPolish ? '🗓️ Chcesz zamówić <b>cały tydzień za 40 PLN/dzień</b> lub szukasz dalszych tygodni?' : '🗓️ <b>Ganze Woche für 10 €/Tag</b> bestellen oder weitere Wochen anfragen?'}</span>
+                        <span>${isPolish ? '🗓️ Chcesz zamówić <b>cały tydzień</b> lub szukasz dalszych tygodni?' : '🗓️ <b>Ganze Woche</b> bestellen oder weitere Wochen anfragen?'}</span>
                         <div class="other-weeks-strip-btns">
                             <a href="zestaw.html" class="btn-inquiry-mini" style="background: rgba(46, 204, 113, 0.22); border: 1px solid rgba(46, 204, 113, 0.55); color: #6aeb95;">
                                 ⚡ ${isPolish ? 'Pakiet tygodniowy (zestaw.html)' : 'Wochenpaket (zestaw.html)'}
@@ -2115,6 +2124,12 @@
                 return '🇵🇱 Polski';
             };
 
+            if (CAL_INDIVIDUAL_QUOTE_MODE) {
+                const fDescReportPl = document.getElementById('calFormatDescReport');
+                const fDescMapPl = document.getElementById('calFormatDescMap');
+                if (fDescReportPl) fDescReportPl.textContent = 'Interaktywny raport z linkami GPS i sortowaniem adresów według chodu/trasy (wycena indywidualna • z łączeniem w korytarze)';
+                if (fDescMapPl) fDescMapPl.textContent = 'Raport PRO + mapa z narysowanymi ulicami lub pinami (wycena indywidualna • bez korytarzy)';
+            }
             if (!isPolish) {
                 const fHeading = document.getElementById('calFormatHeading');
                 const fTitleReport = document.getElementById('calFormatTitleReport');
@@ -2791,7 +2806,16 @@
                         : ` | 👑 VIP-Rabatt: -${calc.loyaltyDeduction.toFixed(2)} €`)
                     : '';
 
-                if (calc.isPaypal && calc.paypalFee > 0) {
+                if (CAL_INDIVIDUAL_QUOTE_MODE) {
+                    cartTotalEl.textContent = '💬 Do indywidualnej wyceny';
+                    if (calc.isMapSelected) {
+                        cartFeeNoteEl.style.display = 'inline';
+                        cartFeeNoteEl.textContent = '(Pakiet: Raport PRO i Mapa Online — bez korytarzy)';
+                    } else {
+                        cartFeeNoteEl.style.display = 'none';
+                        cartFeeNoteEl.textContent = '';
+                    }
+                } else if (calc.isPaypal && calc.paypalFee > 0) {
                     cartTotalEl.textContent = `${calc.finalAmount.toFixed(2)} ${currencyUnit}${discountTag}`;
                     cartFeeNoteEl.style.display = "inline";
                     cartFeeNoteEl.textContent = isPolish
@@ -2817,7 +2841,7 @@
                 }
 
                 if (floatingDockPrice) {
-                    floatingDockPrice.textContent = `${calc.finalAmount.toFixed(2)} ${currencyUnit}${discountTag}`;
+                    floatingDockPrice.textContent = CAL_INDIVIDUAL_QUOTE_MODE ? '💬 Do wyceny' : `${calc.finalAmount.toFixed(2)} ${currencyUnit}${discountTag}`;
                 }
 
                 syncFloatingDockVisibility();
@@ -2826,9 +2850,11 @@
                     submitBtn.classList.remove('disabled');
                     submitBtn.removeAttribute('disabled');
 
-                    submitBtn.innerHTML = isPolish 
-                        ? `🛒 ZAMÓW PAKIET (${calc.finalAmount.toFixed(2)} PLN${discountTag})` 
-                        : `🛒 BESTELLEN (${calc.finalAmount.toFixed(2)} €${discountTag})`;
+                    submitBtn.innerHTML = CAL_INDIVIDUAL_QUOTE_MODE
+                        ? '🛒 WYŚLIJ DO WYCENY INDYWIDUALNEJ'
+                        : (isPolish
+                            ? `🛒 ZAMÓW PAKIET (${calc.finalAmount.toFixed(2)} PLN${discountTag})`
+                            : `🛒 BESTELLEN (${calc.finalAmount.toFixed(2)} €${discountTag})`);
 
                     submitBtn.onclick = function() {
                         const selectedOrderChannel = document.querySelector('input[name="cartOrderChannel"]:checked')?.value || (isPolish ? 'sms' : 'whatsapp');
@@ -2891,14 +2917,16 @@
                         });
 
                         let paymentInfoText = `Forma płatności: ${calc.paymentMethod}`;
-                        if (calc.isPaypal) {
-                            paymentInfoText += isPolish
-                                ? ` (Łącznie z prowizją PayPal: ${calc.finalAmount.toFixed(2)} PLN, netto: ${calc.totalNetto.toFixed(2)} PLN)`
-                                : ` (Inkl. PayPal-Gebühr: ${calc.finalAmount.toFixed(2)} €, Netto: ${calc.totalNetto.toFixed(2)} €)`;
-                        } else if (calc.paymentMethod.toUpperCase().includes('BLIK')) {
-                            paymentInfoText += ` (Kwota: ${calc.finalAmount.toFixed(2)} PLN)`;
-                        } else {
-                            paymentInfoText += ` (Kwota: ${calc.finalAmount.toFixed(2)} ${currencyUnit})`;
+                        if (!CAL_INDIVIDUAL_QUOTE_MODE) {
+                            if (calc.isPaypal) {
+                                paymentInfoText += isPolish
+                                    ? ` (Łącznie z prowizją PayPal: ${calc.finalAmount.toFixed(2)} PLN, netto: ${calc.totalNetto.toFixed(2)} PLN)`
+                                    : ` (Inkl. PayPal-Gebühr: ${calc.finalAmount.toFixed(2)} €, Netto: ${calc.totalNetto.toFixed(2)} €)`;
+                            } else if (calc.paymentMethod.toUpperCase().includes('BLIK')) {
+                                paymentInfoText += ` (Kwota: ${calc.finalAmount.toFixed(2)} PLN)`;
+                            } else {
+                                paymentInfoText += ` (Kwota: ${calc.finalAmount.toFixed(2)} ${currencyUnit})`;
+                            }
                         }
 
                         const wariantPakietuTekst = calc.isMapSelected
@@ -2917,7 +2945,7 @@
                             ? (calc.clustersCount > 1 ? `${calc.clustersCount} rejony osobno (bez korytarzy)` : "Pojedynczy rejon (Mapa Online)")
                             : (calc.czyKorytarzWspolny ? "Pakiet tras / Korytarz wspólny" : "Pojedynczy rejon");
                         const krotkaWiadomosc = isPolish
-                            ? `Dzień dobry, zamawiam dostęp do rejonów [ID: ${globalOrderId}].\nTwój ID/Telefon: ${phoneVal || "Brak"}\nE-mail: ${emailVal || "Brak"}${vipLinePl}\nWariant: ${wariantPakietuTekst}\nJęzyk zestawienia: ${reportLangLabel}\nTryb: ${trybPakietu}\nŁącznie: ${uniqueRegionsCount} rejonów | ${calc.termsCount} terminów (${calc.billableDays} dni w trasie).\nDo zapłaty: ${calc.finalAmount.toFixed(2)} PLN${discountTag}\nWybrane terminy zbiórek:${detailsText}\n${paymentInfoText}\nPozdrawiam.`
+                            ? `Dzień dobry, zamawiam dostęp do rejonów [ID: ${globalOrderId}].\nTwój ID/Telefon: ${phoneVal || "Brak"}\nE-mail: ${emailVal || "Brak"}${vipLinePl}\nWariant: ${wariantPakietuTekst}\nJęzyk zestawienia: ${reportLangLabel}\nTryb: ${trybPakietu}\nŁącznie: ${uniqueRegionsCount} rejonów | ${calc.termsCount} terminów (${calc.billableDays} dni w trasie).\n${CAL_INDIVIDUAL_QUOTE_MODE ? 'Wycena: Do indywidualnej wyceny' : `Do zapłaty: ${calc.finalAmount.toFixed(2)} PLN${discountTag}`}\nWybrane terminy zbiórek:${detailsText}\n${paymentInfoText}\nPozdrawiam.`
                             : `Hallo, ich möchte Zugang für folgende Gebiete bestellen [Bestell-Nr: ${globalOrderId}]:\nTelefon/ID: ${phoneVal || "-"}\nE-Mail: ${emailVal || "-"}${vipLineDe}\nVariante: ${wariantPakietuTekst}\nSprache: ${reportLangLabel}\nGesamt: ${uniqueRegionsCount} Gebiete (${calc.termsCount} Termine / ${calc.billableDays} Fahrtage)\nZu zahlen: ${calc.finalAmount.toFixed(2)} €${discountTag}\nTermine:${detailsText}\n${paymentInfoText}. Danke!`;
 
                         // Payload zgodny ze strukturą zapisu w zestaw.html
@@ -2927,15 +2955,15 @@
                             clientId: phoneVal || "Brak",
                             clientEmail: emailVal || "",
                             channel: selectedOrderChannel,
-                            totalPrice: calc.totalNetto,
-                            finalPrice: calc.finalAmount,
+                            totalPrice: CAL_INDIVIDUAL_QUOTE_MODE ? 'Do wyceny' : calc.totalNetto,
+                            finalPrice: CAL_INDIVIDUAL_QUOTE_MODE ? 'Do wyceny' : calc.finalAmount,
                             currency: currencyCode,
                             totalDays: calc.billableDays,
                             paymentMethod: calc.paymentMethod,
                             reportTheme: calc.isMapSelected ? "Raport PRO i Mapa Online" : "Raport Interaktywny (Jasny/Ciemny)",
                             reportLanguage: reportLangLabel,
                             mapAddon: calc.isMapSelected,
-                            paypalFee: calc.paypalFee || 0,
+                            paypalFee: CAL_INDIVIDUAL_QUOTE_MODE ? 0 : (calc.paypalFee || 0),
                             regions: Array.from(uniqueRegions),
                             weeks: weeksAndDatesList,
                             isRegularCustomer: isRegular || false,
