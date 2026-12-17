@@ -8,6 +8,14 @@
       gtag('js', new Date());
       gtag('config', 'G-YQTCG26T1B');
     </script>
+    <script>
+      // =========================================================================
+      // PRZEŁĄCZNIK TRYBU CEN DLA POLSKI (poza Polską cena zawsze jest widoczna)
+      // true  = dla Polski: wycena indywidualna BEZ podawania ceny
+      // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
+      // =========================================================================
+      window.PL_INDIVIDUAL_QUOTE_MODE = true;
+    </script>
     
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2207,8 +2215,6 @@
             var API_URL = "https://script.google.com/macros/s/AKfycbzPgIdADbokUR4ww2B6AytMt4B3JNQgmxamU5-VW5asuDk8TDMDWV5yzIT34XemPKf0HA/exec";
             var PHONE_WA = "48600812820";
             var PHONE_SMS = "+48600812820";
-            // PRZEŁĄCZNIK TRYBU CEN: true = wycena indywidualna (z dopiskiem ceny podstawowej), false = stałe ceny wyliczane automatycznie
-            var QO_INDIVIDUAL_QUOTE_MODE = false;
 
             var REGION_NAME_ALIASES = {
                 "rendsburg-eckenförde": "rendsburg-eckernförde",
@@ -2335,6 +2341,7 @@
             };
             var qoUserLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
             var qoIsPolish = (qoUserLang === "pl");
+            var QO_INDIVIDUAL_QUOTE_MODE = Boolean(window.PL_INDIVIDUAL_QUOTE_MODE) && qoIsPolish;
             var qoCurrencySymbol = qoIsPolish ? "zł" : "€";
             var QO_BASE_RATE = qoIsPolish ? 40 : 10;
             var QO_RATE_TEXT = QO_BASE_RATE + " " + qoCurrencySymbol;
@@ -2512,8 +2519,8 @@
 
             var formatRateReportEl = document.getElementById("qoFormatRateReport");
             var formatRateMapEl = document.getElementById("qoFormatRateMap");
-            if (formatRateReportEl) formatRateReportEl.textContent = QO_RATE_TEXT + " / dzień";
-            if (formatRateMapEl) formatRateMapEl.textContent = QO_RATE_TEXT + " / dzień";
+            if (formatRateReportEl) formatRateReportEl.textContent = QO_INDIVIDUAL_QUOTE_MODE ? "wycena indywidualna" : (QO_RATE_TEXT + " / dzień");
+            if (formatRateMapEl) formatRateMapEl.textContent = QO_INDIVIDUAL_QUOTE_MODE ? "wycena indywidualna" : (QO_RATE_TEXT + " / dzień");
 
             if (proposedRateUnitEl) {
                 proposedRateUnitEl.textContent = qoCurrencySymbol + " / dzień";
@@ -4921,7 +4928,7 @@
                 }
                 if (priceSubEl) {
                     priceSubEl.innerHTML = (!isAnnual && QO_INDIVIDUAL_QUOTE_MODE)
-                        ? ("Cena podstawowa: <strong>od " + escapeHtml(QO_RATE_TEXT) + " / dzień</strong> • Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia (metoda: " + escapeHtml(getShortPaymentLabel()) + ").")
+                        ? ("Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia (metoda: " + escapeHtml(getShortPaymentLabel()) + ").")
                         : est.subHtml;
                 }
 
@@ -4947,7 +4954,7 @@
                 if (isAnnual) {
                     compactPriceLabel = "📆 Wycena 2027";
                 } else if (QO_INDIVIDUAL_QUOTE_MODE) {
-                    compactPriceLabel = "💬 Wycena • od " + QO_RATE_TEXT + "/dzień";
+                    compactPriceLabel = "💬 Wycena indywidualna";
                 } else if (est.isExact && est.finalText) {
                     compactPriceLabel = "💰 " + est.finalText;
                 } else {
@@ -4962,7 +4969,7 @@
                             ? ("📆 Wybrano " + est.annualSummary.totalAnnualDays + " " + formatDayWord(est.annualSummary.totalAnnualDays) + " w 2027 r. (indywidualna wycena)")
                             : "📆 Pakiet roczny 2027 — indywidualna wycena";
                     } else if (QO_INDIVIDUAL_QUOTE_MODE) {
-                        step2PricePreviewEl.textContent = "💬 Do indywidualnej wyceny • Cena podstawowa: od " + QO_RATE_TEXT + " / dzień";
+                        step2PricePreviewEl.textContent = "💬 Do indywidualnej wyceny — wycenę prześlemy po otrzymaniu zgłoszenia";
                     } else if (est.isExact && est.finalText) {
                         step2PricePreviewEl.textContent = "💰 Cena końcowa: " + est.finalText + " (" + getShortPaymentLabel() + ")";
                     } else {
@@ -5450,7 +5457,7 @@
                         msgLines.push("Wybrane dni: " + wystDatesMsgText);
                     }
                     if (QO_INDIVIDUAL_QUOTE_MODE) {
-                        msgLines.push("Wycena: Do indywidualnej wyceny (cena podstawowa od " + QO_RATE_TEXT + "/dzień)");
+                        msgLines.push("Wycena: Do indywidualnej wyceny");
                     } else {
                         msgLines.push("Cena końcowa (do zapłaty): " + (est.isExact ? (est.finalText + (est.isPaypal && est.feeVal > 0 ? (" (zamówienie: " + est.baseText + " + prowizja PayPal: " + est.feeText + ")") : "")) : est.label));
                     }
@@ -5523,7 +5530,7 @@
                         (selectedService === "rok2027"
                             ? (" | Płatność: " + selectedPaymentMethod + " | Wycena: " + est.label)
                             : (QO_INDIVIDUAL_QUOTE_MODE
-                                ? (" | Wycena: Do indywidualnej wyceny (od " + QO_RATE_TEXT + "/dzień) | Płatność: " + selectedPaymentMethod)
+                                ? (" | Wycena: Do indywidualnej wyceny | Płatność: " + selectedPaymentMethod)
                                 : (" | Cena końcowa: " + (est.isExact ? est.finalText : est.label) + (est.isExact && est.isPaypal && est.feeVal > 0 ? (" (netto: " + est.baseText + " + PayPal: " + est.feeText + ")") : "") + " | Płatność: " + selectedPaymentMethod)))
                 };
 
@@ -5542,7 +5549,7 @@
                         var finalPriceSummaryHtml = "";
                         if (selectedService !== "rok2027" && QO_INDIVIDUAL_QUOTE_MODE) {
                             finalPriceSummaryHtml =
-                                "<div style=\"margin-bottom:6px;\">💬 <strong>Wycena:</strong> Do indywidualnej wyceny (cena podstawowa od " + escapeHtml(QO_RATE_TEXT) + "/dzień)<br>" +
+                                "<div style=\"margin-bottom:6px;\">💬 <strong>Wycena:</strong> Do indywidualnej wyceny<br>" +
                                 "💳 <strong>Metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
                         } else if (selectedService !== "rok2027" && est.isExact) {
                             var payBreakdown = (est.isPaypal && est.feeVal > 0)
