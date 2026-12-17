@@ -775,7 +775,7 @@
                     <span class="price-subtitle-small" id="configSubtitle">Zaznacz opcje poniżej i wyślij zamówienie</span>
                     
                     <ul class="strategy-list" style="margin-bottom: 20px;">
-                        <li>Wybierz interesujące Cię <b>rejony</b> oraz <b>tygodnie z najbliższych 4 tygodni</b> (do godz. 18:00 zamawiasz terminy od jutra, a po 18:00 od pojutrza, by zdążyć przed poranną zbiórką; harmonogram tygodni przesuwa się automatycznie w czwartek o 18:00 lub w piątek o 18:00 przy zbiórkach w sobotę).</li>
+                        <li>Wybierz interesujące Cię <b>rejony</b> oraz <b>tygodnie z najbliższych 4 tygodni</b> (do godz. 18:00 zamawiasz terminy od jutra, a po 18:00 od pojutrza, by zdążyć przed poranną zbiórką; harmonogram tygodni przesuwa się automatycznie w czwartek o 18:00).</li>
                         <li>Stawka bazowa: <b><span id="dynamicBaseRateInfo">40 PLN / dzień (w Polsce) lub 10 € / dzień (poza Polską)</span></b>.</li>
                         <li>Sąsiadujące rejony łączymy w <b>korytarz wspólny</b> – płacisz tylko raz za dany dzień wyjazdu <i>(dotyczy wariantu Raport PRO; w wariancie z Mapą Online każdy rejon liczony jest osobno)</i>.</li>
                         <li>Baza zawiera obecnie <b><span id="dynamicRegionCount">...</span> rejonów</b> do wyboru. O rejony aktualnie niedostępne lub spoza bazy możesz zapytać bezpośrednio przez SMS!</li>
@@ -1881,16 +1881,8 @@
             var diffToMonday = (day === 0 ? -6 : 1 - day);
             var baseMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
 
-            var hasSaturdayPickup = hasSaturdayCollectionsInCurrentWeek(baseMonday);
-
-            // Gdy w sobotę są zbiórki -> zmiana w piątek od godziny 18:00.
-            // Normalnie (brak zbiórek w sobotę) -> zmiana w czwartek od godziny 18:00.
-            var isAfterSwitch;
-            if (hasSaturdayPickup) {
-                isAfterSwitch = (day === 6 || day === 0 || (day === 5 && hour >= 18));
-            } else {
-                isAfterSwitch = (day === 5 || day === 6 || day === 0 || (day === 4 && hour >= 18));
-            }
+            // Zmiana tygodni na sztywno w czwartek od godziny 18:00.
+            var isAfterSwitch = (day === 5 || day === 6 || day === 0 || (day === 4 && hour >= 18));
 
             if (isAfterSwitch) {
                 baseMonday.setDate(baseMonday.getDate() + 7);

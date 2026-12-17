@@ -1253,13 +1253,8 @@
             const day = now.getDay(); // 0 = Niedziela, 4 = Czwartek, 5 = Piątek, 6 = Sobota
             const hour = now.getHours();
 
-            const biezacyISO = getISOWeekInfo(now);
-            const maSobote = czyTydzienMaSobote(rawMatrix, biezacyISO.week);
-
-            // Domyślnie zmiana w czwartek o 18:00; jeśli w bieżącym tygodniu jest termin w sobotę -> zmiana w piątek o 18:00
-            const isAfterWeekSwitch = maSobote
-                ? (day === 6 || day === 0 || (day === 5 && hour >= 18))
-                : (day === 5 || day === 6 || day === 0 || (day === 4 && hour >= 18));
+            // Zmiana tygodni na sztywno w czwartek o 18:00
+            const isAfterWeekSwitch = (day === 5 || day === 6 || day === 0 || (day === 4 && hour >= 18));
 
             const diffToMonday = (day === 0 ? -6 : 1 - day);
             const baseMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);

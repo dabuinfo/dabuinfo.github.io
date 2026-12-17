@@ -1863,13 +1863,9 @@
                 if (!descEl) return;
 
                 if (isPolish) {
-                    descEl.innerHTML = hasSaturdayTerm
-                        ? `<strong>Zmiana widoku tygodni:</strong> W tym tygodniu jest termin na sobotę – przełączenie na kolejny tydzień następuje <strong>w piątek o 18:00</strong>.`
-                        : `<strong>Zmiana widoku tygodni:</strong> W tym tygodniu brak terminu na sobotę – przełączenie na kolejny tydzień następuje <strong>w czwartek o 18:00</strong>.`;
+                    descEl.innerHTML = `<strong>Zmiana widoku tygodni:</strong> przełączenie na kolejny tydzień następuje <strong>w czwartek o 18:00</strong>.`;
                 } else {
-                    descEl.innerHTML = hasSaturdayTerm
-                        ? `<strong>Wochenwechsel:</strong> Diese Woche gibt es einen Samstagstermin – Wechsel am <strong>Freitag um 18:00 Uhr</strong>.`
-                        : `<strong>Wochenwechsel:</strong> Diese Woche kein Samstagstermin – Wechsel am <strong>Donnerstag um 18:00 Uhr</strong>.`;
+                    descEl.innerHTML = `<strong>Wochenwechsel:</strong> Wechsel auf die nächste Woche erfolgt <strong>am Donnerstag um 18:00 Uhr</strong>.`;
                 }
             }
 
@@ -1878,11 +1874,8 @@
                 grid.innerHTML = '';
                 visibleClickableDatesYMD = [];
 
-                // Jeśli jest termin na sobotę -> zmiana w piątek o 18:00
-                // Jeśli brak terminu na sobotę -> zmiana już w czwartek o 18:00
-                const isAfterSwitch = hasSaturdayTerm
-                    ? (day === 6 || day === 0 || (day === 5 && hour >= 18))
-                    : (day === 6 || day === 0 || day === 5 || (day === 4 && hour >= 18));
+                // Zmiana tygodni na sztywno w czwartek o 18:00
+                const isAfterSwitch = (day === 6 || day === 0 || day === 5 || (day === 4 && hour >= 18));
 
                 const baseMonday = new Date(currentWeekMonday);
                 if (isAfterSwitch) {
@@ -1918,12 +1911,8 @@
                 cardWrapper.setAttribute('translate', 'no');
 
                 const switchInfoText = isPolish
-                    ? (isAfterSwitch
-                        ? (hasSaturdayTerm ? '🔄 Przełączono po piątku 18:00' : '🔄 Przełączono po czwartku 18:00')
-                        : (hasSaturdayTerm ? '⏰ Zmiana w piątek o 18:00' : '⏰ Zmiana w czwartek o 18:00'))
-                    : (isAfterSwitch
-                        ? (hasSaturdayTerm ? '🔄 Aktualisiert nach Fr. 18:00' : '🔄 Aktualisiert nach Do. 18:00')
-                        : (hasSaturdayTerm ? '⏰ Wechsel am Freitag 18:00' : '⏰ Wechsel am Donnerstag 18:00'));
+                    ? (isAfterSwitch ? '🔄 Przełączono po czwartku 18:00' : '⏰ Zmiana w czwartek o 18:00')
+                    : (isAfterSwitch ? '🔄 Aktualisiert nach Do. 18:00' : '⏰ Wechsel am Donnerstag 18:00');
 
                 const rangeTitleText = isPolish
                     ? `📅 4 najbliższe tygodnie: ${fmtRangeStart} – ${fmtRangeEnd} (Ty ${startWeekISO}–${endWeekISO})`

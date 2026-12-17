@@ -2838,15 +2838,9 @@
                 var day = now.getDay();
                 var diff = day === 0 ? -6 : 1 - day;
                 var currentMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
-                var hasSat = hasSaturdayCollectionsInCurrentWeek(currentMonday);
-
                 var cutoffHour = 18;
-                var switchThresholdPassed = false;
-                if (hasSat) {
-                    switchThresholdPassed = (day === 5 && now.getHours() >= cutoffHour) || day === 6 || day === 0;
-                } else {
-                    switchThresholdPassed = (day === 4 && now.getHours() >= cutoffHour) || day === 5 || day === 6 || day === 0;
-                }
+                // Zmiana tygodni na sztywno w czwartek po 18:00
+                var switchThresholdPassed = (day === 4 && now.getHours() >= cutoffHour) || day === 5 || day === 6 || day === 0;
 
                 var baseMonday = new Date(currentMonday);
                 if (switchThresholdPassed) {
