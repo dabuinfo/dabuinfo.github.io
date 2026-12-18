@@ -1972,11 +1972,11 @@
                         <div class="qo-format-grid" id="qoFormatGrid">
                             <button type="button" class="qo-format-btn active" data-format="raport">
                                 <span class="qo-format-title">📑 Raport PRO (☀️ Jasny / 🌙 Ciemny)</span>
-                                <span class="qo-format-sub">Interaktywny raport z linkami GPS i sortowaniem adresów według chodu/trasy (<strong id="qoFormatRateReport">40 zł / dzień</strong> • z łączeniem w korytarze)</span>
+                                <span class="qo-format-sub">Interaktywny raport z linkami GPS i sortowaniem adresów według chodu/trasy (<strong id="qoFormatRateReport">40–60 zł / dzień</strong> • z łączeniem w korytarze)</span>
                             </button>
                             <button type="button" class="qo-format-btn is-map" data-format="raport_mapa">
                                 <span class="qo-format-title">🗺️ Raport PRO i Mapa Online</span>
-                                <span class="qo-format-sub">Raport PRO + mapa z narysowanymi ulicami lub pinami (<strong id="qoFormatRateMap">40 zł / dzień</strong> • bez korytarzy)</span>
+                                <span class="qo-format-sub">Raport PRO + mapa z narysowanymi ulicami lub pinami (<strong id="qoFormatRateMap">40–60 zł / dzień</strong> • bez korytarzy)</span>
                             </button>
                         </div>
                     </div>
@@ -2009,7 +2009,7 @@
                             <button type="button" class="qo-day-btn" data-days="2">2 dni</button>
                             <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                             <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
-                            <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">Cały tydzień</button>
+                            <button type="button" class="qo-day-btn" id="qoWeekPackBtn" data-days="tydzien">⭐ Cały tydzień — 40 zł/dzień</button>
                         </div>
                         <div class="qo-avail-days-box" id="qoAvailableDaysBlock" style="display: none;"></div>
                     </div>
@@ -2355,6 +2355,21 @@
             function formatQoPrice(plnVal, eurVal) {
                 return qoIsPolish ? (plnVal + " zł") : (eurVal + " €");
             }
+            function getTieredDailyRate(daysCount, isEuro) {
+                if (daysCount >= 5) return isEuro ? 10 : 40;
+                if (daysCount >= 3) return isEuro ? 12 : 50;
+                if (daysCount === 2) return isEuro ? 14 : 55;
+                return isEuro ? 15 : 60;
+            }
+            function getTieredSavingsText(daysCount, totalPln, totalEur) {
+                var basePln = daysCount * 60;
+                var baseEur = daysCount * 15;
+                var savePln = Math.max(0, basePln - totalPln);
+                var saveEur = Math.max(0, baseEur - totalEur);
+                if (savePln <= 0 && saveEur <= 0) return "";
+                return "oszczędzasz " + formatQoPrice(savePln, saveEur) + " vs. 1 dzień (" + formatQoPrice(60, 15) + ")";
+            }
+            var QO_TIERED_RANGE_TEXT = qoIsPolish ? "40–60 zł" : "10–15 €";
             var selectedPaymentType = qoIsPolish ? "blik" : "iban";
             var selectedPaymentMethod = qoIsPolish ? "BLIK (+48 733 035 301)" : "IBAN (PL33 1020 5297 0000 1702 0290 9323)";
 
@@ -2530,8 +2545,8 @@
 
             var formatRateReportEl = document.getElementById("qoFormatRateReport");
             var formatRateMapEl = document.getElementById("qoFormatRateMap");
-            if (formatRateReportEl) formatRateReportEl.textContent = QO_INDIVIDUAL_QUOTE_MODE ? "wycena indywidualna" : (QO_RATE_TEXT + " / dzień");
-            if (formatRateMapEl) formatRateMapEl.textContent = QO_INDIVIDUAL_QUOTE_MODE ? "wycena indywidualna" : (QO_RATE_TEXT + " / dzień");
+            if (formatRateReportEl) formatRateReportEl.textContent = QO_INDIVIDUAL_QUOTE_MODE ? "wycena indywidualna" : (QO_TIERED_RANGE_TEXT + " / dzień");
+            if (formatRateMapEl) formatRateMapEl.textContent = QO_INDIVIDUAL_QUOTE_MODE ? "wycena indywidualna" : (QO_TIERED_RANGE_TEXT + " / dzień");
 
             if (proposedRateUnitEl) {
                 proposedRateUnitEl.textContent = qoCurrencySymbol + " / dzień";
@@ -2913,8 +2928,8 @@
 
                 if (weekPackBtn) {
                     weekPackBtn.textContent = activeWeeks.length >= 2
-                        ? "Całe wybrane tygodnie (" + activeWeeks.length + " tyg.)"
-                        : "Cały tydzień";
+                        ? "⭐ Całe wybrane tygodnie (" + activeWeeks.length + " tyg.) — " + QO_RATE_TEXT + "/dzień"
+                        : "⭐ Cały tydzień — " + QO_RATE_TEXT + "/dzień";
                 }
 
                 weeksRow.querySelectorAll(".qo-when-btn").forEach(function(btn) {
@@ -4537,8 +4552,12 @@
                             subHtml: "Zaznacz powyżej co najmniej 1 listę serwisów / hal (" + selectedCountry + ") — stawka to " + QO_RATE_TEXT + " / dzień."
                         };
                     }
-                    var totalSrvPln = srvOnlyDays * 40;
-                    var totalSrvEur = srvOnlyDays * 10;
+                    var srvRatePln = isWeekPack ? 40 : getTieredDailyRate(srvOnlyDays, false);
+                    var srvRateEur = isWeekPack ? 10 : getTieredDailyRate(srvOnlyDays, true);
+                    var srvRateLabel = formatQoPrice(srvRatePln, srvRateEur);
+                    var totalSrvPln = srvOnlyDays * srvRatePln;
+                    var totalSrvEur = srvOnlyDays * srvRateEur;
+                    var srvSavingsTxt = getTieredSavingsText(srvOnlyDays, totalSrvPln, totalSrvEur);
                     var srvPay = computePaymentTotals(totalSrvPln, totalSrvEur);
                     var srvDesc = hasSrvCustomDates
                         ? (srvOnlyDays + " " + srvDayWord + " (" + srvSelDates.map(formatIsoDateShort).join(", ") + ")")
@@ -4565,7 +4584,7 @@
                         daysNum: srvOnlyDays,
                         label: srvPay.finalText,
                         mainHtml: "💰 Cena końcowa: " + srvPay.finalText,
-                        subHtml: overlayCount + " " + (overlayCount === 1 ? "rodzaj serwisów" : "rodzaje/ów serwisów") + " • " + srvDesc + " × " + QO_RATE_TEXT + " (" + selectedCountry + ")" + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • " + getPaymentNoteSuffix(srvPay)
+                        subHtml: overlayCount + " " + (overlayCount === 1 ? "rodzaj serwisów" : "rodzaje/ów serwisów") + " • " + srvDesc + " × " + srvRateLabel + " (" + selectedCountry + ")" + (srvSavingsTxt ? " • " + srvSavingsTxt : "") + (!hasSrvCustomDates && getSerwisyAvailableDates().length > 0 ? " • Zaznacz konkretne dni (Pn–Pt) powyżej" : "") + " • " + getPaymentNoteSuffix(srvPay)
                     };
                 }
 
@@ -4648,10 +4667,11 @@
                     if (isWeekPack) {
                         var wpPln = wystDays * 40;
                         var wpEur = wystDays * 10;
+                        var wpSavingsTxt = getTieredSavingsText(wystDays, wpPln, wpEur);
                         var wpPay = computePaymentTotals(wpPln, wpEur);
                         if (hasDbDays) {
                             var mainTitleWp = "💰 Cena końcowa (" + weekPackGenitive + "): " + wpPay.finalText;
-                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " w bazie × " + QO_RATE_TEXT];
+                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " w bazie × " + QO_RATE_TEXT + (wpSavingsTxt ? " (" + wpSavingsTxt + ")" : "")];
                             if (corridors.isMergedSingleCorridor) {
                                 mainTitleWp = "💰 Cena końcowa (korytarz wspólny): " + wpPay.finalText;
                                 subPartsWp.push(corridors.totalSavedDays > 0
@@ -4712,8 +4732,12 @@
                         };
                     }
 
-                    var totalWystPln = wystDays * 40;
-                    var totalWystEur = wystDays * 10;
+                    var wystRateTierPln = getTieredDailyRate(wystDays, false);
+                    var wystRateTierEur = getTieredDailyRate(wystDays, true);
+                    var wystRateTierText = formatQoPrice(wystRateTierPln, wystRateTierEur);
+                    var totalWystPln = wystDays * wystRateTierPln;
+                    var totalWystEur = wystDays * wystRateTierEur;
+                    var wystSavingsTxt = getTieredSavingsText(wystDays, totalWystPln, totalWystEur);
                     var wystPay = computePaymentTotals(totalWystPln, totalWystEur);
                     var singleMain = "💰 Cena końcowa: " + wystPay.finalText;
                     if (corridors && corridors.isMergedSingleCorridor) {
@@ -4723,9 +4747,12 @@
                     }
                     var singleSubParts = [];
                     if (corridors && corridors.hasSeparateCorridors) {
-                        singleSubParts.push(splitBreakdownText + " = " + wystDays + " " + formatDayWord(wystDays) + " × " + QO_RATE_TEXT);
+                        singleSubParts.push(splitBreakdownText + " = " + wystDays + " " + formatDayWord(wystDays) + " × " + wystRateTierText);
                     } else {
-                        singleSubParts.push(wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + " za dzień");
+                        singleSubParts.push(wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + wystRateTierText + " za dzień");
+                    }
+                    if (wystSavingsTxt) {
+                        singleSubParts.push(wystSavingsTxt);
                     }
                     if (corridors && corridors.isMergedSingleCorridor) {
                         singleSubParts.push("1 wspólna trasa dla sąsiednich rejonów");
@@ -4766,16 +4793,19 @@
                 srvDays = hasObaSrvDates ? obaSrvDates.length : Math.max(1, wystDays);
                 var srvDatesSuffix = hasObaSrvDates ? (" (" + obaSrvDates.map(formatIsoDateShort).join(", ") + ")") : "";
 
-                var wystRatePln = 40;
-                var wystRateEur = 10;
+                var wystRatePln = isWeekPack ? 40 : getTieredDailyRate(wystDays, false);
+                var wystRateEur = isWeekPack ? 10 : getTieredDailyRate(wystDays, true);
+                var srvObaRatePln = isWeekPack ? 40 : getTieredDailyRate(srvDays, false);
+                var srvObaRateEur = isWeekPack ? 10 : getTieredDailyRate(srvDays, true);
+                var wystRateLabel = formatQoPrice(wystRatePln, wystRateEur);
                 var wystPln = wystDays * wystRatePln;
                 var wystEur = wystDays * wystRateEur;
-                var srvPln = srvDays * 40;
-                var srvEur = srvDays * 10;
+                var srvPln = srvDays * srvObaRatePln;
+                var srvEur = srvDays * srvObaRateEur;
                 var totalComboPln = wystPln + srvPln;
                 var totalComboEur = wystEur + srvEur;
                 var comboPay = computePaymentTotals(totalComboPln, totalComboEur);
-                var srvRateText = QO_RATE_TEXT;
+                var srvRateText = formatQoPrice(srvObaRatePln, srvObaRateEur);
 
                 var routeLabel = "1 trasa";
                 if (corridors && corridors.isMergedSingleCorridor) {
@@ -4837,7 +4867,7 @@
                 }
 
                 var comboSingleMain = "💰 Cena końcowa" + (corridors && corridors.hasSeparateCorridors ? (" (" + corridors.clustersCount + (isMapFormatActive() ? " rejony osobno" : " osobne trasy") + ")") : (corridors && corridors.isMergedSingleCorridor ? " (korytarz wspólny)" : "")) + ": " + comboPay.finalText;
-                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + QO_RATE_TEXT + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy (" + selectedCountry + "): " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + QO_RATE_TEXT + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
+                var comboSingleSub = "Wystawki: " + wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " × " + wystRateLabel + (splitBreakdownText ? " (" + splitBreakdownText + ")" : "") + " + serwisy (" + selectedCountry + "): " + srvDays + " " + formatDayWord(srvDays) + srvDatesSuffix + " × " + srvRateText + (overlayCount === 0 ? " — zaznacz min. 1 listę poniżej" : "") + (hasDbDays && !hasAnySelectedDates ? " • Zaznacz konkretne dni wystawek powyżej" : (wasCapped ? " • Ograniczono do dostępnych dni w bazie" : "")) + (!hasObaSrvDates ? " • Zaznacz dni serwisów (Pn–Pt) poniżej" : "") + " • " + getPaymentNoteSuffix(comboPay) + ".";
                 return {
                     isExact: overlayCount > 0,
                     hasExactDbDays: hasDbDays,
@@ -4983,7 +5013,7 @@
                     } else if (est.isExact && est.finalText) {
                         step2PricePreviewEl.textContent = "💰 Cena końcowa: " + est.finalText + " (" + getShortPaymentLabel() + ")";
                     } else {
-                        step2PricePreviewEl.textContent = "💰 Stawka podstawowa: " + QO_RATE_TEXT + " / dzień";
+                        step2PricePreviewEl.textContent = "💰 Stawka progowa: " + QO_TIERED_RANGE_TEXT + " / dzień (5+ dni = " + QO_RATE_TEXT + "/dzień)";
                     }
                 }
                 if (currentWizardStep === 3) {

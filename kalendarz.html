@@ -1762,6 +1762,13 @@
             }
         }
 
+        function getTieredDailyRate(daysCount, isEuro) {
+            if (daysCount >= 5) return isEuro ? 10 : 40;
+            if (daysCount >= 3) return isEuro ? 12 : 50;
+            if (daysCount === 2) return isEuro ? 14 : 55;
+            return isEuro ? 15 : 60;
+        }
+
         function initApp() {
             var userLangRaw = navigator.language || navigator.userLanguage || 'pl';
             var userLang = userLangRaw.substring(0, 2).toLowerCase();
@@ -1788,7 +1795,7 @@
             if (priceBadgeEl) {
                 priceBadgeEl.textContent = CAL_INDIVIDUAL_QUOTE_MODE
                     ? '💬 Wycena indywidualna'
-                    : (isPolish ? `💰 Cena podstawowa: ${activeRatePln} PLN / dzień` : (userLang === 'de' ? `💰 Grundpreis: ${activeRateEur} € / Tag` : `💰 Base rate: ${activeRateEur} € / day`));
+                    : (isPolish ? `💰 Cennik progowy: 40–60 PLN / dzień (5+ dni = ${activeRatePln} PLN)` : (userLang === 'de' ? `💰 Staffelpreis: 10–15 € / Tag (5+ Tage = ${activeRateEur} €)` : `💰 Tiered rate: 10–15 € / day (5+ days = ${activeRateEur} €)`));
             }
 
             // Metody płatności z ograniczeniem dla PL / Zagranica
@@ -2111,16 +2118,16 @@
                 if (userLang === 'de') {
                     if (fHeading) fHeading.textContent = '📄 Paketvariante wählen:';
                     if (fTitleReport) fTitleReport.textContent = '📑 Bericht PRO (☀️ Hell / 🌙 Dunkel)';
-                    if (fDescReport) fDescReport.textContent = 'Interaktiver Bericht mit GPS-Links & Adresssortierung nach Route/Gang (10 € / Tag • inkl. Korridore)';
+                    if (fDescReport) fDescReport.textContent = 'Interaktiver Bericht mit GPS-Links & Adresssortierung nach Route/Gang (10–15 € / Tag • inkl. Korridore)';
                     if (fTitleMap) fTitleMap.textContent = '🗺️ Bericht PRO & Online-Karte';
-                    if (fDescMap) fDescMap.textContent = 'Bericht PRO + Karte mit gezeichneten Straßen oder Pins (10 € / Tag • ohne Korridore)';
+                    if (fDescMap) fDescMap.textContent = 'Bericht PRO + Karte mit gezeichneten Straßen oder Pins (10–15 € / Tag • ohne Korridore)';
                     if (fLangLabel) fLangLabel.textContent = '🌐 Sprache der Zusammenfassung / Karte:';
                 } else {
                     if (fHeading) fHeading.textContent = '📄 Select package variant:';
                     if (fTitleReport) fTitleReport.textContent = '📑 PRO Report (☀️ Light / 🌙 Dark)';
-                    if (fDescReport) fDescReport.textContent = 'Interactive report with GPS links & route-order address sorting (10 € / day • with shared corridors)';
+                    if (fDescReport) fDescReport.textContent = 'Interactive report with GPS links & route-order address sorting (10–15 € / day • with shared corridors)';
                     if (fTitleMap) fTitleMap.textContent = '🗺️ PRO Report & Online Map';
-                    if (fDescMap) fDescMap.textContent = 'PRO report + map with drawn streets or pins (10 € / day • without corridors)';
+                    if (fDescMap) fDescMap.textContent = 'PRO report + map with drawn streets or pins (10–15 € / day • without corridors)';
                     if (fLangLabel) fLangLabel.textContent = '🌐 Report / map language:';
                 }
             }
@@ -2599,10 +2606,11 @@
 
                 let discountPercent = 0;
 
-                // Brak dopłaty 2x — wariant z Mapą Online w cenie 40 PLN / 10 EUR za dzień, bez łączenia w korytarze
-                const mapMultiplier = 1.0;
-                const regularPrice = Math.round((baseNettoStandardTotal * mapMultiplier) * 100) / 100;
-                let totalNetto = regularPrice;
+                // Cennik progowy: 1 dzień 60/15, 2 dni 55/14, 3–4 dni 50/12, 5+ dni 40 PLN / 10 €
+                const baseOneDayRate = isEuro ? 15 : 60;
+                const tieredRate = getTieredDailyRate(totalDays, isEuro);
+                const regularPrice = Math.round((totalDays * baseOneDayRate) * 100) / 100;
+                let totalNetto = Math.round((totalDays * tieredRate) * 100) / 100;
 
                 // Kod rabatowy VIP / stałego klienta (jeśli aktywny)
                 let loyaltyDeduction = 0;

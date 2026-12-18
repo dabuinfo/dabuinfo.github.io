@@ -1218,10 +1218,17 @@
 
     let activeLoyaltyDiscount = null;
 
+    function getTieredDailyRate(daysCount, isEuro) {
+        if (daysCount >= 5) return isEuro ? 10 : 40;
+        if (daysCount >= 3) return isEuro ? 12 : 50;
+        if (daysCount === 2) return isEuro ? 14 : 55;
+        return isEuro ? 15 : 60;
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
         var userLangInit = (navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase();
         var ZESTAW_INDIVIDUAL_QUOTE_MODE = Boolean(window.PL_INDIVIDUAL_QUOTE_MODE) && (userLangInit === 'pl');
-        var reportRateText = ZESTAW_INDIVIDUAL_QUOTE_MODE ? 'wycena indywidualna' : ((userLangInit === 'pl') ? '40 PLN / dzień' : '10 € / dzień');
+        var reportRateText = ZESTAW_INDIVIDUAL_QUOTE_MODE ? 'wycena indywidualna' : ((userLangInit === 'pl') ? '40–60 PLN / dzień' : '10–15 € / dzień');
         var comboRateText = reportRateText;
         var baseRateInfoEl = document.getElementById('dynamicBaseRateInfo');
         if (baseRateInfoEl) {
@@ -2576,19 +2583,17 @@
             let isSingleCluster = (!isDualFormat && clusters.length === 1 && selectedRegions.length > 1);
             let czyKorytarzWspolny = (!isDualFormat && selectedRegions.length > 1);
 
-            // BAZOWA CENA KATALOGOWA ZA 1 DZIEŃ (Raport PRO oraz Raport PRO i Mapa Online: 40 PLN / 10 EUR)
-            let baseRateStandard = isEuro ? 10.00 : 40.00;
-            let comboRateStandard = baseRateStandard;
+            // CENNIK PROGOWY ZA DZIEŃ (1: 60/15, 2: 55/14, 3–4: 50/12, 5+: 40 PLN / 10 EUR)
+            let baseRateStandard = isEuro ? 15.00 : 60.00;
+            let tieredRate = getTieredDailyRate(totalDays, isEuro);
 
-            // Brak rabatów ilościowych
+            // Brak dodatkowych rabatów ilościowych (progowy jest wbudowany)
             let discountPercent = 0;
 
-            // Stawka bazowa za dzień (baza 40 PLN / 10 EUR)
-            let reportRateNoMap = Math.round((baseRateStandard * (1 - discountPercent / 100)) * 100) / 100;
-
-            // Stawka za dzień zależna od wariantu (40 PLN / 10 EUR)
-            let ratePerDay = isDualFormat ? comboRateStandard : reportRateNoMap;
-            let regularBaseReference = isDualFormat ? comboRateStandard : baseRateStandard;
+            // Stawka za dzień wg progu dni
+            let reportRateNoMap = tieredRate;
+            let ratePerDay = tieredRate;
+            let regularBaseReference = baseRateStandard;
 
             let regularPrice = Math.round((totalDays * regularBaseReference) * 100) / 100;
             let totalPriceNetto = Math.round((totalDays * ratePerDay) * 100) / 100;
