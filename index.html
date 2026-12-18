@@ -14,7 +14,8 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = true;
+      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.MAX_FIXED_PRICE_DAYS = 10;
     </script>
     
     <meta charset="UTF-8">
@@ -4916,13 +4917,15 @@
                         : "Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.";
                 }
                 var est = getEstimateData(availableList);
-                var useQuoteUi = isAnnual || QO_INDIVIDUAL_QUOTE_MODE;
+                var qoOrderDays = (selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0);
+                var isOver10Days = !isAnnual && (qoOrderDays > (window.MAX_FIXED_PRICE_DAYS || 10));
+                var useQuoteUi = !isAnnual && (QO_INDIVIDUAL_QUOTE_MODE || isOver10Days);
                 if (priceMainEl) {
-                    priceMainEl.innerHTML = (!isAnnual && QO_INDIVIDUAL_QUOTE_MODE) ? "💬 Do indywidualnej wyceny" : est.mainHtml;
+                    priceMainEl.innerHTML = useQuoteUi ? (isOver10Days ? "💬 Do indywidualnej wyceny (powyżej 10 dni)" : "💬 Do indywidualnej wyceny") : est.mainHtml;
                 }
                 if (priceSubEl) {
-                    priceSubEl.innerHTML = (!isAnnual && QO_INDIVIDUAL_QUOTE_MODE)
-                        ? ("Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia (metoda: " + escapeHtml(getShortPaymentLabel()) + ").")
+                    priceSubEl.innerHTML = useQuoteUi
+                        ? ("Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia (metoda płatności: " + escapeHtml(getShortPaymentLabel()) + ").")
                         : est.subHtml;
                 }
 
@@ -4947,7 +4950,7 @@
                 var compactPriceLabel = "";
                 if (isAnnual) {
                     compactPriceLabel = "📆 Wycena 2027";
-                } else if (QO_INDIVIDUAL_QUOTE_MODE) {
+                } else if (useQuoteUi) {
                     compactPriceLabel = "💬 Wycena indywidualna";
                 } else if (est.isExact && est.finalText) {
                     compactPriceLabel = "💰 " + est.finalText;
@@ -4962,8 +4965,10 @@
                         step2PricePreviewEl.textContent = est.annualSummary && est.annualSummary.totalAnnualDays > 0
                             ? ("📆 Wybrano " + est.annualSummary.totalAnnualDays + " " + formatDayWord(est.annualSummary.totalAnnualDays) + " w 2027 r. (indywidualna wycena)")
                             : "📆 Pakiet roczny 2027 — indywidualna wycena";
-                    } else if (QO_INDIVIDUAL_QUOTE_MODE) {
-                        step2PricePreviewEl.textContent = "💬 Do indywidualnej wyceny — wycenę prześlemy po otrzymaniu zgłoszenia";
+                    } else if (useQuoteUi) {
+                        step2PricePreviewEl.textContent = isOver10Days
+                            ? "💬 Do indywidualnej wyceny (powyżej 10 dni) — wycenę prześlemy po otrzymaniu zgłoszenia"
+                            : "💬 Do indywidualnej wyceny — wycenę prześlemy po otrzymaniu zgłoszenia";
                     } else if (est.isExact && est.finalText) {
                         step2PricePreviewEl.textContent = "💰 Cena końcowa: " + est.finalText + " (" + getShortPaymentLabel() + ")";
                     } else {
@@ -5450,8 +5455,10 @@
                     } else if (wystDatesMsgText) {
                         msgLines.push("Wybrane dni: " + wystDatesMsgText);
                     }
-                    if (QO_INDIVIDUAL_QUOTE_MODE) {
-                        msgLines.push("Wycena: Do indywidualnej wyceny");
+                    var qoSubmitDays = (selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0);
+                    var isQuoteOrder = QO_INDIVIDUAL_QUOTE_MODE || (qoSubmitDays > (window.MAX_FIXED_PRICE_DAYS || 10));
+                    if (isQuoteOrder) {
+                        msgLines.push("Wycena: Do indywidualnej wyceny" + (qoSubmitDays > 10 ? " (powyżej 10 dni)" : ""));
                     } else {
                         msgLines.push("Cena końcowa (do zapłaty): " + (est.isExact ? (est.finalText + (est.isPaypal && est.feeVal > 0 ? (" (zamówienie: " + est.baseText + " + prowizja PayPal: " + est.feeText + ")") : "")) : est.label));
                     }
@@ -5465,9 +5472,10 @@
                 var userLang = (navigator.language || navigator.userLanguage || "pl").substring(0, 2).toLowerCase();
                 var isPolish = (userLang === "pl");
                 var currencyCode = isPolish ? "PLN" : "EUR";
-                var basePriceValue = (selectedService === "rok2027" || QO_INDIVIDUAL_QUOTE_MODE) ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
-                var finalPriceValue = (selectedService === "rok2027" || QO_INDIVIDUAL_QUOTE_MODE) ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
-                var paypalFeeValue = (selectedService === "rok2027" || QO_INDIVIDUAL_QUOTE_MODE) ? 0 : (est.isExact ? est.feeVal : 0);
+                var isQuotePayload = QO_INDIVIDUAL_QUOTE_MODE || (((selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0)) > (window.MAX_FIXED_PRICE_DAYS || 10));
+                var basePriceValue = (selectedService === "rok2027" || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
+                var finalPriceValue = (selectedService === "rok2027" || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
+                var paypalFeeValue = (selectedService === "rok2027" || isQuotePayload) ? 0 : (est.isExact ? est.feeVal : 0);
                 var isEmail = contactVal.indexOf("@") !== -1;
 
                 var payloadRegions = needsRegions
@@ -5523,7 +5531,7 @@
                         annualProposedSummaryPart +
                         (selectedService === "rok2027"
                             ? (" | Płatność: " + selectedPaymentMethod + " | Wycena: " + est.label)
-                            : (QO_INDIVIDUAL_QUOTE_MODE
+                            : (isQuotePayload
                                 ? (" | Wycena: Do indywidualnej wyceny | Płatność: " + selectedPaymentMethod)
                                 : (" | Cena końcowa: " + (est.isExact ? est.finalText : est.label) + (est.isExact && est.isPaypal && est.feeVal > 0 ? (" (netto: " + est.baseText + " + PayPal: " + est.feeText + ")") : "") + " | Płatność: " + selectedPaymentMethod)))
                 };
@@ -5541,7 +5549,7 @@
                     if (successIdEl) successIdEl.textContent = "✅ Zgłoszenie zostało zapisane (#" + orderId + ")";
                     if (successDetailsEl) {
                         var finalPriceSummaryHtml = "";
-                        if (selectedService !== "rok2027" && QO_INDIVIDUAL_QUOTE_MODE) {
+                        if (selectedService !== "rok2027" && isQuotePayload) {
                             finalPriceSummaryHtml =
                                 "<div style=\"margin-bottom:6px;\">💬 <strong>Wycena:</strong> Do indywidualnej wyceny<br>" +
                                 "💳 <strong>Metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";

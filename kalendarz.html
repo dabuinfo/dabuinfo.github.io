@@ -18,7 +18,8 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = true;
+      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.MAX_FIXED_PRICE_DAYS = 10;
     </script>
     
     <meta name="description" content="Najdokładniejsze terminy wystawek, plany oraz rozpiski wywozu odpadów wielkogabarytowych (Sperrmüll) w Niemczech. Sprawdź harmonogramy dla ponad 100 rejonów w Europie.">
@@ -2772,8 +2773,9 @@
                         : ` | 👑 VIP-Rabatt: -${calc.loyaltyDeduction.toFixed(2)} €`)
                     : '';
 
-                if (CAL_INDIVIDUAL_QUOTE_MODE) {
-                    cartTotalEl.textContent = '💬 Do indywidualnej wyceny';
+                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 10));
+                if (isCartQuote) {
+                    cartTotalEl.textContent = calc.billableDays > 10 ? '💬 Do wyceny (>10 dni)' : '💬 Do indywidualnej wyceny';
                     if (calc.isMapSelected) {
                         cartFeeNoteEl.style.display = 'inline';
                         cartFeeNoteEl.textContent = '(Pakiet: Raport PRO i Mapa Online — bez korytarzy)';
@@ -2807,7 +2809,7 @@
                 }
 
                 if (floatingDockPrice) {
-                    floatingDockPrice.textContent = CAL_INDIVIDUAL_QUOTE_MODE ? '💬 Do wyceny' : `${calc.finalAmount.toFixed(2)} ${currencyUnit}${discountTag}`;
+                    floatingDockPrice.textContent = isCartQuote ? '💬 Do wyceny' : `${calc.finalAmount.toFixed(2)} ${currencyUnit}${discountTag}`;
                 }
 
                 syncFloatingDockVisibility();
@@ -2816,7 +2818,7 @@
                     submitBtn.classList.remove('disabled');
                     submitBtn.removeAttribute('disabled');
 
-                    submitBtn.innerHTML = CAL_INDIVIDUAL_QUOTE_MODE
+                    submitBtn.innerHTML = isCartQuote
                         ? '🛒 WYŚLIJ DO WYCENY INDYWIDUALNEJ'
                         : (isPolish
                             ? `🛒 ZAMÓW PAKIET (${calc.finalAmount.toFixed(2)} PLN${discountTag})`
@@ -2882,8 +2884,9 @@
                             weeksAndDatesList.push(`${dateDisp} (Tydzień ${wNum})`);
                         });
 
+                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 10));
                         let paymentInfoText = `Forma płatności: ${calc.paymentMethod}`;
-                        if (!CAL_INDIVIDUAL_QUOTE_MODE) {
+                        if (!isSubmitQuote) {
                             if (calc.isPaypal) {
                                 paymentInfoText += isPolish
                                     ? ` (Łącznie z prowizją PayPal: ${calc.finalAmount.toFixed(2)} PLN, netto: ${calc.totalNetto.toFixed(2)} PLN)`
@@ -2911,7 +2914,7 @@
                             ? (calc.clustersCount > 1 ? `${calc.clustersCount} rejony osobno (bez korytarzy)` : "Pojedynczy rejon (Mapa Online)")
                             : (calc.czyKorytarzWspolny ? "Pakiet tras / Korytarz wspólny" : "Pojedynczy rejon");
                         const krotkaWiadomosc = isPolish
-                            ? `Dzień dobry, zamawiam dostęp do rejonów [ID: ${globalOrderId}].\nTwój ID/Telefon: ${phoneVal || "Brak"}\nE-mail: ${emailVal || "Brak"}${vipLinePl}\nWariant: ${wariantPakietuTekst}\nJęzyk zestawienia: ${reportLangLabel}\nTryb: ${trybPakietu}\nŁącznie: ${uniqueRegionsCount} rejonów | ${calc.termsCount} terminów (${calc.billableDays} dni w trasie).\n${CAL_INDIVIDUAL_QUOTE_MODE ? 'Wycena: Do indywidualnej wyceny' : `Do zapłaty: ${calc.finalAmount.toFixed(2)} PLN${discountTag}`}\nWybrane terminy zbiórek:${detailsText}\n${paymentInfoText}\nPozdrawiam.`
+                            ? `Dzień dobry, zamawiam dostęp do rejonów [ID: ${globalOrderId}].\nTwój ID/Telefon: ${phoneVal || "Brak"}\nE-mail: ${emailVal || "Brak"}${vipLinePl}\nWariant: ${wariantPakietuTekst}\nJęzyk zestawienia: ${reportLangLabel}\nTryb: ${trybPakietu}\nŁącznie: ${uniqueRegionsCount} rejonów | ${calc.termsCount} terminów (${calc.billableDays} dni w trasie).\n${isSubmitQuote ? 'Wycena: Do indywidualnej wyceny' : `Do zapłaty: ${calc.finalAmount.toFixed(2)} PLN${discountTag}`}\nWybrane terminy zbiórek:${detailsText}\n${paymentInfoText}\nPozdrawiam.`
                             : `Hallo, ich möchte Zugang für folgende Gebiete bestellen [Bestell-Nr: ${globalOrderId}]:\nTelefon/ID: ${phoneVal || "-"}\nE-Mail: ${emailVal || "-"}${vipLineDe}\nVariante: ${wariantPakietuTekst}\nSprache: ${reportLangLabel}\nGesamt: ${uniqueRegionsCount} Gebiete (${calc.termsCount} Termine / ${calc.billableDays} Fahrtage)\nZu zahlen: ${calc.finalAmount.toFixed(2)} €${discountTag}\nTermine:${detailsText}\n${paymentInfoText}. Danke!`;
 
                         // Payload zgodny ze strukturą zapisu w zestaw.html
@@ -2921,15 +2924,15 @@
                             clientId: phoneVal || "Brak",
                             clientEmail: emailVal || "",
                             channel: selectedOrderChannel,
-                            totalPrice: CAL_INDIVIDUAL_QUOTE_MODE ? 'Do wyceny' : calc.totalNetto,
-                            finalPrice: CAL_INDIVIDUAL_QUOTE_MODE ? 'Do wyceny' : calc.finalAmount,
+                            totalPrice: isSubmitQuote ? 'Do wyceny' : calc.totalNetto,
+                            finalPrice: isSubmitQuote ? 'Do wyceny' : calc.finalAmount,
                             currency: currencyCode,
                             totalDays: calc.billableDays,
                             paymentMethod: calc.paymentMethod,
                             reportTheme: calc.isMapSelected ? "Raport PRO i Mapa Online" : "Raport Interaktywny (Jasny/Ciemny)",
                             reportLanguage: reportLangLabel,
                             mapAddon: calc.isMapSelected,
-                            paypalFee: CAL_INDIVIDUAL_QUOTE_MODE ? 0 : (calc.paypalFee || 0),
+                            paypalFee: isSubmitQuote ? 0 : (calc.paypalFee || 0),
                             regions: Array.from(uniqueRegions),
                             weeks: weeksAndDatesList,
                             isRegularCustomer: isRegular || false,
