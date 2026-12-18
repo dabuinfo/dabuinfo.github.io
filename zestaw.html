@@ -1040,7 +1040,7 @@
                         <label style="color: #93c5fd; font-weight: bold; font-size: 0.92rem; display: block; margin-bottom: 6px;">
                             📞 Twój numer telefonu (Twój identyfikator):
                         </label>
-                        <input type="tel" id="mainClientIdInput" class="client-input" placeholder="Podaj swój numer telefonu..." required style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
+                        <input type="tel" id="mainClientIdInput" class="client-input" placeholder="Podaj swój numer telefonu..." style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
                         <div id="phoneErrorMsg" style="color: #ef4444; font-size: 0.84rem; margin-top: 6px; display: none; font-weight: bold;">
                             ⚠️ To pole jest wymagane, jeśli chcesz wysłać zamówienie przez WhatsApp lub SMS.
                         </div>
@@ -1051,7 +1051,7 @@
                         <label style="color: #93c5fd; font-weight: bold; font-size: 0.92rem; display: block; margin-bottom: 6px;">
                             ✉ Twój adres e-mail (do przesłania potwierdzenia i zestawienia):
                         </label>
-                        <input type="email" id="mainClientEmailInput" class="client-input" placeholder="np. jan.kowalski@gmail.com" required style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
+                        <input type="email" id="mainClientEmailInput" class="client-input" placeholder="np. jan.kowalski@gmail.com" style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
                         <div id="emailErrorMsg" style="color: #ef4444; font-size: 0.84rem; margin-top: 6px; display: none; font-weight: bold;">
                             ⚠️ Wpisz poprawny adres e-mail, abyśmy mogli wysłać zestawienie i potwierdzenie.
                         </div>
@@ -3217,13 +3217,13 @@
             var emailVal = emailInput ? emailInput.value.trim() : '';
             var emailError = document.getElementById('emailErrorMsg');
 
-            if (phoneVal === '' || phoneVal.replace(/\D/g, '').length < 6) {
+            if ((selectedOrderChannel === 'whatsapp' || selectedOrderChannel === 'sms') && (phoneVal === '' || phoneVal.replace(/\D/g, '').length < 6)) {
                 if (phoneError) {
-                    phoneError.textContent = "⚠️ Podaj poprawny numer telefonu (wymagane).";
+                    phoneError.textContent = "⚠️ Podaj poprawny numer telefonu (wymagane dla SMS / WhatsApp).";
                     phoneError.style.display = 'block';
                 }
                 if (phoneInput) phoneInput.style.borderColor = '#ef4444';
-                alert("Proszę wpisać swój numer telefonu (wymagane).");
+                alert("Proszę wpisać swój numer telefonu (wymagane dla SMS / WhatsApp).");
                 if(phoneInput) phoneInput.focus();
                 return;
             } else {
@@ -3231,10 +3231,10 @@
                 if (phoneInput) phoneInput.style.borderColor = '#334155';
             }
 
-            if (!emailVal || emailVal.indexOf('@') === -1 || emailVal.indexOf('.') === -1) {
+            if (selectedOrderChannel === 'email' && (!emailVal || emailVal.indexOf('@') === -1 || emailVal.indexOf('.') === -1)) {
                 if (emailError) emailError.style.display = 'block';
                 if (emailInput) emailInput.style.borderColor = '#ef4444';
-                alert("Proszę wpisać poprawny adres e-mail (wymagane).");
+                alert("Proszę wpisać poprawny adres e-mail (wymagane dla wysyłki e-mail).");
                 if(emailInput) emailInput.focus();
                 return;
             } else {

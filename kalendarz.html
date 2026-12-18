@@ -1236,12 +1236,12 @@
                 <div class="cart-client-fields">
                     <div class="cart-field-group">
                         <label for="calClientIdInput">📞 Twój numer telefonu (identyfikator):</label>
-                        <input type="tel" id="calClientIdInput" class="cart-client-input" placeholder="Podaj swój numer telefonu..." required />
+                        <input type="tel" id="calClientIdInput" class="cart-client-input" placeholder="Podaj swój numer telefonu..." />
                         <div id="calPhoneErrorMsg" class="cart-field-error">⚠️ Wpisz numer telefonu (wymagane dla WhatsApp / SMS).</div>
                     </div>
                     <div class="cart-field-group">
                         <label for="calClientEmailInput">✉️ Twój adres e-mail (potwierdzenie i raport):</label>
-                        <input type="email" id="calClientEmailInput" class="cart-client-input" placeholder="np. jan.kowalski@gmail.com" required />
+                        <input type="email" id="calClientEmailInput" class="cart-client-input" placeholder="np. jan.kowalski@gmail.com" />
                         <div id="calEmailErrorMsg" class="cart-field-error">⚠️ Wpisz poprawny adres e-mail.</div>
                     </div>
                 </div>
@@ -2843,32 +2843,32 @@
                         const rawVipInputVal = calVipCodeInput ? calVipCodeInput.value.trim().toUpperCase() : '';
                         const appliedVipCode = activeLoyaltyDiscount ? activeLoyaltyDiscount.clientId : rawVipInputVal;
 
-                        // Walidacja numeru telefonu (wymagane)
-                        if (phoneVal === '' || phoneVal.replace(/\D/g, '').length < 6) {
+                        // Walidacja numeru telefonu dla SMS / WhatsApp
+                        if ((selectedOrderChannel === 'whatsapp' || selectedOrderChannel === 'sms') && (phoneVal === '' || phoneVal.replace(/\D/g, '').length < 6)) {
                             if (phoneError) phoneError.style.display = 'block';
                             if (phoneInput) {
                                 phoneInput.style.borderColor = '#ef4444';
                                 phoneInput.focus();
                             }
                             alert(isPolish
-                                ? "Proszę wpisać swój numer telefonu (wymagane)."
-                                : "Bitte geben Sie Ihre Telefonnummer ein (Pflichtfeld).");
+                                ? "Proszę wpisać swój numer telefonu (wymagane dla SMS / WhatsApp)."
+                                : "Bitte geben Sie Ihre Telefonnummer ein (erforderlich für SMS / WhatsApp).");
                             return;
                         } else {
                             if (phoneError) phoneError.style.display = 'none';
                             if (phoneInput) phoneInput.style.borderColor = '#334155';
                         }
 
-                        // Walidacja adresu e-mail (wymagane)
-                        if (!emailVal || emailVal.indexOf('@') === -1 || emailVal.indexOf('.') === -1) {
+                        // Walidacja adresu e-mail dla kanału E-mail
+                        if (selectedOrderChannel === 'email' && (!emailVal || emailVal.indexOf('@') === -1 || emailVal.indexOf('.') === -1)) {
                             if (emailError) emailError.style.display = 'block';
                             if (emailInput) {
                                 emailInput.style.borderColor = '#ef4444';
                                 emailInput.focus();
                             }
                             alert(isPolish
-                                ? "Proszę wpisać poprawny adres e-mail (wymagane)."
-                                : "Bitte geben Sie eine gültige E-Mail-Adresse ein (Pflichtfeld).");
+                                ? "Proszę wpisać poprawny adres e-mail (wymagane dla wysyłki e-mail)."
+                                : "Bitte geben Sie eine gültige E-Mail-Adresse ein (erforderlich für E-Mail).");
                             return;
                         } else {
                             if (emailError) emailError.style.display = 'none';
