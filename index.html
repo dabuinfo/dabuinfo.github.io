@@ -2126,8 +2126,12 @@
                             </select>
                         </div>
                         <div class="qo-field">
-                            <label for="qoContact">Twój numer telefonu lub e-mail</label>
-                            <input type="text" id="qoContact" class="qo-input" placeholder="np. 600 123 456 lub twoj@email.pl" autocomplete="tel">
+                            <label for="qoContact">📞 Twój numer telefonu (wymagane)</label>
+                            <input type="tel" id="qoContact" class="qo-input" placeholder="np. +48 600 123 456" autocomplete="tel" required>
+                        </div>
+                        <div class="qo-field">
+                            <label for="qoContactEmail">✉️ Twój adres e-mail (wymagane)</label>
+                            <input type="email" id="qoContactEmail" class="qo-input" placeholder="np. twoj@email.pl" autocomplete="email" required>
                         </div>
                     </div>
 
@@ -2136,7 +2140,7 @@
                         <button type="button" class="qo-send-btn qo-btn-sms" id="btnQoSms">📱 Wyślij SMS</button>
                         <button type="button" class="qo-send-btn qo-btn-direct" id="btnQoDirect">📩 Wyślij zgłoszenie ze strony</button>
                     </div>
-                    <p class="qo-contact-hint" id="qoContactHint">Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.</p>
+                    <p class="qo-contact-hint" id="qoContactHint">Podaj swój numer telefonu oraz adres e-mail, abyśmy mogli odesłać potwierdzenie i zestawienie.</p>
 
                     <div class="qo-success-box" id="qoSuccessBox">
                         <div class="qo-success-title" id="qoSuccessId">Zgłoszenie zostało zapisane!</div>
@@ -2460,6 +2464,7 @@
             var priceMainEl = document.getElementById("qoPriceMain");
             var priceSubEl = document.getElementById("qoPriceSub");
             var contactInput = document.getElementById("qoContact");
+            var contactEmailInput = document.getElementById("qoContactEmail");
             var contactHintEl = document.getElementById("qoContactHint");
             var reportLangSelect = document.getElementById("qoReportLanguage");
             function detectDefaultReportLang() {
@@ -5323,10 +5328,16 @@
                     return;
                 }
                 var contactVal = contactInput ? contactInput.value.trim() : "";
+                var contactEmailVal = contactEmailInput ? contactEmailInput.value.trim() : "";
 
-                if (channel === "strona" && !contactVal) {
-                    showError("Podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli wysłać potwierdzenie.");
+                if (!contactVal || contactVal.replace(/\D/g, "").length < 6) {
+                    showError("Podaj swój numer telefonu (wymagane).");
                     if (contactInput) contactInput.focus();
+                    return;
+                }
+                if (!contactEmailVal || contactEmailVal.indexOf("@") === -1 || contactEmailVal.indexOf(".") === -1) {
+                    showError("Podaj poprawny adres e-mail (wymagane).");
+                    if (contactEmailInput) contactEmailInput.focus();
                     return;
                 }
 
@@ -5477,7 +5488,10 @@
                     msgLines.push("Forma płatności: " + selectedPaymentMethod);
                 }
                 if (contactVal) {
-                    msgLines.push("Kontakt: " + contactVal);
+                    msgLines.push("Telefon: " + contactVal);
+                }
+                if (contactEmailVal) {
+                    msgLines.push("E-mail: " + contactEmailVal);
                 }
                 var msgText = msgLines.join("\n");
 
@@ -5508,7 +5522,7 @@
                     akcja: "zapisz_zamowienie",
                     orderId: orderId,
                     clientId: contactVal || "Brak",
-                    clientEmail: isEmail ? contactVal : "",
+                    clientEmail: contactEmailVal || "",
                     channel: channel,
                     totalPrice: basePriceValue,
                     finalPrice: finalPriceValue,

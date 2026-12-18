@@ -865,11 +865,11 @@
                     <div class="client-contact-grid">
                         <div class="param-field-wrap">
                             <label for="clientPhone">5. Twój Telefon / WhatsApp (do zamówienia):</label>
-                            <input type="tel" id="clientPhone" placeholder="np. +48 600 000 000">
+                            <input type="tel" id="clientPhone" placeholder="np. +48 600 000 000" required>
                         </div>
                         <div class="param-field-wrap">
                             <label for="clientEmail">6. Twój E-mail (wysyłka dostępu / wyceny):</label>
-                            <input type="email" id="clientEmail" placeholder="np. jan@firma.pl">
+                            <input type="email" id="clientEmail" placeholder="np. jan@firma.pl" required>
                         </div>
                         <div class="param-field-wrap">
                             <label for="clientCurrency">7. Waluta:</label>
@@ -1268,8 +1268,14 @@
                 alert('Proszę wybrać państwo docelowe wyjazdu z listy!');
                 return;
             }
-            if (!telefon && !email) {
-                alert('Podaj numer telefonu/WhatsApp lub adres e-mail, abyśmy mogli przekazać dostęp lub wycenę!');
+            if (!telefon || telefon.replace(/\D/g, '').length < 6) {
+                alert('Podaj poprawny numer telefonu/WhatsApp (wymagane)!');
+                document.getElementById('clientPhone').focus();
+                return;
+            }
+            if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) {
+                alert('Podaj poprawny adres e-mail (wymagane)!');
+                document.getElementById('clientEmail').focus();
                 return;
             }
             const dozwolone = pobierzDozwoloneKrajeDlaZaznaczonych();
