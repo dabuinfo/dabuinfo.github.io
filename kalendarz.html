@@ -19,7 +19,7 @@
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
       window.PL_INDIVIDUAL_QUOTE_MODE = false;
-      window.MAX_FIXED_PRICE_DAYS = 10;
+      window.MAX_FIXED_PRICE_DAYS = 5;
     </script>
     
     <meta name="description" content="Najdokładniejsze terminy wystawek, plany oraz rozpiski wywozu odpadów wielkogabarytowych (Sperrmüll) w Niemczech. Sprawdź harmonogramy dla ponad 100 rejonów w Europie.">
@@ -2773,9 +2773,9 @@
                         : ` | 👑 VIP-Rabatt: -${calc.loyaltyDeduction.toFixed(2)} €`)
                     : '';
 
-                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 10));
+                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (isPolish && (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 5)));
                 if (isCartQuote) {
-                    cartTotalEl.textContent = calc.billableDays > 10 ? '💬 Do wyceny (>10 dni)' : '💬 Do indywidualnej wyceny';
+                    cartTotalEl.textContent = calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 5) ? '💬 Do wyceny (>5 dni)' : '💬 Do indywidualnej wyceny';
                     if (calc.isMapSelected) {
                         cartFeeNoteEl.style.display = 'inline';
                         cartFeeNoteEl.textContent = '(Pakiet: Raport PRO i Mapa Online — bez korytarzy)';
@@ -2884,7 +2884,7 @@
                             weeksAndDatesList.push(`${dateDisp} (Tydzień ${wNum})`);
                         });
 
-                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 10));
+                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (isPolish && (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 5)));
                         let paymentInfoText = `Forma płatności: ${calc.paymentMethod}`;
                         if (!isSubmitQuote) {
                             if (calc.isPaypal) {
