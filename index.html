@@ -2126,12 +2126,12 @@
                             </select>
                         </div>
                         <div class="qo-field">
-                            <label for="qoContact">📞 Twój numer telefonu (dla SMS / WhatsApp)</label>
-                            <input type="tel" id="qoContact" class="qo-input" placeholder="np. +48 600 123 456" autocomplete="tel">
+                            <label for="qoContact">📞 Twój numer telefonu (wymagane)</label>
+                            <input type="tel" id="qoContact" class="qo-input" placeholder="np. +48 600 123 456" autocomplete="tel" required>
                         </div>
                         <div class="qo-field">
-                            <label for="qoContactEmail">✉️ Twój adres e-mail (dla wysyłki ze strony)</label>
-                            <input type="email" id="qoContactEmail" class="qo-input" placeholder="np. twoj@email.pl" autocomplete="email">
+                            <label for="qoContactEmail">✉️ Twój adres e-mail (wymagane)</label>
+                            <input type="email" id="qoContactEmail" class="qo-input" placeholder="np. twoj@email.pl" autocomplete="email" required>
                         </div>
                     </div>
 
@@ -2140,7 +2140,7 @@
                         <button type="button" class="qo-send-btn qo-btn-sms" id="btnQoSms">📱 Wyślij SMS</button>
                         <button type="button" class="qo-send-btn qo-btn-direct" id="btnQoDirect">📩 Wyślij zgłoszenie ze strony</button>
                     </div>
-                    <p class="qo-contact-hint" id="qoContactHint">Dla SMS/WhatsApp podaj numer telefonu, a przy wysyłce ze strony podaj adres e-mail.</p>
+                    <p class="qo-contact-hint" id="qoContactHint">Podaj swój numer telefonu oraz adres e-mail, abyśmy mogli odesłać potwierdzenie i zestawienie.</p>
 
                     <div class="qo-success-box" id="qoSuccessBox">
                         <div class="qo-success-title" id="qoSuccessId">Zgłoszenie zostało zapisane!</div>
@@ -5330,13 +5330,13 @@
                 var contactVal = contactInput ? contactInput.value.trim() : "";
                 var contactEmailVal = contactEmailInput ? contactEmailInput.value.trim() : "";
 
-                if ((channel === "whatsapp" || channel === "sms") && (!contactVal || contactVal.replace(/\D/g, "").length < 6)) {
-                    showError("Podaj swój numer telefonu (wymagane dla SMS / WhatsApp).");
+                if (!contactVal || contactVal.replace(/\D/g, "").length < 6) {
+                    showError("Podaj swój numer telefonu (wymagane).");
                     if (contactInput) contactInput.focus();
                     return;
                 }
-                if (channel === "strona" && (!contactEmailVal || contactEmailVal.indexOf("@") === -1 || contactEmailVal.indexOf(".") === -1)) {
-                    showError("Podaj poprawny adres e-mail (wymagane przy wysyłce ze strony).");
+                if (!contactEmailVal || contactEmailVal.indexOf("@") === -1 || contactEmailVal.indexOf(".") === -1) {
+                    showError("Podaj poprawny adres e-mail (wymagane).");
                     if (contactEmailInput) contactEmailInput.focus();
                     return;
                 }
