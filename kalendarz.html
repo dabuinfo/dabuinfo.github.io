@@ -19,7 +19,8 @@
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
       window.PL_INDIVIDUAL_QUOTE_MODE = false;
-      window.MAX_FIXED_PRICE_DAYS = 5;
+      window.MAX_FIXED_PRICE_DAYS_PL = 5;
+      window.MAX_FIXED_PRICE_DAYS_EUR = 10;
     </script>
     
     <meta name="description" content="Najdokładniejsze terminy wystawek, plany oraz rozpiski wywozu odpadów wielkogabarytowych (Sperrmüll) w Niemczech. Sprawdź harmonogramy dla ponad 100 rejonów w Europie.">
@@ -2773,9 +2774,10 @@
                         : ` | 👑 VIP-Rabatt: -${calc.loyaltyDeduction.toFixed(2)} €`)
                     : '';
 
-                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (isPolish && (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 5)));
+                const calMaxDays = isPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
+                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > calMaxDays);
                 if (isCartQuote) {
-                    cartTotalEl.textContent = calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 5) ? '💬 Do wyceny (>5 dni)' : '💬 Do indywidualnej wyceny';
+                    cartTotalEl.textContent = calc.billableDays > calMaxDays ? (`💬 Do wyceny (>${calMaxDays} dni)`) : '💬 Do indywidualnej wyceny';
                     if (calc.isMapSelected) {
                         cartFeeNoteEl.style.display = 'inline';
                         cartFeeNoteEl.textContent = '(Pakiet: Raport PRO i Mapa Online — bez korytarzy)';
@@ -2884,7 +2886,8 @@
                             weeksAndDatesList.push(`${dateDisp} (Tydzień ${wNum})`);
                         });
 
-                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (isPolish && (calc.billableDays > (window.MAX_FIXED_PRICE_DAYS || 5)));
+                        const calSubmitMaxDays = isPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
+                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > calSubmitMaxDays);
                         let paymentInfoText = `Forma płatności: ${calc.paymentMethod}`;
                         if (!isSubmitQuote) {
                             if (calc.isPaypal) {

@@ -12,7 +12,8 @@
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
       window.PL_INDIVIDUAL_QUOTE_MODE = false;
-      window.MAX_FIXED_PRICE_DAYS = 5;
+      window.MAX_FIXED_PRICE_DAYS_PL = 5;
+      window.MAX_FIXED_PRICE_DAYS_EUR = 10;
     </script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YQTCG26T1B"></script>
@@ -2883,7 +2884,8 @@
                     loyaltyNotice += ` | <b style="color:#2ecc71;">Rabat z kodu: -${calc.loyaltyDeduction.toFixed(2)} ${calc.currency}</b>`;
                 }
 
-                var isQuoteForPl = (calc.currency === 'PLN') && ((calc.totalDays > (window.MAX_FIXED_PRICE_DAYS || 5)) || Boolean(window.PL_INDIVIDUAL_QUOTE_MODE));
+                var maxFixedDaysZestaw = (calc.currency === 'PLN') ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
+                var isQuoteForPl = (calc.totalDays > maxFixedDaysZestaw) || (Boolean(window.PL_INDIVIDUAL_QUOTE_MODE) && (calc.currency === 'PLN'));
                 if (isQuoteForPl) {
                     if (btn) btn.innerHTML = `🛒 WYŚLIJ DO WYCENY INDYWIDUALNEJ${clusterInfoText}`;
                     if (svgPriceSub) svgPriceSub.textContent = 'do wyceny';
@@ -3268,7 +3270,8 @@
             }
 
             var MOJ_NUMER_TEL = "48600812820";
-            var isQuoteSubmitPl = (calc.currency === 'PLN') && ((calc.totalDays > (window.MAX_FIXED_PRICE_DAYS || 5)) || Boolean(window.PL_INDIVIDUAL_QUOTE_MODE));
+            var maxFixedSubmitZestaw = (calc.currency === 'PLN') ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
+            var isQuoteSubmitPl = (calc.totalDays > maxFixedSubmitZestaw) || (Boolean(window.PL_INDIVIDUAL_QUOTE_MODE) && (calc.currency === 'PLN'));
             var kwotaTekst = (!isQuoteSubmitPl && !hasOnlySpecial && calc.totalDays > 0) ? ((calc.finalPrice || calc.totalPrice).toFixed(2) + " " + calc.currency) : "Wycena indywidualna";
             var rejonyListaTekst = Array.from(wR).map(cb => cb.value.trim()).join(", ");
             var tygodnieListaTekst = Array.from(wT).map(cb => cb.value.trim()).join(", ");
