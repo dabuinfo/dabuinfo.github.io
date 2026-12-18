@@ -11,9 +11,9 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = true;
-      window.MAX_FIXED_PRICE_DAYS_PL = 10;
-      window.MAX_FIXED_PRICE_DAYS_EUR = 10;
+      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.MAX_FIXED_PRICE_DAYS_PL = 9999;
+      window.MAX_FIXED_PRICE_DAYS_EUR = 9999;
     </script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YQTCG26T1B"></script>
@@ -899,7 +899,8 @@
 
                     <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.14);">
                         <label for="reportLanguageSelect" style="display: block; color: #93c5fd; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">🌐 Język przygotowania zestawienia / mapy:</label>
-                        <select id="reportLanguageSelect" class="client-input notranslate" translate="no" style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
+                        <select id="reportLanguageSelect" class="client-input notranslate" translate="no" required style="margin-bottom: 0; background: #0f172a; border: 1px solid #334155; color: #f8fafc;">
+                            <option value="">-- Wybierz język zestawienia / mapy --</option>
                             <option value="pl">🇵🇱 Polski</option>
                             <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
                             <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
@@ -1237,13 +1238,15 @@
 
         var reportLangSelInit = document.getElementById('reportLanguageSelect');
         if (reportLangSelInit) {
-            var defReportLang = 'pl';
-            if (userLangInit === 'de' || userLangInit === 'sk' || userLangInit === 'cs' || userLangInit === 'hu' || userLangInit === 'ro' || userLangInit === 'bg' || userLangInit === 'pl') {
-                defReportLang = userLangInit;
-            } else if (userLangInit === 'bs' || userLangInit === 'hr' || userLangInit === 'sr') {
-                defReportLang = 'bs';
-            } else if (userLangInit === 'uk' || userLangInit === 'ru' || userLangInit === 'be') {
-                defReportLang = 'uk';
+            var navLangs = Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || navigator.userLanguage || 'pl'];
+            var defReportLang = '';
+            for (var li = 0; li < navLangs.length; li++) {
+                var lc = String(navLangs[li] || '').toLowerCase().slice(0, 2);
+                if (lc === 'de' || lc === 'sk' || lc === 'cs' || lc === 'hu' || lc === 'ro' || lc === 'bg' || lc === 'pl') { defReportLang = lc; break; }
+                if (lc === 'bs' || lc === 'hr' || lc === 'sr') { defReportLang = 'bs'; break; }
+                if (lc === 'uk' || lc === 'ru' || lc === 'be') { defReportLang = 'uk'; break; }
             }
             reportLangSelInit.value = defReportLang;
         }
@@ -3244,6 +3247,11 @@
             var selectedThemeEl = document.querySelector('input[name="reportTheme"]:checked');
             var selectedThemeVal = selectedThemeEl ? selectedThemeEl.value : "Light Mode";
             var reportLangSelSubmit = document.getElementById('reportLanguageSelect');
+            if (reportLangSelSubmit && !reportLangSelSubmit.value) {
+                alert("⚠️ Wybierz język przygotowania zestawienia / mapy!");
+                reportLangSelSubmit.focus();
+                return;
+            }
             var reportLangLabel = (reportLangSelSubmit && reportLangSelSubmit.selectedIndex >= 0) ? reportLangSelSubmit.options[reportLangSelSubmit.selectedIndex].text : "🇵🇱 Polski";
             var selectedPaymentMethod = document.querySelector('input[name="payment"]:checked');
 

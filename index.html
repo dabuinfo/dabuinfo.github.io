@@ -14,9 +14,9 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = true;
-      window.MAX_FIXED_PRICE_DAYS_PL = 10;
-      window.MAX_FIXED_PRICE_DAYS_EUR = 10;
+      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.MAX_FIXED_PRICE_DAYS_PL = 9999;
+      window.MAX_FIXED_PRICE_DAYS_EUR = 9999;
     </script>
     
     <meta charset="UTF-8">
@@ -2112,7 +2112,8 @@
                     <div class="qo-inputs-grid">
                         <div class="qo-field">
                             <label for="qoReportLanguage">🌐 Język przygotowania zestawienia / mapy</label>
-                            <select id="qoReportLanguage" class="qo-input notranslate" translate="no">
+                            <select id="qoReportLanguage" class="qo-input notranslate" translate="no" required>
+                                <option value="">-- Wybierz język zestawienia / mapy --</option>
                                 <option value="pl">🇵🇱 Polski</option>
                                 <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
                                 <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
@@ -2350,8 +2351,8 @@
             function formatQoPrice(plnVal, eurVal) {
                 return qoIsPolish ? (plnVal + " zł") : (eurVal + " €");
             }
-            var selectedPaymentType = qoIsPolish ? "blik" : "paypal";
-            var selectedPaymentMethod = qoIsPolish ? "BLIK (+48 733 035 301)" : "PAYPAL (ewabu74@gmail.com)";
+            var selectedPaymentType = qoIsPolish ? "blik" : "iban";
+            var selectedPaymentMethod = qoIsPolish ? "BLIK (+48 733 035 301)" : "IBAN (PL33 1020 5297 0000 1702 0290 9323)";
 
             function getShortPaymentLabel() {
                 if (selectedPaymentType === "blik") return "BLIK na telefon";
@@ -2471,7 +2472,7 @@
                     if (raw === "bs" || raw === "hr" || raw === "sr") return "bs";
                     if (raw === "uk" || raw === "ru" || raw === "be") return "uk";
                 }
-                return "pl";
+                return "";
             }
             if (reportLangSelect) {
                 reportLangSelect.value = detectDefaultReportLang();
@@ -2501,8 +2502,11 @@
                     payBlikBtn.style.display = "none";
                     payBlikBtn.classList.remove("active");
                 }
+                if (payIbanBtn) {
+                    payIbanBtn.classList.add("active");
+                }
                 if (payPaypalBtn) {
-                    payPaypalBtn.classList.add("active");
+                    payPaypalBtn.classList.remove("active");
                 }
                 if (payPaypalSubEl) {
                     payPaypalSubEl.textContent = "Płatność online (+3,4% + 0,35 €)";
@@ -5313,6 +5317,11 @@
                 }
                 var est = getEstimateData();
 
+                if (reportLangSelect && !reportLangSelect.value) {
+                    showError("Wybierz język przygotowania zestawienia / mapy.");
+                    reportLangSelect.focus();
+                    return;
+                }
                 var contactVal = contactInput ? contactInput.value.trim() : "";
 
                 if (channel === "strona" && !contactVal) {

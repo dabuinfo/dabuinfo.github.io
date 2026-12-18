@@ -18,9 +18,9 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = true;
-      window.MAX_FIXED_PRICE_DAYS_PL = 10;
-      window.MAX_FIXED_PRICE_DAYS_EUR = 10;
+      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.MAX_FIXED_PRICE_DAYS_PL = 9999;
+      window.MAX_FIXED_PRICE_DAYS_EUR = 9999;
     </script>
     
     <meta name="description" content="Najdokładniejsze terminy wystawek, plany oraz rozpiski wywozu odpadów wielkogabarytowych (Sperrmüll) w Niemczech. Sprawdź harmonogramy dla ponad 100 rejonów w Europie.">
@@ -1185,7 +1185,8 @@
                     </div>
                     <div style="margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(255, 255, 255, 0.12);">
                         <label for="calReportLanguageSelect" id="calReportLangLabel" style="display: block; font-size: 0.8rem; font-weight: 700; color: #93c5fd; margin-bottom: 5px;">🌐 Język przygotowania zestawienia / mapy:</label>
-                        <select id="calReportLanguageSelect" class="cart-client-input notranslate" translate="no" style="padding: 8px 10px; font-size: 0.86rem;">
+                        <select id="calReportLanguageSelect" class="cart-client-input notranslate" translate="no" required style="padding: 8px 10px; font-size: 0.86rem;">
+                            <option value="">-- Wybierz język zestawienia / mapy --</option>
                             <option value="pl">🇵🇱 Polski</option>
                             <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
                             <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
@@ -1801,8 +1802,8 @@
                     `;
                 } else {
                     paymentOptionsContainer.innerHTML = `
-                        <label class="payment-label"><input type="radio" name="cartPaymentMethod" value="PAYPAL (ewabu74@gmail.com)" checked> PayPal</label>
-                        <label class="payment-label"><input type="radio" name="cartPaymentMethod" value="IBAN (PL33 1020 5297 0000 1702 0290 9323)"> Überweisung (IBAN)</label>
+                        <label class="payment-label"><input type="radio" name="cartPaymentMethod" value="IBAN (PL33 1020 5297 0000 1702 0290 9323)" checked> Überweisung (IBAN)</label>
+                        <label class="payment-label"><input type="radio" name="cartPaymentMethod" value="PAYPAL (ewabu74@gmail.com)"> PayPal</label>
                     `;
                 }
             }
@@ -2075,13 +2076,15 @@
             const isCalMapSelected = () => document.querySelector('input[name="calReportFormat"]:checked')?.value === 'Raport i Mapa';
             const calReportLangSel = document.getElementById('calReportLanguageSelect');
             if (calReportLangSel) {
-                let defCalLang = 'pl';
-                if (userLang === 'de' || userLang === 'sk' || userLang === 'cs' || userLang === 'hu' || userLang === 'ro' || userLang === 'bg' || userLang === 'pl') {
-                    defCalLang = userLang;
-                } else if (userLang === 'bs' || userLang === 'hr' || userLang === 'sr') {
-                    defCalLang = 'bs';
-                } else if (userLang === 'uk' || userLang === 'ru' || userLang === 'be') {
-                    defCalLang = 'uk';
+                const navCalLangs = Array.isArray(navigator.languages) && navigator.languages.length
+                    ? navigator.languages
+                    : [navigator.language || navigator.userLanguage || 'pl'];
+                let defCalLang = '';
+                for (let ci = 0; ci < navCalLangs.length; ci++) {
+                    const clc = String(navCalLangs[ci] || '').toLowerCase().slice(0, 2);
+                    if (clc === 'de' || clc === 'sk' || clc === 'cs' || clc === 'hu' || clc === 'ro' || clc === 'bg' || clc === 'pl') { defCalLang = clc; break; }
+                    if (clc === 'bs' || clc === 'hr' || clc === 'sr') { defCalLang = 'bs'; break; }
+                    if (clc === 'uk' || clc === 'ru' || clc === 'be') { defCalLang = 'uk'; break; }
                 }
                 calReportLangSel.value = defCalLang;
             }
@@ -2550,7 +2553,7 @@
                 const selectedRegionsCount = Object.keys(regionDatesMap).length;
 
                 if (totalTermsCount === 0) {
-                    const defaultMethod = isPolish ? "BLIK (+48 733 035 301)" : "PAYPAL (ewabu74@gmail.com)";
+                    const defaultMethod = isPolish ? "BLIK (+48 733 035 301)" : "IBAN (PL33 1020 5297 0000 1702 0290 9323)";
                     const selectedPayment = document.querySelector('input[name="cartPaymentMethod"]:checked')?.value || defaultMethod;
                     return {
                         termsCount: 0,
@@ -2873,6 +2876,11 @@
                         }
 
                         // Przygotowanie listy dat i tygodni do zapisu w bazie
+                        if (calReportLangSel && !calReportLangSel.value) {
+                            alert(isPolish ? "Wybierz język przygotowania zestawienia / mapy." : "Bitte wählen Sie die Sprache für die Zusammenfassung / Karte.");
+                            calReportLangSel.focus();
+                            return;
+                        }
                         const sortedDatesDisplay = Object.keys(grouped).sort((a, b) => displayToYMD(a).localeCompare(displayToYMD(b)));
                         let detailsText = "";
                         const weeksAndDatesList = [];

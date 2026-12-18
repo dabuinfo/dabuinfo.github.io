@@ -643,7 +643,8 @@
 
             <div>
                 <label class="field-label" for="reportLanguage2027">🌐 Język przygotowania raportu rocznego:</label>
-                <select id="reportLanguage2027" class="email-field-input notranslate" translate="no">
+                <select id="reportLanguage2027" class="email-field-input notranslate" translate="no" required>
+                    <option value="">-- Wybierz język raportu --</option>
                     <option value="pl">🇵🇱 Polski</option>
                     <option value="de">🇩🇪 Niemiecki (Deutsch)</option>
                     <option value="sk">🇸🇰 Słowacki (Slovenčina)</option>
@@ -871,13 +872,15 @@
         const emailInput = document.getElementById('clientEmailInput');
         const reportLang2027Select = document.getElementById('reportLanguage2027');
         if (reportLang2027Select) {
-            let defLang2027 = 'pl';
-            if (userLang === 'de' || userLang === 'sk' || userLang === 'cs' || userLang === 'hu' || userLang === 'ro' || userLang === 'bg' || userLang === 'pl') {
-                defLang2027 = userLang;
-            } else if (userLang === 'bs' || userLang === 'hr' || userLang === 'sr') {
-                defLang2027 = 'bs';
-            } else if (userLang === 'uk' || userLang === 'ru' || userLang === 'be') {
-                defLang2027 = 'uk';
+            const nav2027Langs = Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || navigator.userLanguage || 'pl'];
+            let defLang2027 = '';
+            for (let i27 = 0; i27 < nav2027Langs.length; i27++) {
+                const lc27 = String(nav2027Langs[i27] || '').toLowerCase().slice(0, 2);
+                if (lc27 === 'de' || lc27 === 'sk' || lc27 === 'cs' || lc27 === 'hu' || lc27 === 'ro' || lc27 === 'bg' || lc27 === 'pl') { defLang2027 = lc27; break; }
+                if (lc27 === 'bs' || lc27 === 'hr' || lc27 === 'sr') { defLang2027 = 'bs'; break; }
+                if (lc27 === 'uk' || lc27 === 'ru' || lc27 === 'be') { defLang2027 = 'uk'; break; }
             }
             reportLang2027Select.value = defLang2027;
         }
@@ -1235,6 +1238,11 @@
                 return;
             }
 
+            if (reportLang2027Select && !reportLang2027Select.value) {
+                alert("Wybierz język przygotowania raportu rocznego.");
+                reportLang2027Select.focus();
+                return;
+            }
             const clientEmail = (emailInput.value || '').trim().toLowerCase();
             const clientPhone = (phoneInput.value || '').trim();
             const orderId = `ZAM-${Date.now().toString().slice(-6)}`;
@@ -1295,6 +1303,11 @@
             const count = selectedRegions.size;
             if (count === 0) return;
 
+            if (reportLang2027Select && !reportLang2027Select.value) {
+                alert("Wybierz język przygotowania raportu rocznego.");
+                reportLang2027Select.focus();
+                return;
+            }
             const clientEmail = (emailInput.value || '').trim().toLowerCase();
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!clientEmail || !emailRegex.test(clientEmail)) {
