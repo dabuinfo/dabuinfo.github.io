@@ -11,7 +11,7 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.PL_INDIVIDUAL_QUOTE_MODE = true;
     </script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="dabu-info">
@@ -968,13 +968,13 @@
 
             const maxDniLimit = getMaxFixedDaysForCurrency(cur.code);
             if (heroDesc) {
-                heroDesc.innerHTML = DATA_INDIVIDUAL_QUOTE_MODE ? `Wycena indywidualna w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów).` : `Stały cennik: <strong>${rateTxt} za dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów, do ${maxDniLimit} dni). Powyżej ${maxDniLimit} dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`;
+                heroDesc.innerHTML = DATA_INDIVIDUAL_QUOTE_MODE ? `Wycena indywidualna w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów).` : (cur.code === 'EUR' ? `Stały cennik: <strong>${rateTxt} za dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.` : `Stały cennik: <strong>${rateTxt} za dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów, do ${maxDniLimit} dni). Powyżej ${maxDniLimit} dni lub z eksportem punktów POI pod nawigację przygotowujemy indywidualną wycenę.`);
             }
             if (quoteBadge) {
                 quoteBadge.textContent = DATA_INDIVIDUAL_QUOTE_MODE ? '💬 Wycena indywidualna' : `💳 ${rateTxt} za dzień`;
             }
             if (configDesc) {
-                configDesc.innerHTML = DATA_INDIVIDUAL_QUOTE_MODE ? `Wybierz nakładki serwisowe w obrębie <strong>1 państwa</strong> — wycenę prześlemy po otrzymaniu zgłoszenia.` : `Stawka: <strong>${rateTxt} / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia powyżej ${maxDniLimit} dni lub z pakietem POI pod nawigację kierowane są do wyceny.`;
+                configDesc.innerHTML = DATA_INDIVIDUAL_QUOTE_MODE ? `Wybierz nakładki serwisowe w obrębie <strong>1 państwa</strong> — wycenę prześlemy po otrzymaniu zgłoszenia.` : (cur.code === 'EUR' ? `Stawka: <strong>${rateTxt} / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia z pakietem POI pod nawigację kierowane są do wyceny.` : `Stawka: <strong>${rateTxt} / dzień</strong> w obrębie <strong>1 państwa</strong> (bez względu na liczbę i rodzaj wybranych serwisów). Zamówienia powyżej ${maxDniLimit} dni lub z pakietem POI pod nawigację kierowane są do wyceny.`);
             }
             if (configBadge) {
                 configBadge.textContent = DATA_INDIVIDUAL_QUOTE_MODE ? '💬 Wycena indywidualna (1 kraj • dowolne serwisy)' : `${rateTxt} / dzień (1 kraj • dowolne serwisy)`;
@@ -1166,7 +1166,7 @@
             const zakresDat = obliczZakresDatTekst(dni);
             const cur = getActiveCurrencyInfo();
             const maxDniLimit = getMaxFixedDaysForCurrency(cur.code);
-            const czyPowyzej30 = dni > maxDniLimit;
+            const czyPowyzej30 = (cur.code === 'PLN') && (dni > maxDniLimit);
             const czyPoiNav = document.getElementById('poiNavAddon').checked;
 
             document.getElementById('poiAddonCard').classList.toggle('checked', czyPoiNav);
@@ -1275,7 +1275,7 @@
             const iloscSerwisow = wybrane.length;
             const listaNakladek = wybrane.length > 0 ? wybrane.join(' + ') : 'Tylko punkty POI pod nawigację';
             const dniEtykieta = `${dni} ${dni === 1 ? 'dzień' : 'dni'}`;
-            const czyWycenaIndywidualna = DATA_INDIVIDUAL_QUOTE_MODE || (dni > getMaxFixedDaysForCurrency(waluta)) || czyPoiNav;
+            const czyWycenaIndywidualna = DATA_INDIVIDUAL_QUOTE_MODE || ((waluta === 'PLN') && (dni > getMaxFixedDaysForCurrency(waluta))) || czyPoiNav;
 
             const cur = getActiveCurrencyInfo();
             const sumaPln = czyWycenaIndywidualna ? 0 : (dni * STAWKA_PLN_DZIEN);

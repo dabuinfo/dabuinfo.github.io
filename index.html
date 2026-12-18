@@ -14,7 +14,7 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.PL_INDIVIDUAL_QUOTE_MODE = true;
       window.MAX_FIXED_PRICE_DAYS_PL = 10;
       window.MAX_FIXED_PRICE_DAYS_EUR = 10;
     </script>
@@ -4920,7 +4920,7 @@
                 var est = getEstimateData(availableList);
                 var qoOrderDays = (selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0);
                 var qoMaxDays = qoIsPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 10) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
-                var isOver10Days = !isAnnual && (qoOrderDays > qoMaxDays);
+                var isOver10Days = !isAnnual && qoIsPolish && (qoOrderDays > qoMaxDays);
                 var useQuoteUi = !isAnnual && (QO_INDIVIDUAL_QUOTE_MODE || isOver10Days);
                 if (priceMainEl) {
                     priceMainEl.innerHTML = useQuoteUi ? (isOver10Days ? ("💬 Do indywidualnej wyceny (powyżej " + qoMaxDays + " dni)") : "💬 Do indywidualnej wyceny") : est.mainHtml;
@@ -5459,7 +5459,7 @@
                     }
                     var qoSubmitDays = (selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0);
                     var qoSubmitMaxDays = qoIsPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
-                    var isQuoteOrder = QO_INDIVIDUAL_QUOTE_MODE || (qoSubmitDays > qoSubmitMaxDays);
+                    var isQuoteOrder = QO_INDIVIDUAL_QUOTE_MODE || (qoIsPolish && (qoSubmitDays > qoSubmitMaxDays));
                     if (isQuoteOrder) {
                         msgLines.push("Wycena: Do indywidualnej wyceny" + (qoSubmitDays > qoSubmitMaxDays ? (" (powyżej " + qoSubmitMaxDays + " dni)") : ""));
                     } else {
@@ -5476,7 +5476,7 @@
                 var isPolish = (userLang === "pl");
                 var currencyCode = isPolish ? "PLN" : "EUR";
                 var qoPayloadMaxDays = qoIsPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
-                var isQuotePayload = QO_INDIVIDUAL_QUOTE_MODE || (((selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0)) > qoPayloadMaxDays);
+                var isQuotePayload = QO_INDIVIDUAL_QUOTE_MODE || (qoIsPolish && (((selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0)) > qoPayloadMaxDays));
                 var basePriceValue = (selectedService === "rok2027" || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
                 var finalPriceValue = (selectedService === "rok2027" || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
                 var paypalFeeValue = (selectedService === "rok2027" || isQuotePayload) ? 0 : (est.isExact ? est.feeVal : 0);

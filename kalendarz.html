@@ -18,7 +18,7 @@
       // true  = dla Polski: wycena indywidualna BEZ podawania ceny
       // false = dla Polski: stałe ceny wyliczane automatycznie (jak poza Polską)
       // =========================================================================
-      window.PL_INDIVIDUAL_QUOTE_MODE = false;
+      window.PL_INDIVIDUAL_QUOTE_MODE = true;
       window.MAX_FIXED_PRICE_DAYS_PL = 10;
       window.MAX_FIXED_PRICE_DAYS_EUR = 10;
     </script>
@@ -2775,7 +2775,7 @@
                     : '';
 
                 const calMaxDays = isPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
-                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > calMaxDays);
+                const isCartQuote = CAL_INDIVIDUAL_QUOTE_MODE || (isPolish && (calc.billableDays > calMaxDays));
                 if (isCartQuote) {
                     cartTotalEl.textContent = calc.billableDays > calMaxDays ? (`💬 Do wyceny (>${calMaxDays} dni)`) : '💬 Do indywidualnej wyceny';
                     if (calc.isMapSelected) {
@@ -2887,7 +2887,7 @@
                         });
 
                         const calSubmitMaxDays = isPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
-                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (calc.billableDays > calSubmitMaxDays);
+                        const isSubmitQuote = CAL_INDIVIDUAL_QUOTE_MODE || (isPolish && (calc.billableDays > calSubmitMaxDays));
                         let paymentInfoText = `Forma płatności: ${calc.paymentMethod}`;
                         if (!isSubmitQuote) {
                             if (calc.isPaypal) {
