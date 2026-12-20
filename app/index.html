@@ -818,6 +818,16 @@ function stopHeartbeat() {
   }
 }
 
+function getDeviceId() {
+  let id = '';
+  try { id = localStorage.getItem('dabu_device_id') || ''; } catch (e) {}
+  if (!id) {
+    id = 'web_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
+    try { localStorage.setItem('dabu_device_id', id); } catch (e) {}
+  }
+  return id;
+}
+
 async function openPin(overridePin) {
   const input = document.getElementById('pinInput');
   const errEl = document.getElementById('pinError');
@@ -829,7 +839,8 @@ async function openPin(overridePin) {
   btn.disabled = true;
   btn.textContent = 'POBIERAM ZAMÓWIENIE...';
   try {
-    const res = await fetch(`${GAS_URL}?pin=${encodeURIComponent(pin)}`, { method: 'GET' });
+    const devId = getDeviceId();
+    const res = await fetch(`${GAS_URL}?pin=${encodeURIComponent(pin)}&deviceId=${encodeURIComponent(devId)}`, { method: 'GET' });
     const text = await res.text();
     const trimmed = text.replace(/^\uFEFF/, '').trim();
     const json = JSON.parse(trimmed);
