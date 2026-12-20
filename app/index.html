@@ -758,10 +758,10 @@ function revokeBlobs() {
   state.activeBlobUrls = [];
   state.activeBundleUrls = null;
 }
-function showOrderInViewer(pin, html, sizeKb, offlineNote) {
+function showOrderInViewer(pin, html, orderLabel, offlineNote) {
   revokeBlobs();
   state.activePin = pin;
-  document.getElementById('viewerTitle').textContent = `PIN: ${pin} • ${sizeKb} KB`;
+  document.getElementById('viewerTitle').textContent = (orderLabel && orderLabel.trim()) ? orderLabel.trim() : 'Aktywne zamówienie';
   const sub = document.getElementById('viewerSub');
   sub.textContent = offlineNote || 'Dabu-Info Klient • Web App';
   sub.style.color = offlineNote ? 'var(--amber)' : 'var(--cyan)';
@@ -848,19 +848,21 @@ async function openPin(overridePin) {
     if (!json.access || !content) {
       throw new Error(json.message || 'Nieprawidłowy lub nieaktywny kod PIN.');
     }
-    const sizeKb = Math.max(1, Math.round(content.length / 1024));
     saveOrderHistory(pin, json.note || '');
+    const histItem = getSavedOrders().find(x => x.pin === pin);
+    const displayLabel = (histItem && histItem.label) ? histItem.label : (json.note || '');
     await cachePut(pin, content, json.expiresAt || '');
     input.value = '';
-    showOrderInViewer(pin, content, sizeKb, null);
+    showOrderInViewer(pin, content, displayLabel, null);
     startHeartbeat(pin);
     renderSavedOrders();
   } catch (e) {
     const cached = await cacheGet(pin);
     const looksNetwork = e instanceof TypeError || /network|fetch|load failed/i.test(e.message || '');
     if (cached && looksNetwork) {
+      const histItem = getSavedOrders().find(x => x.pin === pin);
       showToast('Brak internetu — otwarto kopię offline');
-      showOrderInViewer(pin, cached.html, cached.sizeKb, 'Tryb offline • ważne do ' + cached.expLabel);
+      showOrderInViewer(pin, cached.html, (histItem && histItem.label) || '', 'Tryb offline • ważne do ' + cached.expLabel);
     } else {
       errEl.textContent = e.message || 'Nie udało się pobrać zamówienia.';
     }
