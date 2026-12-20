@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Dabu-Info Klient — iOS / Web App</title>
+  <meta name="theme-color" content="#0B1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dabu-Info">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #111827;
+      --card: #162033;
+      --border: #26334D;
+      --primary: #0284C7;
+      --cyan: #38BDF8;
+      --green: #00E676;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --nav-h: 64px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .app-shell {
+      display: flex; flex-direction: column;
+      height: 100dvh; max-width: 720px; margin: 0 auto;
+      background: var(--bg);
+      padding-top: env(safe-area-inset-top);
+    }
+    .top-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      flex-shrink: 0;
+    }
+    .top-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .top-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .top-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .content-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 24px 12px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .tab-pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .tab-pane.active { display: flex; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      display: flex; align-items: stretch;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) 6px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      flex: 1; background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 4px; border-radius: 12px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; transition: 0.15s;
+    }
+    .nav-btn svg { width: 21px; height: 21px; fill: currentColor; }
+    .nav-btn.active { color: #06131E; background: var(--primary); }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 11px;
+      padding: 13px 14px; font-size: 14px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #06131E; }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
+      padding: 11px 12px; border-radius: 11px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; }
+    .input, .textarea {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 13px; font-size: 14.5px; outline: none; font-family: inherit;
+    }
+    .input:focus, .textarea:focus { border-color: var(--cyan); }
+    .pin-input {
+      font-size: 17px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      text-align: center;
+    }
+    .chip-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); padding: 6px 11px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active-green { background: var(--green); border-color: var(--green); color: #06131E; }
+    .chip.active-blue { background: var(--primary); border-color: var(--cyan); color: #fff; }
+    .chip.active-red { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .chip.active-cyan { background: var(--cyan); border-color: var(--cyan); color: #06131E; }
+
+    .install-banner {
+      display: none; background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 12px; padding: 11px 12px;
+      font-size: 12px; line-height: 1.45; color: var(--text);
+      align-items: flex-start; gap: 10px;
+    }
+    .install-banner.show { display: flex; }
+    .banner-close {
+      background: none; border: none; color: var(--muted); font-size: 18px;
+      line-height: 1; cursor: pointer; padding: 0 2px;
+    }
+
+    /* Order list items */
+    .order-item {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; cursor: pointer;
+    }
+    .order-item.expiring { border-color: var(--amber); }
+    .order-icon {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      background: rgba(2,132,199,0.2); color: var(--cyan);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .order-main { flex: 1; min-width: 0; }
+    .order-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .order-badge { font-size: 10px; font-weight: 800; margin-top: 3px; display: inline-flex; gap: 8px; }
+    .icon-btn {
+      background: none; border: none; color: var(--muted); padding: 6px;
+      font-size: 16px; cursor: pointer; border-radius: 8px;
+    }
+    .icon-btn.danger { color: var(--danger); }
+
+    /* Viewer overlay */
+    #orderViewer {
+      position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      display: none; flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    #orderViewer.show { display: flex; }
+    .viewer-bar {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 6px 8px; flex-shrink: 0;
+    }
+    .viewer-tabs {
+      display: none; gap: 6px; padding: 6px 10px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .viewer-tabs.show { display: flex; }
+    .viewer-tab {
+      flex: 1; border: none; border-radius: 9px; padding: 9px 10px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      background: var(--card); color: var(--text);
+    }
+    .viewer-tab.active { background: var(--primary); color: #fff; }
+    #viewerFrame {
+      flex: 1; width: 100%; border: none; background: #fff;
+    }
+
+    /* Calendar grid */
+    .cal-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px;
+    }
+    .cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .cal-month-title { flex: 1; text-align: center; font-size: 15px; font-weight: 800; }
+    .cal-arrow {
+      background: none; border: none; color: var(--cyan); font-size: 22px;
+      font-weight: 800; padding: 2px 10px; cursor: pointer;
+    }
+    .cal-arrow:disabled { color: rgba(148,163,184,0.3); cursor: default; }
+    .cal-grid {
+      display: grid; grid-template-columns: 26px repeat(7, 1fr); gap: 3px; align-items: center;
+    }
+    .cal-kw { font-size: 10px; color: var(--muted); text-align: center; font-weight: 700; }
+    .cal-dow { font-size: 11px; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 3px; }
+    .cal-dow.wk { color: var(--amber); }
+    .cal-day {
+      height: 38px; border-radius: 8px; border: 1px solid transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text); position: relative;
+    }
+    .cal-day.wk { color: var(--amber); }
+    .cal-day.nat { background: rgba(239,68,68,0.24); border-color: rgba(239,68,68,0.65); color: #FCA5A5; font-weight: 800; }
+    .cal-day.reg { background: rgba(56,189,248,0.20); border-color: rgba(56,189,248,0.55); color: var(--cyan); font-weight: 800; }
+    .cal-day.today { border-color: var(--green); color: var(--green); font-weight: 800; }
+    .cal-day.sel { border: 1.5px solid #fff; }
+    .cal-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 2px; }
+    .cal-dot.nat { background: var(--danger); }
+    .cal-dot.reg { background: var(--cyan); }
+    .holiday-card {
+      display: flex; gap: 11px; align-items: center;
+      background: var(--card); border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .holiday-card.reg { border-color: rgba(56,189,248,0.45); }
+    .hol-date {
+      width: 54px; flex-shrink: 0; text-align: center;
+      border-radius: 9px; padding: 6px 2px;
+      background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.5);
+      color: var(--danger); font-weight: 800; font-size: 13px;
+    }
+    .holiday-card.reg .hol-date {
+      background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.5); color: var(--cyan);
+    }
+    .hol-kw { font-size: 9.5px; color: var(--muted); font-weight: 700; display: block; }
+    .pill {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 5px; margin-right: 4px;
+    }
+    .pill-nat { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .pill-reg { background: rgba(56,189,248,0.15); color: var(--cyan); }
+    .pill-green { background: rgba(0,230,118,0.15); color: var(--green); }
+
+    /* Emergency tiles */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .emg-tile {
+      display: block; text-decoration: none; text-align: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px 6px; color: var(--text);
+    }
+    .emg-tile .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .emg-tile .num { font-size: 18px; font-weight: 900; margin-top: 3px; }
+    .emg-112 {
+      display: flex; align-items: center; justify-content: space-between;
+      text-decoration: none; background: rgba(239,68,68,0.2);
+      border: 1.5px solid var(--danger); border-radius: 14px;
+      padding: 13px 16px; color: var(--text);
+    }
+    .emg-112 .big {
+      background: var(--danger); color: #fff; font-size: 24px; font-weight: 900;
+      padding: 5px 14px; border-radius: 10px;
+    }
+    .info-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px;
+    }
+    .info-card h4 { margin: 0 0 4px 0; font-size: 12.5px; }
+    .info-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text); }
+
+    /* Country picker modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 420px; max-height: 82dvh;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-list { overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .country-opt {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; color: var(--text);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .country-opt.sel { border-color: var(--cyan); background: rgba(2,132,199,0.22); }
+    .seg {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 9px; padding: 2px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .seg button.active { background: var(--green); color: #06131E; }
+    .country-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid rgba(56,189,248,0.6);
+      color: var(--text); border-radius: 10px; padding: 6px 10px;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .year-box {
+      display: inline-flex; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+    }
+    .year-box button {
+      background: none; border: none; color: var(--cyan); font-size: 18px;
+      font-weight: 800; padding: 4px 11px; cursor: pointer;
+    }
+    .year-box span { font-size: 13.5px; font-weight: 800; padding: 0 4px; }
+    .muted-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .section-lbl { font-size: 12.5px; font-weight: 700; color: var(--cyan); margin-bottom: 5px; display: block; }
+    .error-msg { color: var(--danger); font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); background: #1e293b; color: #fff;
+      border: 1px solid var(--cyan); padding: 9px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; z-index: 300; display: none;
+      max-width: 90%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: block; }
+
+    @media print {
+      body * { display: none !important; }
+      body::after {
+        content: "Drukowanie jest wyłączone w Dabu-Info Klient.";
+        display: block !important; color: #000; padding: 32px; font-size: 18px; font-weight: bold; text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TAB 0: ZAMÓWIENIA -->
+  <section id="tab-orders" class="tab-pane active">
+    <div class="top-header">
+      <div class="top-row">
+        <img src="apple-touch-icon.png" alt="Dabu-Info" width="32" height="32" style="border-radius:8px;">
+        <div>
+          <div class="top-title">Dabu-Info Klient</div>
+          <div class="top-sub">Otwieraj zamówienia po kodzie PIN • offline po zapisaniu</div>
+        </div>
+      </div>
+    </div>
+    <div class="content-scroll">
+      <div id="iosInstallBanner" class="install-banner">
+        <div style="flex:1;">
+          <strong>📲 Zainstaluj na iPhone / iPad:</strong><br>
+          W Safari kliknij ikonę <strong>Udostępnij</strong> (kwadrat ze strzałką w górę), a potem <strong>„Dodaj do ekranu początkowego”</strong>. Aplikacja dostanie ikonę DABU-INFO i zadziała także offline.
+        </div>
+        <button class="banner-close" onclick="dismissIosBanner()" aria-label="Zamknij">×</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;margin-bottom:4px;">🔒 Dostęp do zamówienia</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+          Wpisz kod PIN otrzymany po opłaceniu zamówienia. Otwarte zamówienia zapisują się lokalnie w telefonie także na wypadek braku zasięgu.
+        </div>
+        <input id="pinInput" class="input pin-input" type="text" placeholder="NP. ABCD-1234" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
+        <div id="pinError" class="error-msg"></div>
+        <button id="pinBtn" class="btn btn-primary" style="margin-top:10px;" onclick="openPin()">ODBLOKUJ ZAMÓWIENIE</button>
+      </div>
+
+      <div id="savedOrdersSection"></div>
+
+      <div class="card" style="border-color:rgba(0,230,118,0.45);cursor:pointer;" onclick="goToOrderRequest('')">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="flex:1;">
+            <div style="font-size:13.5px;font-weight:800;">Potrzebujesz kolejnego tygodnia?</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Zamów nowy raport lub przedłuż PIN przez WhatsApp / SMS</div>
+          </div>
+          <div style="color:var(--green);font-weight:900;font-size:13px;">Zamów ›</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: ZAMÓW -->
+  <section id="tab-order" class="tab-pane">
+    <div class="top-header">
+      <div class="top-title">Zamów zestawienie</div>
+      <div class="top-sub">Szybkie zamówienie lub przedłużenie PIN przez WhatsApp, SMS lub e-mail</div>
+    </div>
+    <div class="content-scroll">
+      <div>
+        <span class="section-lbl">1. Co chcesz zamówić?</span>
+        <div id="ordProducts" class="chip-row"></div>
+      </div>
+
+      <div id="ordWeekWrap">
+        <span class="section-lbl">2. Wybierz tydzień (KW)</span>
+        <div class="card" style="padding:8px 10px;display:flex;align-items:center;">
+          <button id="ordWeekPrev" class="cal-arrow" onclick="shiftOrderWeek(-1)">‹</button>
+          <div style="flex:1;text-align:center;">
+            <div id="ordWeekTitle" style="font-size:14.5px;font-weight:800;"></div>
+            <div id="ordWeekDates" style="font-size:11.5px;color:var(--muted);"></div>
+          </div>
+          <button id="ordWeekNext" class="cal-arrow" onclick="shiftOrderWeek(1)">›</button>
+        </div>
+      </div>
+
+      <div>
+        <label id="ordRegionLbl" for="ordRegion" class="section-lbl">Rejon / kod PLZ / land / kraj</label>
+        <input id="ordRegion" class="input" type="text" placeholder="np. Bonn, 53111, NRW lub cały kraj" oninput="renderOrderPreview()">
+      </div>
+
+      <div>
+        <span class="section-lbl">Język zestawienia (9 języków)</span>
+        <div id="ordLangs" class="chip-row"></div>
+      </div>
+
+      <div>
+        <label for="ordNote" class="section-lbl">Dodatkowe uwagi (opcjonalnie)</label>
+        <textarea id="ordNote" class="textarea" rows="2" placeholder="np. tylko Sperrmüll, dni wt–pt, PDF do druku" oninput="renderOrderPreview()"></textarea>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-green" onclick="sendOrder('wa')">💬 Wyślij przez WhatsApp</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-outline" style="flex:1;" onclick="sendOrder('sms')">SMS</button>
+          <button class="btn-outline" style="flex:1;" onclick="sendOrder('email')">E-mail</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;">Podgląd wiadomości:</div>
+        <pre id="ordPreview" style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.45;color:var(--text);"></pre>
+      </div>
+
+      <div class="card" style="background:var(--surface);">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">Bezpośredni kontakt Dabu-Info</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+          <div style="display:flex;align-items:center;cursor:pointer;" onclick="copyText('+48 600 812 820')">
+            <span style="color:var(--cyan);font-weight:700;">📞 +48 600 812 820</span>
+            <span style="margin-left:auto;color:var(--muted);font-size:11px;">Kopiuj</span>
+          </div>
+          <div style="display:flex;align-items:center;cursor:pointer;" onclick="copyText('wystawki@gmail.com')">
+            <span style="color:var(--cyan);font-weight:700;">✉️ wystawki@gmail.com</span>
+            <span style="margin-left:auto;color:var(--muted);font-size:11px;">Kopiuj</span>
+          </div>
+          <a href="https://dabu-info.com/" target="_blank" rel="noopener" style="display:flex;align-items:center;text-decoration:none;">
+            <span style="color:var(--green);font-weight:700;">🌐 www.dabu-info.com</span>
+            <span style="margin-left:auto;color:var(--muted);font-size:11px;">Otwórz ›</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ŚWIĘTA -->
+  <section id="tab-holidays" class="tab-pane">
+    <div class="top-header" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="top-row">
+        <div style="flex:1;">
+          <div class="top-title">Święta w Europie</div>
+          <div id="holSubtitle" class="top-sub"></div>
+        </div>
+        <button class="country-btn" onclick="openCountryModal()" id="holCountryBtn"></button>
+      </div>
+      <div id="holQuickChips" class="chip-row"></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="year-box">
+          <button onclick="shiftHolidayYear(-1)">‹</button>
+          <span id="holYearLabel"></span>
+          <button onclick="shiftHolidayYear(1)">›</button>
+        </div>
+        <div style="flex:1;"></div>
+        <div class="seg">
+          <button id="holModeCal" class="active" onclick="setHolidayView(0)">Kalendarz</button>
+          <button id="holModeList" onclick="setHolidayView(1)">Lista</button>
+        </div>
+      </div>
+      <div id="holTypeFilters" class="chip-row" style="display:none;"></div>
+    </div>
+    <div id="holContent" class="content-scroll"></div>
+  </section>
+
+  <!-- TAB 3: POMOC 112 -->
+  <section id="tab-emergency" class="tab-pane">
+    <div class="top-header" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="top-row">
+        <div style="flex:1;">
+          <div class="top-title">Numery alarmowe i trasa</div>
+          <div class="top-sub" style="color:var(--green);font-weight:700;">Busy do 3,5 t • działa 100% offline</div>
+        </div>
+        <button class="country-btn" onclick="openCountryModal()" id="emgCountryBtn"></button>
+      </div>
+      <div id="emgQuickChips" class="chip-row"></div>
+    </div>
+    <div id="emgContent" class="content-scroll"></div>
+  </section>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="orders" onclick="switchTab('orders')">
+      <svg viewBox="0 0 24 24"><path d="M19,3h-4.18C14.4,1.84 13.3,1 12,1c-1.3,0 -2.4,0.84 -2.82,2H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM12,3c0.55,0 1,0.45 1,1s-0.45,1 -1,1 -1,-0.45 -1,-1 0.45,-1 1,-1zM14,17H7v-2h7v2zM17,13H7v-2h10v2zM17,9H7V7h10v2z"/></svg>
+      <span>Zamówienia</span>
+    </button>
+    <button class="nav-btn" data-tab="order" onclick="switchTab('order')">
+      <svg viewBox="0 0 24 24"><path d="M7,18c-1.1,0 -1.99,0.9 -1.99,2S5.9,22 7,22s2,-0.9 2,-2 -0.9,-2 -2,-2zM1,2v2h2l3.6,7.59 -1.35,2.45c-0.16,0.28 -0.25,0.61 -0.25,0.96 0,1.1 0.9,2 2,2h12v-2H7.42c-0.14,0 -0.25,-0.11 -0.25,-0.25l0.03,-0.12 0.9,-1.63h7.45c0.75,0 1.41,-0.41 1.75,-1.03l3.58,-6.49c0.08,-0.14 0.12,-0.31 0.12,-0.48 0,-0.55 -0.45,-1 -1,-1H5.21l-0.94,-2H1zM17,18c-1.1,0 -1.99,0.9 -1.99,2s0.89,2 1.99,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/></svg>
+      <span>Zamów</span>
+    </button>
+    <button class="nav-btn" data-tab="holidays" onclick="switchTab('holidays')">
+      <svg viewBox="0 0 24 24"><path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.89,4 3.01,4.9 3.01,6L3,20c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8zM7,12h5v5H7V12z"/></svg>
+      <span>Święta</span>
+    </button>
+    <button class="nav-btn" data-tab="emergency" onclick="switchTab('emergency')">
+      <svg viewBox="0 0 24 24"><path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/></svg>
+      <span>Pomoc 112</span>
+    </button>
+  </nav>
+</div>
+
+<!-- FULLSCREEN ORDER VIEWER -->
+<div id="orderViewer">
+  <div class="viewer-bar">
+    <button class="icon-btn" onclick="closeViewer()" style="font-size:22px;color:var(--text);" aria-label="Wróć">‹</button>
+    <div style="flex:1;min-width:0;">
+      <div id="viewerTitle" style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      <div id="viewerSub" style="font-size:11px;color:var(--cyan);"></div>
+    </div>
+    <button class="icon-btn" onclick="reloadActivePin()" title="Odśwież" style="color:var(--text);">↻</button>
+  </div>
+  <div id="viewerBundleTabs" class="viewer-tabs">
+    <button id="vTabReport" class="viewer-tab active" onclick="switchBundleTab(0)">🧾 Raport (lista ulic)</button>
+    <button id="vTabMap" class="viewer-tab" onclick="switchBundleTab(1)">🗺️ Mapa (linie / GPS)</button>
+  </div>
+  <iframe id="viewerFrame" allow="geolocation; fullscreen" allowfullscreen></iframe>
+</div>
+
+<!-- COUNTRY PICKER MODAL -->
+<div id="countryModal" class="modal-bg" onclick="if(event.target===this) closeCountryModal()">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;">
+      <div style="font-size:16px;font-weight:800;flex:1;">Wybierz kraj (28)</div>
+      <button class="icon-btn" onclick="closeCountryModal()" style="font-size:20px;">×</button>
+    </div>
+    <input id="countrySearch" class="input" type="text" placeholder="Szukaj kraju..." oninput="renderCountryModalList()">
+    <div id="countryModalList" class="modal-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxMppkJLz3yBZyquq-GDNjqBOz4JNw0g5VroIQEg61PdUqGpv8KjbqS31XljwNpx00S/exec";
+const DABU_WA = "48600812820";
+const DABU_PHONE = "+48600812820";
+const DABU_EMAIL = "wystawki@gmail.com";
+const DEFAULT_OFFLINE_TTL = 24 * 60 * 60 * 1000;
+
+const COUNTRIES = [
+  { code: "DE", flag: "🇩🇪", name: "Niemcy", reg: true },
+  { code: "PL", flag: "🇵🇱", name: "Polska", reg: false },
+  { code: "AT", flag: "🇦🇹", name: "Austria", reg: false },
+  { code: "CH", flag: "🇨🇭", name: "Szwajcaria", reg: true },
+  { code: "FR", flag: "🇫🇷", name: "Francja", reg: true },
+  { code: "NL", flag: "🇳🇱", name: "Holandia", reg: false },
+  { code: "BE", flag: "🇧🇪", name: "Belgia", reg: false },
+  { code: "LU", flag: "🇱🇺", name: "Luksemburg", reg: false },
+  { code: "CZ", flag: "🇨🇿", name: "Czechy", reg: false },
+  { code: "SK", flag: "🇸🇰", name: "Słowacja", reg: false },
+  { code: "DK", flag: "🇩🇰", name: "Dania", reg: false },
+  { code: "SE", flag: "🇸🇪", name: "Szwecja", reg: false },
+  { code: "NO", flag: "🇳🇴", name: "Norwegia", reg: false },
+  { code: "FI", flag: "🇫🇮", name: "Finlandia", reg: false },
+  { code: "IT", flag: "🇮🇹", name: "Włochy", reg: false },
+  { code: "ES", flag: "🇪🇸", name: "Hiszpania", reg: false },
+  { code: "PT", flag: "🇵🇹", name: "Portugalia", reg: false },
+  { code: "GB", flag: "🇬🇧", name: "Wielka Brytania", reg: false },
+  { code: "IE", flag: "🇮🇪", name: "Irlandia", reg: false },
+  { code: "HU", flag: "🇭🇺", name: "Węgry", reg: false },
+  { code: "RO", flag: "🇷🇴", name: "Rumunia", reg: false },
+  { code: "SI", flag: "🇸🇮", name: "Słowenia", reg: false },
+  { code: "HR", flag: "🇭🇷", name: "Chorwacja", reg: false },
+  { code: "LT", flag: "🇱🇹", name: "Litwa", reg: false },
+  { code: "LV", flag: "🇱🇻", name: "Łotwa", reg: false },
+  { code: "EE", flag: "🇪🇪", name: "Estonia", reg: false },
+  { code: "GR", flag: "🇬🇷", name: "Grecja", reg: false },
+  { code: "BG", flag: "🇧🇬", name: "Bułgaria", reg: false }
+];
+const QUICK_CODES = ["DE", "PL", "AT", "CH", "FR", "NL", "BE", "CZ"];
+
+const EMERGENCY_MAP = {
+  DE: ["110","112","112","ADAC","+49 89 22 22 22","50 km/h","100 km/h","bez limitu*","Brak opłat dla busów ≤3,5 t","Kamizelka, trójkąt, apteczka (DIN 13164)","Umweltzone (zielona plakietka) w wielu miastach"],
+  PL: ["997","999","998","PZM Assistance","+48 22 532 84 33","50 km/h","90 km/h","140 km/h","Bramki na wybranych autostradach (≤3,5 t)","Trójkąt, gaśnica (zalecana kamizelka i apteczka)","Strefy Czystego Transportu (Warszawa, Kraków)"],
+  AT: ["133","144","122","ÖAMTC","120","50 km/h","100 km/h","130 km/h","Winieta obowiązkowa ≤3,5 t + tunele","Kamizelka, trójkąt, apteczka; opony zimowe 1.11–15.04","Lokalne strefy IG-L"],
+  CH: ["117","144","118","TCS","140","50 km/h","80 km/h","120 km/h","Winieta roczna (≤3,5 t) obowiązkowa","Trójkąt w zasięgu ręki, zalecana kamizelka i apteczka","Genewa: plakietka Stick'AIR przy smogu"],
+  FR: ["17","15","18","Pomoc autostradowa","112","50 km/h","80 km/h","130 km/h","Opłaty bramkowe / elektroniczne (péage)","Kamizelka, trójkąt","Crit'Air (ZFE) w dużych miastach"],
+  NL: ["112","112","112","ANWB","+31 88 269 2888","50 km/h","80 km/h","100 km/h*","Brak winiet dla ≤3,5 t","Zalecana kamizelka, trójkąt, apteczka","Strefy Zero Emission dla dostawczych"],
+  BE: ["101","112","112","Touring","+32 2 233 22 11","50 km/h","70–90 km/h","120 km/h","Brak opłat dla ≤3,5 t (tunel Liefkenshoek płatny)","Kamizelka, trójkąt, apteczka, gaśnica","LEZ: Bruksela, Antwerpia, Gandawa"],
+  LU: ["113","112","112","ACL","+352 26 000","50 km/h","90 km/h","130 km/h","Bezpłatne drogi dla ≤3,5 t","Kamizelka, trójkąt; zimowe przy śniegu/lodzie","Brak ogólnokrajowych stref LEZ"],
+  CZ: ["158","155","150","ÚAMK","1230","50 km/h","90 km/h","130 km/h","E-winieta obowiązkowa ≤3,5 t","Kamizelka, trójkąt, apteczka; zimowe 1.11–31.03","Strefy niskiej emisji w wybranych centrach"],
+  SK: ["158","155","150","ASA Slovakia","18124","50 km/h","90 km/h","130 km/h","E-winieta obowiązkowa ≤3,5 t","Kamizelka, trójkąt, apteczka","Brak powszechnych stref LEZ"],
+  DK: ["114","112","112","Falck","+45 70 10 20 30","50 km/h","80 km/h","130 km/h","Płatne mosty (Storebælt, Øresund)","Trójkąt; zalecana kamizelka i apteczka","LEZ dla diesli w Kopenhadze, Aarhus, Odense"],
+  SE: ["112","112","112","Assistancekåren","+46 20 912 912","50 km/h","70–90 km/h","110–120 km/h","Opłaty wjazdowe: Sztokholm, Göteborg","Trójkąt; opony zimowe 1.12–31.03","Strefy ekologiczne w największych miastach"],
+  NO: ["112","113","110","NAF","+47 810 00 505","50 km/h","80 km/h","110 km/h","AutoPASS / kamery na drogach i promach","Kamizelka, trójkąt; obowiązkowe zimowe","Wyższe opłaty miejskie dla diesli"],
+  FI: ["112","112","112","Autoliitto","+358 9 7747 6400","50 km/h","80–100 km/h","120 km/h","Brak opłat drogowych dla ≤3,5 t","Trójkąt; opony zimowe 1.11–31.03","Brak powszechnych stref LEZ"],
+  IT: ["113","118","115","ACI","803 116","50 km/h","90 km/h","130 km/h","Płatne autostrady (bramki / Telepass)","Kamizelka, trójkąt; światła poza miastem całą dobę","ZTL w centrach miast (surowe mandaty!)"],
+  ES: ["091","061","080","RACE","+34 91 594 93 00","30–50 km/h","90 km/h","120 km/h","Wybrane autostrady płatne","Kamizelka, trójkąt / lampa V16","ZBE w miastach >50 tys."],
+  PT: ["112","112","112","ACP","+351 213 180 100","50 km/h","90 km/h","120 km/h","Bramki oraz autostrady elektroniczne","Kamizelka, trójkąt","ZER w Lizbonie"],
+  GB: ["999","999","999","AA / RAC","+44 3330 046 046","30 mph","60 mph","70 mph","Dartford, M6 Toll, wybrane mosty/tunele","Zalecana kamizelka, trójkąt, apteczka","ULEZ Londyn, CAZ w wybranych miastach"],
+  IE: ["999","999","999","AA Ireland","+353 1 617 9999","50 km/h","80 km/h","120 km/h","E-flow M50 + wybrane bramki","Zalecana kamizelka, trójkąt, apteczka","Brak stałych stref LEZ"],
+  HU: ["107","104","105","Magyar Autóklub","188","50 km/h","90 km/h","130 km/h","E-winieta ≤3,5 t (kat. D1/D2)","Kamizelka, trójkąt, apteczka","Ograniczenia smogowe w Budapeszcie"],
+  RO: ["112","112","112","ACR","+40 21 222 22 22","50 km/h","90 km/h","130 km/h","Rovinieta obowiązkowa ≤3,5 t","2 trójkąty, kamizelka, apteczka, gaśnica","Brak ogólnokrajowych stref LEZ"],
+  SI: ["113","112","112","AMZS","1987","50 km/h","90 km/h","130 km/h","E-winieta obowiązkowa ≤3,5 t","Kamizelka, trójkąt, apteczka, żarówki","Brak ogólnokrajowych stref LEZ"],
+  HR: ["192","194","193","HAK","1987","50 km/h","90 km/h","130 km/h","Płatne autostrady (bramki / ENC)","Kamizelka, trójkąt, apteczka, żarówki","Brak ogólnokrajowych stref LEZ"],
+  LT: ["112","112","112","LAS","+370 5 210 4444","50 km/h","90 km/h","110–130 km/h","Sprawdź opłaty dla kat. N1","Kamizelka, trójkąt, apteczka, gaśnica","Brak powszechnych stref LEZ"],
+  LV: ["110","113","112","LAMB","+371 67 000 000","50 km/h","90 km/h","90–110 km/h","Brak opłat ≤3,5 t (Jurmala sezonowo płatna)","Kamizelka, trójkąt, apteczka, gaśnica","Wjazd do Jurmaly płatny w sezonie"],
+  EE: ["112","112","112","Eesti Autoklubi","+372 697 9188","50 km/h","90 km/h","90–110 km/h","Brak opłat drogowych dla ≤3,5 t","Kamizelka, trójkąt, apteczka, gaśnica, kliny","Brak ogólnokrajowych stref LEZ"],
+  GR: ["100","166","199","ELPA","10400","50 km/h","90 km/h","130 km/h","Płatne bramki na autostradach","Trójkąt, apteczka, gaśnica","Pierścień Daktilios w Atenach"],
+  BG: ["166","150","160","UAB / SBA","146","50 km/h","90 km/h","140 km/h","E-winieta obowiązkowa ≤3,5 t","Kamizelka, trójkąt, apteczka, gaśnica","Strefa niskiej emisji w centrum Sofii"]
+};
+
+const MONTHS_PL = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+const DOW_SHORT = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+const DOW_FULL = ["poniedziałek","wtorek","środa","czwartek","piątek","sobota","niedziela"];
+
+const ORD_PRODUCTS = ["Raport (lista ulic)","Raport + Mapa (2 w 1)","Przedłużenie PIN-u","Serwisy Europa (mapa / POI)","Inne zapytanie"];
+const ORD_LANGS = [
+  "🇵🇱 Polski","🇩🇪 Niemiecki (Deutsch)","🇸🇰 Słowacki (Slovenčina)",
+  "🇨🇿 Czeski (Čeština)","🇭🇺 Węgierski (Magyar)","🇷🇴 Rumuński (Română)",
+  "🇧🇦 Bośniacki (Bosanski)","🇺🇦 Ukraiński (Українська)","🇧🇬 Bułgarski (Български)"
+];
+
+let state = {
+  country: localStorage.getItem('dabu_country') || 'DE',
+  holYear: new Date().getFullYear(),
+  holMonth: new Date().getMonth(),
+  holSel: ymd(new Date()),
+  holView: 0,
+  holFilter: 0,
+  ordProd: ORD_PRODUCTS[0],
+  ordLang: ORD_LANGS[0],
+  ordWeekOffset: 0,
+  activePin: null,
+  activeBundleUrls: null,
+  activeBlobUrls: [],
+  heartbeatTimer: null,
+  sessionId: ''
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function copyText(txt) {
+  navigator.clipboard?.writeText(txt).then(() => showToast('Skopiowano: ' + txt)).catch(() => showToast(txt));
+}
+
+function ymd(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function addDays(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return x; }
+function getISOWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return { week: Math.ceil((((t - yearStart) / 86400000) + 1) / 7), year: t.getUTCFullYear() };
+}
+function fmtDM(d) { return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`; }
+function fmtDMY(d) { return `${fmtDM(d)}.${d.getFullYear()}`; }
+function findCountry(code) { return COUNTRIES.find(c => c.code === code) || COUNTRIES[0]; }
+
+// Navigation
+function switchTab(name) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  if (name === 'holidays') renderHolidays();
+  if (name === 'emergency') renderEmergency();
+  if (name === 'order') renderOrderForm();
+}
+
+// iOS install banner
+function checkIosBanner() {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIos && !isStandalone && localStorage.getItem('dabu_ios_banner_hide') !== '1') {
+    document.getElementById('iosInstallBanner').classList.add('show');
+  }
+}
+function dismissIosBanner() {
+  localStorage.setItem('dabu_ios_banner_hide', '1');
+  document.getElementById('iosInstallBanner').classList.remove('show');
+}
+
+// IndexedDB offline cache
+function openCacheDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('dabu_pwa_orders_v1', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('orders', { keyPath: 'pin' });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function cachePut(pin, html, expiresAtRaw) {
+  try {
+    const db = await openCacheDb();
+    let expMs = Date.now() + DEFAULT_OFFLINE_TTL, expLabel = '24h (offline)', isServer = false;
+    if (expiresAtRaw) {
+      if (String(expiresAtRaw).trim().toUpperCase() === 'BEZ LIMITU') {
+        expMs = Number.MAX_SAFE_INTEGER; expLabel = 'Bez limitu'; isServer = true;
+      } else {
+        const dt = new Date(String(expiresAtRaw).replace(' ', 'T'));
+        if (!isNaN(dt.getTime())) { expMs = dt.getTime(); expLabel = fmtDMY(dt); isServer = true; }
+      }
+    }
+    if (Date.now() > expMs) return;
+    const tx = db.transaction('orders', 'readwrite');
+    tx.objectStore('orders').put({ pin, html, savedAt: Date.now(), expMs, expLabel, isServer, sizeKb: Math.max(1, Math.round(html.length / 1024)) });
+  } catch (e) {}
+}
+async function cacheGet(pin) {
+  try {
+    const db = await openCacheDb();
+    return new Promise((resolve) => {
+      const tx = db.transaction('orders', 'readonly');
+      const r = tx.objectStore('orders').get(pin);
+      r.onsuccess = () => {
+        const v = r.result;
+        if (!v || Date.now() > v.expMs) { if (v) cacheDel(pin); resolve(null); }
+        else resolve(v);
+      };
+      r.onerror = () => resolve(null);
+    });
+  } catch (e) { return null; }
+}
+async function cacheDel(pin) {
+  try {
+    const db = await openCacheDb();
+    db.transaction('orders', 'readwrite').objectStore('orders').delete(pin);
+  } catch (e) {}
+}
+async function cacheListMeta() {
+  try {
+    const db = await openCacheDb();
+    return new Promise((resolve) => {
+      const tx = db.transaction('orders', 'readonly');
+      const r = tx.objectStore('orders').getAll();
+      r.onsuccess = () => {
+        const map = {};
+        (r.result || []).forEach(v => {
+          if (Date.now() > v.expMs) cacheDel(v.pin);
+          else map[v.pin] = { expMs: v.expMs, expLabel: v.expLabel, isServer: v.isServer, sizeKb: v.sizeKb };
+        });
+        resolve(map);
+      };
+      r.onerror = () => resolve({});
+    });
+  } catch (e) { return {}; }
+}
+
+// Saved PIN history
+function getSavedOrders() {
+  try { return JSON.parse(localStorage.getItem('dabu_saved_orders') || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrderHistory(pin, note) {
+  let list = getSavedOrders();
+  const idx = list.findIndex(x => x.pin === pin);
+  const label = idx >= 0 && list[idx].label ? list[idx].label : (note || '');
+  if (idx >= 0) list.splice(idx, 1);
+  list.unshift({ pin, label, ts: Date.now() });
+  localStorage.setItem('dabu_saved_orders', JSON.stringify(list.slice(0, 40)));
+}
+function renameOrder(e, pin) {
+  e.stopPropagation();
+  const list = getSavedOrders();
+  const item = list.find(x => x.pin === pin);
+  if (!item) return;
+  const val = prompt('Nazwa zamówienia (' + pin + '):', item.label || '');
+  if (val !== null) {
+    item.label = val.trim();
+    localStorage.setItem('dabu_saved_orders', JSON.stringify(list));
+    renderSavedOrders();
+  }
+}
+function deleteOrder(e, pin) {
+  e.stopPropagation();
+  const list = getSavedOrders().filter(x => x.pin !== pin);
+  localStorage.setItem('dabu_saved_orders', JSON.stringify(list));
+  cacheDel(pin);
+  renderSavedOrders();
+}
+async function renderSavedOrders() {
+  const wrap = document.getElementById('savedOrdersSection');
+  const list = getSavedOrders();
+  const metaMap = await cacheListMeta();
+  if (!list.length) {
+    wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:0 4px;">Brak zapisanych zamówień. Otwarte kody PIN zapiszą się tutaj automatycznie.</div>';
+    return;
+  }
+  const now = Date.now();
+  wrap.innerHTML = `<div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">Zapisane zamówienia (${list.length})</div>` +
+    '<div style="display:flex;flex-direction:column;gap:8px;">' +
+    list.map(o => {
+      const m = metaMap[o.pin];
+      const expSoon = m && m.isServer && m.expMs !== Number.MAX_SAFE_INTEGER && (m.expMs - now) <= 86400000;
+      const d = o.ts ? new Date(o.ts) : null;
+      const ds = d ? `${fmtDMY(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '';
+      const safePin = o.pin.replace(/'/g, '');
+      const title = o.label || o.pin;
+      const sub = (o.label ? o.pin + ' • ' : '') + ds;
+      return `<div class="order-item ${expSoon ? 'expiring' : ''}" onclick="openPin('${safePin}')">
+        <div class="order-icon">📄</div>
+        <div class="order-main">
+          <div class="order-name">${escHtml(title)}</div>
+          <div class="order-meta">${escHtml(sub)}</div>
+          ${m ? `<div class="order-badge">
+            <span style="color:${expSoon ? 'var(--amber)' : 'var(--green)'};">Offline • ${escHtml(m.expLabel)}</span>
+            ${expSoon ? `<span style="color:var(--amber);text-decoration:underline;" onclick="event.stopPropagation();goToOrderRequest('${safePin}')">Przedłuż ›</span>` : ''}
+          </div>` : ''}
+        </div>
+        <button class="icon-btn" onclick="renameOrder(event,'${safePin}')" title="Nazwij">✏️</button>
+        <button class="icon-btn danger" onclick="deleteOrder(event,'${safePin}')" title="Usuń">🗑️</button>
+      </div>`;
+    }).join('') + '</div>';
+}
+function escHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Base64 UTF-8 helper for 2-in-1 bundles
+function decodeB64Utf8(b64) {
+  const clean = b64.replace(/\s+/g, '');
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function extractTagB64(html, id) {
+  const re = new RegExp(`<script[^>]+id=["']${id}["'][^>]*>([\\s\\S]*?)<\\/script>`, 'i');
+  const m = html.match(re);
+  if (!m) return null;
+  try { return decodeB64Utf8(m[1]); } catch (e) { return null; }
+}
+function revokeBlobs() {
+  state.activeBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+  state.activeBlobUrls = [];
+  state.activeBundleUrls = null;
+}
+function showOrderInViewer(pin, html, sizeKb, offlineNote) {
+  revokeBlobs();
+  state.activePin = pin;
+  document.getElementById('viewerTitle').textContent = `PIN: ${pin} • ${sizeKb} KB`;
+  const sub = document.getElementById('viewerSub');
+  sub.textContent = offlineNote || 'Dabu-Info Klient • Web / iOS';
+  sub.style.color = offlineNote ? 'var(--amber)' : 'var(--cyan)';
+
+  const tabsEl = document.getElementById('viewerBundleTabs');
+  const frame = document.getElementById('viewerFrame');
+
+  if (html.includes('tplReportB64') && html.includes('tplMapB64')) {
+    const rep = extractTagB64(html, 'tplReportB64');
+    const map = extractTagB64(html, 'tplMapB64');
+    if (rep && map) {
+      const rUrl = URL.createObjectURL(new Blob([rep], { type: 'text/html;charset=utf-8' }));
+      const mUrl = URL.createObjectURL(new Blob([map], { type: 'text/html;charset=utf-8' }));
+      state.activeBlobUrls = [rUrl, mUrl];
+      state.activeBundleUrls = [rUrl, mUrl];
+      tabsEl.classList.add('show');
+      switchBundleTab(0);
+      document.getElementById('orderViewer').classList.add('show');
+      return;
+    }
+  }
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  state.activeBlobUrls = [url];
+  tabsEl.classList.remove('show');
+  frame.src = url;
+  document.getElementById('orderViewer').classList.add('show');
+}
+function switchBundleTab(idx) {
+  if (!state.activeBundleUrls) return;
+  document.getElementById('vTabReport').classList.toggle('active', idx === 0);
+  document.getElementById('vTabMap').classList.toggle('active', idx === 1);
+  document.getElementById('viewerFrame').src = state.activeBundleUrls[idx];
+}
+function closeViewer() {
+  stopHeartbeat();
+  document.getElementById('orderViewer').classList.remove('show');
+  document.getElementById('viewerFrame').src = 'about:blank';
+  revokeBlobs();
+  renderSavedOrders();
+}
+function reloadActivePin() { if (state.activePin) openPin(state.activePin); }
+
+function startHeartbeat(pin) {
+  stopHeartbeat();
+  state.sessionId = 'pwa_' + Math.random().toString(36).slice(2, 10);
+  const ping = (act) => fetch(`${GAS_URL}?action=${act}&pin=${encodeURIComponent(pin)}&session=${encodeURIComponent(state.sessionId)}`, { mode: 'no-cors' }).catch(() => {});
+  ping('ping');
+  state.heartbeatTimer = setInterval(() => ping('ping'), 20000);
+}
+function stopHeartbeat() {
+  if (state.heartbeatTimer) { clearInterval(state.heartbeatTimer); state.heartbeatTimer = null; }
+  if (state.activePin && state.sessionId) {
+    fetch(`${GAS_URL}?action=leave&pin=${encodeURIComponent(state.activePin)}&session=${encodeURIComponent(state.sessionId)}`, { mode: 'no-cors' }).catch(() => {});
+  }
+}
+
+async function openPin(overridePin) {
+  const input = document.getElementById('pinInput');
+  const errEl = document.getElementById('pinError');
+  const btn = document.getElementById('pinBtn');
+  const pin = String(overridePin != null ? overridePin : input.value).trim().toUpperCase();
+  errEl.textContent = '';
+  if (!pin) { errEl.textContent = 'Wpisz kod PIN zamówienia.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'POBIERAM ZAMÓWIENIE...';
+  try {
+    const res = await fetch(`${GAS_URL}?pin=${encodeURIComponent(pin)}`, { method: 'GET' });
+    const text = await res.text();
+    const trimmed = text.replace(/^\uFEFF/, '').trim();
+    const json = JSON.parse(trimmed);
+    const content = json.content || json.html || '';
+    if (!json.access || !content) {
+      throw new Error(json.message || 'Nieprawidłowy lub nieaktywny kod PIN.');
+    }
+    const sizeKb = Math.max(1, Math.round(content.length / 1024));
+    saveOrderHistory(pin, json.note || '');
+    await cachePut(pin, content, json.expiresAt || '');
+    input.value = '';
+    showOrderInViewer(pin, content, sizeKb, null);
+    startHeartbeat(pin);
+    renderSavedOrders();
+  } catch (e) {
+    const cached = await cacheGet(pin);
+    const looksNetwork = e instanceof TypeError || /network|fetch|load failed/i.test(e.message || '');
+    if (cached && looksNetwork) {
+      showToast('Brak internetu — otwarto kopię offline');
+      showOrderInViewer(pin, cached.html, cached.sizeKb, 'Tryb offline • ważne do ' + cached.expLabel);
+    } else {
+      errEl.textContent = e.message || 'Nie udało się pobrać zamówienia.';
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'ODBLOKUJ ZAMÓWIENIE';
+  }
+}
+
+document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') openPin(); });
+
+// TAB 1: ZAMÓW
+function goToOrderRequest(prefill) {
+  if (prefill) {
+    state.ordProd = 'Przedłużenie PIN-u';
+    document.getElementById('ordRegion').value = prefill;
+  }
+  switchTab('order');
+}
+function shiftOrderWeek(delta) {
+  const next = state.ordWeekOffset + delta;
+  if (next < 0 || next > 52) return;
+  state.ordWeekOffset = next;
+  renderOrderForm();
+}
+function getOrderWeekInfo() {
+  const now = new Date();
+  const dow = now.getDay(); // 0 Sun..6 Sat
+  const diffToNextMon = dow === 1 ? 0 : (dow === 0 ? 1 : 8 - dow);
+  const start = addDays(now, diffToNextMon + state.ordWeekOffset * 7);
+  const end = addDays(start, 6);
+  const iso = getISOWeek(start);
+  return { start, end, kw: iso.week, year: iso.year, label: `KW ${iso.week} (${fmtDM(start)} – ${fmtDMY(end)})` };
+}
+function buildOrderMessage() {
+  const w = getOrderWeekInfo();
+  const reg = document.getElementById('ordRegion').value.trim();
+  const note = document.getElementById('ordNote').value.trim();
+  let s = `Dzień dobry, chcę zamówić w Dabu-Info:\n• Pakiet: ${state.ordProd}\n`;
+  if (!state.ordProd.includes('Serwisy')) s += `• Termin: ${w.label}\n`;
+  if (reg) s += `• Rejon / PLZ / PIN: ${reg}\n`;
+  s += `• Język: ${state.ordLang}\n`;
+  if (note) s += `• Uwagi: ${note}\n`;
+  return s.trim();
+}
+function renderOrderForm() {
+  document.getElementById('ordProducts').innerHTML = ORD_PRODUCTS.map(p =>
+    `<button class="chip ${state.ordProd === p ? 'active-green' : ''}" onclick="state.ordProd='${p}';renderOrderForm()">${p}</button>`
+  ).join('');
+  document.getElementById('ordLangs').innerHTML = ORD_LANGS.map(l =>
+    `<button class="chip ${state.ordLang === l ? 'active-blue' : ''}" onclick="state.ordLang='${l}';renderOrderForm()">${l}</button>`
+  ).join('');
+  const showWeek = !state.ordProd.includes('Serwisy');
+  document.getElementById('ordWeekWrap').style.display = showWeek ? 'block' : 'none';
+  document.getElementById('ordRegionLbl').textContent = state.ordProd === 'Przedłużenie PIN-u' ? 'Obecny PIN lub rejon' : 'Rejon / kod PLZ / land / kraj';
+  const w = getOrderWeekInfo();
+  document.getElementById('ordWeekTitle').textContent = `Tydzień KW ${w.kw} (${w.year})`;
+  document.getElementById('ordWeekDates').textContent = `${fmtDM(w.start)} – ${fmtDMY(w.end)}`;
+  document.getElementById('ordWeekPrev').disabled = state.ordWeekOffset <= 0;
+  document.getElementById('ordWeekNext').disabled = state.ordWeekOffset >= 52;
+  renderOrderPreview();
+}
+function renderOrderPreview() {
+  document.getElementById('ordPreview').textContent = buildOrderMessage();
+}
+function sendOrder(ch) {
+  const msg = buildOrderMessage();
+  if (ch === 'wa') window.open(`https://wa.me/${DABU_WA}?text=${encodeURIComponent(msg)}`, '_blank');
+  else if (ch === 'sms') location.href = `sms:${DABU_PHONE}?&body=${encodeURIComponent(msg)}`;
+  else {
+    const w = getOrderWeekInfo();
+    location.href = `mailto:${DABU_EMAIL}?subject=${encodeURIComponent('Zamówienie Dabu-Info: ' + state.ordProd + ' (' + w.label + ')')}&body=${encodeURIComponent(msg)}`;
+  }
+}
+
+// EUROPEAN HOLIDAYS ENGINE (offline, 28 countries, Western + Orthodox Easter)
+function westernEaster(y) {
+  const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4,
+    f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30,
+    i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451),
+    mo=Math.floor((h+l-7*m+114)/31), da=((h+l-7*m+114)%31)+1;
+  return new Date(y, mo-1, da);
+}
+function orthodoxEaster(y) {
+  const a=y%4, b=y%7, c=y%19, d=(19*c+15)%30, e=(2*a+4*b-d+34)%7,
+    mo=Math.floor((d+e+114)/31), da=((d+e+114)%31)+1,
+    off=Math.floor(y/100)-Math.floor(y/400)-2;
+  return addDays(new Date(y, mo-1, da), off);
+}
+function firstDow(y, mo, dow) {
+  const d = new Date(y, mo, 1);
+  return addDays(d, (dow - d.getDay() + 7) % 7);
+}
+function lastDow(y, mo, dow) {
+  const d = new Date(y, mo+1, 0);
+  return addDays(d, -((d.getDay() - dow + 7) % 7));
+}
+function nextSameDow(d, dow) { return addDays(d, (dow - d.getDay() + 7) % 7); }
+function subWknd(d) {
+  if (d.getDay() === 6) return addDays(d, 2);
+  if (d.getDay() === 0) return addDays(d, 1);
+  return d;
+}
+function getHolidaysFor(code, y) {
+  const E = westernEaster(y), OE = orthodoxEaster(y), list = [];
+  const A = (d, pl, loc='', reg=false, regions='') => list.push({ d: (d instanceof Date) ? d : new Date(y, d[0]-1, d[1]), pl, loc, reg, regions });
+  switch (code) {
+    case 'DE':
+      A([1,1],'Nowy Rok','Neujahr');
+      A([1,6],'Trzech Króli','Heilige Drei Könige',true,'BW, BY, ST');
+      A([3,8],'Międzynarodowy Dzień Kobiet','Internationaler Frauentag',true,'BE, MV');
+      A(addDays(E,-2),'Wielki Piątek','Karfreitag');
+      A(E,'Wielkanoc','Ostersonntag',true,'BB');
+      A(addDays(E,1),'Poniedziałek Wielkanocny','Ostermontag');
+      A([5,1],'Święto Pracy','Tag der Arbeit');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie','Christi Himmelfahrt');
+      A(addDays(E,49),'Zesłanie Ducha Świętego','Pfingstsonntag',true,'BB');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy','Pfingstmontag');
+      A(addDays(E,60),'Boże Ciało','Fronleichnam',true,'BW, BY, HE, NW, RP, SL');
+      A([8,15],'Wniebowzięcie NMP','Mariä Himmelfahrt',true,'BY (część), SL');
+      A([9,20],'Światowy Dzień Dziecka','Weltkindertag',true,'TH');
+      A([10,3],'Dzień Jedności Niemiec','Tag der Deutschen Einheit');
+      A([10,31],'Święto Reformacji','Reformationstag',true,'BB, HB, HH, MV, NI, SH, SN, ST, TH');
+      A([11,1],'Wszystkich Świętych','Allerheiligen',true,'BW, BY, NW, RP, SL');
+      { const n22 = new Date(y,10,22); A(addDays(n22,-((n22.getDay()-3+7)%7)),'Dzień Pokuty i Modlitwy','Buß- und Bettag',true,'SN'); }
+      A([12,25],'Boże Narodzenie (1. dzień)','1. Weihnachtstag');
+      A([12,26],'Boże Narodzenie (2. dzień)','2. Weihnachtstag');
+      break;
+    case 'PL':
+      A([1,1],'Nowy Rok'); A([1,6],'Święto Trzech Króli');
+      A(E,'Wielkanoc','Niedziela Wielkanocna'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      A([5,1],'Święto Pracy'); A([5,3],'Święto Konstytucji 3 Maja');
+      A(addDays(E,49),'Zesłanie Ducha Świętego','Zielone Świątki');
+      A(addDays(E,60),'Boże Ciało'); A([8,15],'Wniebowzięcie NMP / Święto Wojska Polskiego');
+      A([11,1],'Wszystkich Świętych'); A([11,11],'Narodowe Święto Niepodległości');
+      if (y >= 2025) A([12,24],'Wigilia Bożego Narodzenia');
+      A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'AT':
+      A([1,1],'Nowy Rok','Neujahr'); A([1,6],'Trzech Króli','Heilige Drei Könige');
+      A(addDays(E,1),'Poniedziałek Wielkanocny','Ostermontag'); A([5,1],'Święto Pracy','Staatsfeiertag');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie','Christi Himmelfahrt');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy','Pfingstmontag');
+      A(addDays(E,60),'Boże Ciało','Fronleichnam'); A([8,15],'Wniebowzięcie NMP','Mariä Himmelfahrt');
+      A([10,26],'Święto Narodowe Austrii','Nationalfeiertag'); A([11,1],'Wszystkich Świętych','Allerheiligen');
+      A([12,8],'Niepokalane Poczęcie NMP','Mariä Empfängnis');
+      A([12,25],'Boże Narodzenie','Christtag'); A([12,26],'Świętego Szczepana','Stefanitag');
+      break;
+    case 'CH':
+      A([1,1],'Nowy Rok','Neujahr'); A([1,2],'Dzień św. Berchtolda','Berchtoldstag',true,'BE, VD, ZG, TG, SH i in.');
+      A([1,6],'Trzech Króli','Dreikönigstag',true,'TI, UR, SZ');
+      A(addDays(E,-2),'Wielki Piątek','Karfreitag',true,'większość kantonów');
+      A(addDays(E,1),'Poniedziałek Wielkanocny','Ostermontag',true,'większość kantonów');
+      A([5,1],'Święto Pracy','Tag der Arbeit',true,'ZH, BS, BL, SH, TG, JU, NE, TI');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie','Auffahrt / Ascension');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy','Pfingstmontag',true,'większość kantonów');
+      A(addDays(E,60),'Boże Ciało','Fronleichnam',true,'kantony katolickie');
+      A([8,1],'Święto Narodowe Szwajcarii','Bundesfeiertag');
+      A([8,15],'Wniebowzięcie NMP','Mariä Himmelfahrt',true,'kantony katolickie');
+      A([11,1],'Wszystkich Świętych','Allerheiligen',true,'kantony katolickie');
+      A([12,25],'Boże Narodzenie','Weihnachtstag / Noël');
+      A([12,26],'Świętego Szczepana','Stephanstag',true,'większość kantonów');
+      break;
+    case 'FR':
+      A([1,1],'Nowy Rok',"Jour de l'An"); A(addDays(E,-2),'Wielki Piątek','Vendredi saint',true,'Alzacja i Mozela');
+      A(addDays(E,1),'Poniedziałek Wielkanocny','Lundi de Pâques');
+      A([5,1],'Święto Pracy','Fête du Travail'); A([5,8],'Dzień Zwycięstwa 1945','Victoire 1945');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie','Ascension');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy','Lundi de Pentecôte');
+      A([7,14],'Święto Narodowe Francji','Fête nationale'); A([8,15],'Wniebowzięcie NMP','Assomption');
+      A([11,1],'Wszystkich Świętych','Toussaint'); A([11,11],'Dzień Zawieszenia Broni','Armistice 1918');
+      A([12,25],'Boże Narodzenie','Noël'); A([12,26],'Świętego Szczepana','Saint-Étienne',true,'Alzacja i Mozela');
+      break;
+    case 'NL':
+      A([1,1],'Nowy Rok','Nieuwjaarsdag'); A(addDays(E,-2),'Wielki Piątek','Goede Vrijdag');
+      A(E,'Wielkanoc','Eerste paasdag'); A(addDays(E,1),'Poniedziałek Wielkanocny','Tweede paasdag');
+      { const k = new Date(y,3,27); A(k.getDay()===0 ? addDays(k,-1) : k,'Dzień Króla','Koningsdag'); }
+      A([5,5],'Dzień Wyzwolenia','Bevrijdingsdag', y%5!==0, y%5!==0 ? 'wg układu zbiorowego' : '');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie','Hemelvaartsdag');
+      A(addDays(E,49),'Zesłanie Ducha Świętego','Eerste pinksterdag');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy','Tweede pinksterdag');
+      A([12,25],'Boże Narodzenie (1. dzień)','Eerste kerstdag');
+      A([12,26],'Boże Narodzenie (2. dzień)','Tweede kerstdag');
+      break;
+    case 'BE':
+      A([1,1],'Nowy Rok','Nieuwjaar'); A(addDays(E,1),'Poniedziałek Wielkanocny','Paasmaandag');
+      A([5,1],'Święto Pracy','Dag van de Arbeid'); A(addDays(E,39),'Wniebowstąpienie Pańskie','Hemelvaart');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy','Pinkstermaandag');
+      A([7,21],'Święto Narodowe Belgii','Nationale feestdag');
+      A([8,15],'Wniebowzięcie NMP','Hemelvaart'); A([11,1],'Wszystkich Świętych','Allerheiligen');
+      A([11,11],'Dzień Zawieszenia Broni','Wapenstilstand'); A([12,25],'Boże Narodzenie','Kerstmis / Noël');
+      break;
+    case 'LU':
+      A([1,1],'Nowy Rok'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      A([5,1],'Święto Pracy'); A([5,9],'Dzień Europy','Europadag');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie'); A(addDays(E,50),'Poniedziałek Zielonoświątkowy');
+      A([6,23],'Święto Narodowe','Nationalfeierdag'); A([8,15],'Wniebowzięcie NMP');
+      A([11,1],'Wszystkich Świętych'); A([12,25],'Boże Narodzenie'); A([12,26],'Świętego Szczepana');
+      break;
+    case 'CZ':
+      A([1,1],'Nowy Rok','Nový rok'); A(addDays(E,-2),'Wielki Piątek','Velký pátek');
+      A(addDays(E,1),'Poniedziałek Wielkanocny','Velikonoční pondělí');
+      A([5,1],'Święto Pracy','Svátek práce'); A([5,8],'Dzień Zwycięstwa','Den vítězství');
+      A([7,5],'Dzień św. Cyryla i Metodego'); A([7,6],'Dzień Jana Husa');
+      A([9,28],'Dzień Państwowości Czeskiej'); A([10,28],'Dzień Powstania Czechosłowacji');
+      A([11,17],'Dzień Walki o Wolność i Demokrację');
+      A([12,24],'Wigilia','Štědrý den'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'SK':
+      A([1,1],'Nowy Rok / Dzień Republiki'); A([1,6],'Trzech Króli');
+      A(addDays(E,-2),'Wielki Piątek'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      A([5,1],'Święto Pracy'); A([5,8],'Dzień Zwycięstwa');
+      A([7,5],'Dzień św. Cyryla i Metodego'); A([8,29],'Rocznica SNP');
+      A([9,15],'Matki Bożej Bolesnej'); A([11,1],'Wszystkich Świętych');
+      A([11,17],'Dzień Walki o Wolność i Demokrację');
+      A([12,24],'Wigilia'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'DK':
+      A([1,1],'Nowy Rok'); A(addDays(E,-3),'Wielki Czwartek'); A(addDays(E,-2),'Wielki Piątek');
+      A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      if (y < 2024) A(addDays(E,26),'Wielki Dzień Modlitwy','Store Bededag');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie'); A(addDays(E,49),'Zesłanie Ducha Świętego');
+      A(addDays(E,50),'Poniedziałek Zielonoświątkowy');
+      A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'SE':
+      A([1,1],'Nowy Rok'); A([1,6],'Trzech Króli'); A(addDays(E,-2),'Wielki Piątek');
+      A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny'); A([5,1],'Święto Pracy');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie'); A([6,6],'Święto Narodowe Szwecji');
+      A(nextSameDow(new Date(y,5,20),6),'Dzień Środka Lata','Midsommardagen');
+      A(nextSameDow(new Date(y,9,31),6),'Wszystkich Świętych');
+      A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'NO':
+      A([1,1],'Nowy Rok'); A(addDays(E,-3),'Wielki Czwartek'); A(addDays(E,-2),'Wielki Piątek');
+      A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny'); A([5,1],'Święto Pracy');
+      A([5,17],'Święto Konstytucji','Grunnlovsdagen'); A(addDays(E,39),'Wniebowstąpienie Pańskie');
+      A(addDays(E,49),'Zesłanie Ducha Świętego'); A(addDays(E,50),'Poniedziałek Zielonoświątkowy');
+      A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'FI':
+      A([1,1],'Nowy Rok'); A([1,6],'Trzech Króli'); A(addDays(E,-2),'Wielki Piątek');
+      A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny'); A([5,1],'Święto Pracy','Vappu');
+      A(addDays(E,39),'Wniebowstąpienie Pańskie');
+      A(nextSameDow(new Date(y,5,20),6),'Dzień Środka Lata','Juhannuspäivä');
+      A(nextSameDow(new Date(y,9,31),6),'Wszystkich Świętych');
+      A([12,6],'Dzień Niepodległości'); A([12,25],'Boże Narodzenie'); A([12,26],'Świętego Szczepana');
+      break;
+    case 'IT':
+      A([1,1],'Nowy Rok','Capodanno'); A([1,6],'Trzech Króli','Epifania');
+      A(E,'Wielkanoc','Pasqua'); A(addDays(E,1),'Poniedziałek Wielkanocny',"Lunedì dell'Angelo");
+      A([4,25],'Dzień Wyzwolenia'); A([5,1],'Święto Pracy'); A([6,2],'Święto Republiki');
+      A([8,15],'Wniebowzięcie NMP','Ferragosto'); A([11,1],'Wszystkich Świętych','Ognissanti');
+      A([12,8],'Niepokalane Poczęcie NMP'); A([12,25],'Boże Narodzenie','Natale'); A([12,26],'Świętego Szczepana');
+      break;
+    case 'ES':
+      A([1,1],'Nowy Rok','Año Nuevo'); A([1,6],'Trzech Króli');
+      A(addDays(E,-2),'Wielki Piątek','Viernes Santo'); A([5,1],'Święto Pracy');
+      A([8,15],'Wniebowzięcie NMP'); A([10,12],'Święto Narodowe Hiszpanii');
+      A([11,1],'Wszystkich Świętych'); A([12,6],'Dzień Konstytucji');
+      A([12,8],'Niepokalane Poczęcie NMP'); A([12,25],'Boże Narodzenie','Navidad');
+      break;
+    case 'PT':
+      A([1,1],'Nowy Rok'); A(addDays(E,-2),'Wielki Piątek'); A(E,'Wielkanoc');
+      A([4,25],'Dzień Wolności'); A([5,1],'Święto Pracy'); A(addDays(E,60),'Boże Ciało');
+      A([6,10],'Dzień Portugalii'); A([8,15],'Wniebowzięcie NMP'); A([10,5],'Dzień Republiki');
+      A([11,1],'Wszystkich Świętych'); A([12,1],'Odnowienie Niepodległości');
+      A([12,8],'Niepokalane Poczęcie NMP'); A([12,25],'Boże Narodzenie');
+      break;
+    case 'GB':
+      A(subWknd(new Date(y,0,1)),'Nowy Rok',"New Year's Day");
+      A(addDays(E,-2),'Wielki Piątek','Good Friday'); A(addDays(E,1),'Poniedziałek Wielkanocny','Easter Monday');
+      A(firstDow(y,4,1),'Wiosenny Bank Holiday','Early May Bank Holiday');
+      A(lastDow(y,4,1),'Majowy Bank Holiday','Spring Bank Holiday');
+      A(lastDow(y,7,1),'Letni Bank Holiday','Summer Bank Holiday');
+      { const x=new Date(y,11,25), b=new Date(y,11,26);
+        A(subWknd(x),'Boże Narodzenie','Christmas Day');
+        A(b.getDay()===6||b.getDay()===0 ? addDays(b,2) : (b.getDay()===1 ? addDays(b,1) : b),'Drugi Dzień Świąt','Boxing Day'); }
+      break;
+    case 'IE':
+      A(subWknd(new Date(y,0,1)),'Nowy Rok',"New Year's Day");
+      if (y>=2023) { const f=new Date(y,1,1); A(f.getDay()===5 ? f : firstDow(y,1,1),'Dzień św. Brygidy',"St Brigid's Day"); }
+      A([3,17],'Dzień św. Patryka',"St Patrick's Day"); A(addDays(E,1),'Poniedziałek Wielkanocny','Easter Monday');
+      A(firstDow(y,4,1),'Święto Pracy','May Day'); A(firstDow(y,5,1),'Czerwcowy Bank Holiday');
+      A(firstDow(y,7,1),'Sierpniowy Bank Holiday'); A(lastDow(y,9,1),'Październikowy Bank Holiday');
+      A([12,25],'Boże Narodzenie'); A([12,26],'Świętego Szczepana');
+      break;
+    case 'HU':
+      A([1,1],'Nowy Rok'); A([3,15],'Święto Rewolucji 1848');
+      A(addDays(E,-2),'Wielki Piątek'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      A([5,1],'Święto Pracy'); A(addDays(E,50),'Poniedziałek Zielonoświątkowy');
+      A([8,20],'Dzień św. Stefana'); A([10,23],'Święto Rewolucji 1956');
+      A([11,1],'Wszystkich Świętych'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'RO':
+      A([1,1],'Nowy Rok (1. dzień)'); A([1,2],'Nowy Rok (2. dzień)');
+      if (y>=2024) { A([1,6],'Objawienie Pańskie'); A([1,7],'Świętego Jana Chrzciciela'); }
+      A([1,24],'Dzień Zjednoczenia Księstw');
+      A(addDays(OE,-2),'Wielki Piątek (prawosławny)'); A(OE,'Wielkanoc (prawosławna)');
+      A(addDays(OE,1),'Poniedziałek Wielkanocny (prawosławny)');
+      A([5,1],'Święto Pracy'); A([6,1],'Dzień Dziecka');
+      A(addDays(OE,49),'Zesłanie Ducha Świętego (prawosławne)'); A(addDays(OE,50),'Poniedziałek Zielonoświątkowy (prawosławny)');
+      A([8,15],'Wniebowzięcie NMP'); A([11,30],'Dzień św. Andrzeja');
+      A([12,1],'Święto Narodowe Rumunii'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'SI':
+      A([1,1],'Nowy Rok (1. dzień)'); A([1,2],'Nowy Rok (2. dzień)'); A([2,8],'Dzień Prešerena');
+      A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny'); A([4,27],'Dzień Oporu');
+      A([5,1],'Święto Pracy (1. dzień)'); A([5,2],'Święto Pracy (2. dzień)');
+      A(addDays(E,49),'Zesłanie Ducha Świętego'); A([6,25],'Dzień Państwowości');
+      A([8,15],'Wniebowzięcie NMP'); A([10,31],'Dzień Reformacji');
+      A([11,1],'Dzień Pamięci Zmarłych'); A([12,25],'Boże Narodzenie'); A([12,26],'Dzień Niepodległości i Jedności');
+      break;
+    case 'HR':
+      A([1,1],'Nowy Rok'); A([1,6],'Trzech Króli'); A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      A([5,1],'Święto Pracy'); A([5,30],'Dzień Państwowości'); A(addDays(E,60),'Boże Ciało');
+      A([6,22],'Dzień Walki Antyfaszystowskiej'); A([8,5],'Dzień Zwycięstwa');
+      A([8,15],'Wniebowzięcie NMP'); A([11,1],'Wszystkich Świętych'); A([11,18],'Dzień Pamięci Ofiar Wojny');
+      A([12,25],'Boże Narodzenie'); A([12,26],'Świętego Szczepana');
+      break;
+    case 'LT':
+      A([1,1],'Nowy Rok'); A([2,16],'Dzień Odbudowy Państwa'); A([3,11],'Dzień Przywrócenia Niepodległości');
+      A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny'); A([5,1],'Święto Pracy');
+      A([6,24],'Noc Świętojańska'); A([7,6],'Dzień Państwowości'); A([8,15],'Wniebowzięcie NMP');
+      A([11,1],'Wszystkich Świętych'); A([11,2],'Dzień Zaduszny');
+      A([12,24],'Wigilia'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'LV':
+      A([1,1],'Nowy Rok'); A(addDays(E,-2),'Wielki Piątek'); A(E,'Wielkanoc'); A(addDays(E,1),'Poniedziałek Wielkanocny');
+      A([5,1],'Święto Pracy'); A([5,4],'Dzień Przywrócenia Niepodległości');
+      A([6,23],'Wigilia Līgo'); A([6,24],'Święto Jana (Jāņi)'); A([11,18],'Proklamacja Republiki');
+      A([12,24],'Wigilia'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)'); A([12,31],'Sylwester');
+      break;
+    case 'EE':
+      A([1,1],'Nowy Rok'); A([2,24],'Dzień Niepodległości'); A(addDays(E,-2),'Wielki Piątek');
+      A(E,'Wielkanoc'); A([5,1],'Święto Wiosny / Pracy'); A(addDays(E,49),'Zesłanie Ducha Świętego');
+      A([6,23],'Dzień Zwycięstwa'); A([6,24],'Noc Świętojańska'); A([8,20],'Dzień Przywrócenia Niepodległości');
+      A([12,24],'Wigilia'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+    case 'GR':
+      A([1,1],'Nowy Rok'); A([1,6],'Objawienie Pańskie'); A(addDays(OE,-48),'Czysty Poniedziałek');
+      A([3,25],'Dzień Niepodległości Grecji'); A(addDays(OE,-2),'Wielki Piątek (prawosławny)');
+      A(OE,'Wielkanoc (prawosławna)'); A(addDays(OE,1),'Poniedziałek Wielkanocny (prawosławny)');
+      A([5,1],'Święto Pracy'); A(addDays(OE,50),'Dzień Ducha Świętego');
+      A([8,15],'Wniebowzięcie NMP'); A([10,28],'Dzień Ohi');
+      A([12,25],'Boże Narodzenie'); A([12,26],'Drugi Dzień Świąt');
+      break;
+    case 'BG':
+      A([1,1],'Nowy Rok'); A([3,3],'Dzień Wyzwolenia'); A(addDays(OE,-2),'Wielki Piątek (prawosławny)');
+      A(addDays(OE,-1),'Wielka Sobota (prawosławna)'); A(OE,'Wielkanoc (prawosławna)');
+      A(addDays(OE,1),'Poniedziałek Wielkanocny (prawosławny)'); A([5,1],'Święto Pracy');
+      A([5,6],'Dzień św. Jerzego / Armii'); A([5,24],'Dzień Piśmiennictwa Słowiańskiego');
+      A([9,6],'Dzień Zjednoczenia'); A([9,22],'Dzień Niepodległości');
+      A([12,24],'Wigilia'); A([12,25],'Boże Narodzenie (1. dzień)'); A([12,26],'Boże Narodzenie (2. dzień)');
+      break;
+  }
+  return list.sort((a,b) => a.d - b.d || (a.reg - b.reg));
+}
+
+function selectCountry(code) {
+  state.country = code;
+  state.holFilter = 0;
+  localStorage.setItem('dabu_country', code);
+  renderHolidays();
+  renderEmergency();
+}
+function renderQuickChips(elId) {
+  document.getElementById(elId).innerHTML =
+    QUICK_CODES.map(code => {
+      const c = findCountry(code);
+      return `<button class="chip ${state.country === code ? 'active-blue' : ''}" onclick="selectCountry('${code}')">${c.flag} ${c.code}</button>`;
+    }).join('') +
+    `<button class="chip" onclick="openCountryModal()" style="color:var(--cyan);">🌍 Więcej (${COUNTRIES.length})</button>`;
+}
+function openCountryModal() {
+  document.getElementById('countrySearch').value = '';
+  renderCountryModalList();
+  document.getElementById('countryModal').classList.add('show');
+}
+function closeCountryModal() { document.getElementById('countryModal').classList.remove('show'); }
+function renderCountryModalList() {
+  const q = document.getElementById('countrySearch').value.trim().toLowerCase();
+  const list = COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+  document.getElementById('countryModalList').innerHTML = list.map(c =>
+    `<div class="country-opt ${c.code === state.country ? 'sel' : ''}" onclick="selectCountry('${c.code}');closeCountryModal()">
+      <span style="font-size:18px;">${c.flag}</span>
+      <span style="flex:1;">${c.name}</span>
+      ${c.reg ? '<span style="color:var(--cyan);font-size:10.5px;font-weight:800;">+reg.</span>' : ''}
+      <span style="color:var(--muted);font-size:11.5px;font-weight:800;">${c.code}</span>
+    </div>`
+  ).join('');
+}
+
+function shiftHolidayYear(delta) {
+  const n = state.holYear + delta;
+  if (n < 2020 || n > 2050) return;
+  state.holYear = n;
+  renderHolidays();
+}
+function shiftHolidayMonth(delta) {
+  const d = new Date(state.holYear, state.holMonth + delta, 1);
+  if (d.getFullYear() < 2020 || d.getFullYear() > 2050) return;
+  state.holYear = d.getFullYear();
+  state.holMonth = d.getMonth();
+  renderHolidays();
+}
+function setHolidayView(v) {
+  state.holView = v;
+  document.getElementById('holModeCal').classList.toggle('active', v === 0);
+  document.getElementById('holModeList').classList.toggle('active', v === 1);
+  renderHolidays();
+}
+function holidayCardHtml(h) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((h.d - today) / 86400000);
+  const badge = diff === 0 ? 'DZIŚ' : (diff === 1 ? 'JUTRO' : (diff > 1 ? `za ${diff} dni` : ''));
+  const kw = getISOWeek(h.d).week;
+  const dow = DOW_FULL[(h.d.getDay() + 6) % 7];
+  return `<div class="holiday-card ${h.reg ? 'reg' : ''}">
+    <div class="hol-date">${fmtDM(h.d)}<span class="hol-kw">KW ${kw}</span></div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:13.5px;font-weight:700;">${escHtml(h.pl)}</div>
+      <div style="font-size:11.5px;color:var(--muted);">${dow}${h.loc && h.loc !== h.pl ? ' • ' + escHtml(h.loc) : ''}</div>
+      <div style="margin-top:3px;">
+        <span class="pill ${h.reg ? 'pill-reg' : 'pill-nat'}">${h.reg ? 'Regionalne' : 'Narodowe'}</span>
+        ${h.regions ? `<span style="font-size:10.5px;color:var(--text);">${escHtml(h.regions)}</span>` : ''}
+        ${badge ? `<span class="pill pill-green">${badge}</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+function renderHolidays() {
+  const c = findCountry(state.country);
+  document.getElementById('holCountryBtn').textContent = `${c.flag} ${c.name} ▾`;
+  renderQuickChips('holQuickChips');
+  document.getElementById('holYearLabel').textContent = state.holYear;
+
+  const all = getHolidaysFor(state.country, state.holYear);
+  const natCnt = all.filter(x => !x.reg).length;
+  const regCnt = all.filter(x => x.reg).length;
+  document.getElementById('holSubtitle').textContent = `${natCnt} narodowych` + (regCnt ? ` • ${regCnt} regionalnych` : '');
+
+  const tf = document.getElementById('holTypeFilters');
+  if (regCnt > 0) {
+    tf.style.display = 'flex';
+    tf.innerHTML = [
+      [0, `Wszystkie (${all.length})`, 'active-green'],
+      [1, `Narodowe (${natCnt})`, 'active-red'],
+      [2, `Regionalne (${regCnt})`, 'active-cyan']
+    ].map(([id, lbl, cls]) => `<button class="chip ${state.holFilter === id ? cls : ''}" onclick="state.holFilter=${id};renderHolidays()">${lbl}</button>`).join('');
+  } else {
+    tf.style.display = 'none';
+  }
+
+  const filtered = state.holFilter === 1 ? all.filter(x => !x.reg) : (state.holFilter === 2 ? all.filter(x => x.reg) : all);
+  const cont = document.getElementById('holContent');
+
+  if (state.holView === 1) {
+    let html = '';
+    for (let m = 0; m < 12; m++) {
+      const items = filtered.filter(x => x.d.getMonth() === m);
+      if (!items.length) continue;
+      html += `<div style="font-size:13px;font-weight:800;color:var(--cyan);margin-top:4px;">${MONTHS_PL[m]} (${items.length})</div>`;
+      html += items.map(holidayCardHtml).join('');
+    }
+    cont.innerHTML = html || '<div class="muted-lbl">Brak świąt dla wybranego filtra.</div>';
+    return;
+  }
+
+  const byDate = {};
+  filtered.forEach(h => { const k = ymd(h.d); (byDate[k] = byDate[k] || []).push(h); });
+  const first = new Date(state.holYear, state.holMonth, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const daysInM = new Date(state.holYear, state.holMonth + 1, 0).getDate();
+  const weeks = Math.ceil((offset + daysInM) / 7);
+  const todayK = ymd(new Date());
+
+  let grid = `<div class="cal-kw">KW</div>` + DOW_SHORT.map((d,i) => `<div class="cal-dow ${i>=5?'wk':''}">${d}</div>`).join('');
+  for (let w = 0; w < weeks; w++) {
+    const mon = new Date(state.holYear, state.holMonth, 1 + w*7 - offset);
+    grid += `<div class="cal-kw">${getISOWeek(mon).week}</div>`;
+    for (let dow = 0; dow < 7; dow++) {
+      const dn = w*7 + dow - offset + 1;
+      if (dn < 1 || dn > daysInM) { grid += '<div></div>'; continue; }
+      const d = new Date(state.holYear, state.holMonth, dn);
+      const k = ymd(d);
+      const hs = byDate[k] || [];
+      const hasN = hs.some(x => !x.reg), hasR = hs.some(x => x.reg);
+      const cls = ['cal-day', dow>=5?'wk':'', hasN?'nat':(hasR?'reg':''), k===todayK?'today':'', k===state.holSel?'sel':''].filter(Boolean).join(' ');
+      grid += `<div class="${cls}" onclick="state.holSel='${k}';renderHolidays()">${dn}${hasN||hasR ? `<span class="cal-dot ${hasN?'nat':'reg'}"></span>`:''}</div>`;
+    }
+  }
+  const selList = byDate[state.holSel] || [];
+  const monthList = filtered.filter(x => x.d.getMonth() === state.holMonth);
+
+  cont.innerHTML = `<div class="cal-box">
+      <div class="cal-head">
+        <button class="cal-arrow" onclick="shiftHolidayMonth(-1)">‹</button>
+        <div class="cal-month-title">${MONTHS_PL[state.holMonth]} ${state.holYear}</div>
+        <button class="cal-arrow" onclick="shiftHolidayMonth(1)">›</button>
+      </div>
+      <div class="cal-grid">${grid}</div>
+      <div style="display:flex;gap:12px;margin-top:8px;font-size:10.5px;color:var(--muted);">
+        <span><b style="color:var(--danger);">●</b> Narodowe</span>
+        <span><b style="color:var(--cyan);">●</b> Regionalne</span>
+        <span><b style="color:var(--green);">●</b> Dzisiaj</span>
+      </div>
+    </div>` +
+    (selList.length ? `<div style="font-size:12px;font-weight:800;color:var(--green);">Wybrany dzień: ${state.holSel.split('-').reverse().join('.')}</div>` + selList.map(holidayCardHtml).join('') : '') +
+    `<div class="muted-lbl">${monthList.length ? `Święta w miesiącu: ${MONTHS_PL[state.holMonth]} (${monthList.length})` : `Brak świąt ustawowych w: ${MONTHS_PL[state.holMonth]} ${state.holYear}`}</div>` +
+    monthList.map(holidayCardHtml).join('');
+}
+
+// TAB 3: POMOC 112
+function renderEmergency() {
+  const c = findCountry(state.country);
+  document.getElementById('emgCountryBtn').textContent = `${c.flag} ${c.name} ▾`;
+  renderQuickChips('emgQuickChips');
+  const [pol, amb, fire, rName, rNum, vCity, vRur, vHwy, toll, equip, eco] = EMERGENCY_MAP[state.country] || EMERGENCY_MAP.DE;
+  const telHref = (n) => 'tel:' + String(n).replace(/\s+/g, '');
+  document.getElementById('emgContent').innerHTML = `
+    <a class="emg-112" href="tel:112">
+      <div>
+        <div style="font-size:14px;font-weight:800;">🆘 Numer ratunkowy UE</div>
+        <div style="font-size:11.5px;color:#FCA5A5;">Dotknij, aby zadzwonić</div>
+      </div>
+      <div class="big">112</div>
+    </a>
+    <div class="muted-lbl">Służby lokalne (${c.flag} ${c.name})</div>
+    <div class="grid-3">
+      <a class="emg-tile" href="${telHref(pol)}" style="border-color:rgba(56,189,248,0.5);">
+        <div class="lbl">Policja</div><div class="num" style="color:var(--cyan);">${pol}</div>
+      </a>
+      <a class="emg-tile" href="${telHref(amb)}" style="border-color:rgba(239,68,68,0.5);">
+        <div class="lbl">Pogotowie</div><div class="num" style="color:var(--danger);">${amb}</div>
+      </a>
+      <a class="emg-tile" href="${telHref(fire)}" style="border-color:rgba(245,158,11,0.5);">
+        <div class="lbl">Straż</div><div class="num" style="color:var(--amber);">${fire}</div>
+      </a>
+    </div>
+    <a class="card" href="${telHref(rNum)}" style="text-decoration:none;display:flex;align-items:center;border-color:rgba(245,158,11,0.55);color:var(--text);">
+      <div style="flex:1;">
+        <div style="font-size:13.5px;font-weight:800;">🛠️ Pomoc drogowa: ${escHtml(rName)}</div>
+        <div style="font-size:11.5px;color:var(--muted);">Dotknij, aby wybrać numer</div>
+      </div>
+      <div style="font-size:13.5px;font-weight:900;color:var(--amber);">${escHtml(rNum)}</div>
+    </a>
+    <div class="muted-lbl">Prędkości (bus / auto ≤3,5 t)</div>
+    <div class="grid-3">
+      <div class="emg-tile"><div class="lbl">Miasto</div><div class="num" style="font-size:13px;">${vCity}</div></div>
+      <div class="emg-tile"><div class="lbl">Poza miastem</div><div class="num" style="font-size:13px;">${vRur}</div></div>
+      <div class="emg-tile"><div class="lbl">Autostrada</div><div class="num" style="font-size:13px;">${vHwy}</div></div>
+    </div>
+    <div class="info-card" style="border-color:rgba(56,189,248,0.4);">
+      <h4 style="color:var(--cyan);">🎫 Opłaty / winiety (≤3,5 t)</h4><p>${escHtml(toll)}</p>
+    </div>
+    <div class="info-card" style="border-color:rgba(0,230,118,0.4);">
+      <h4 style="color:var(--green);">🦺 Wyposażenie obowiązkowe</h4><p>${escHtml(equip)}</p>
+    </div>
+    <div class="info-card" style="border-color:rgba(245,158,11,0.4);">
+      <h4 style="color:var(--amber);">🌿 Strefy ekologiczne</h4><p>${escHtml(eco)}</p>
+    </div>
+    <div style="font-size:11px;color:var(--muted);">* Dane orientacyjne — zawsze stosuj się do lokalnego oznakowania drogowego.</div>`;
+}
+
+// Init
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); showToast('Drukowanie wyłączone'); }
+});
+checkIosBanner();
+renderSavedOrders();
+renderOrderForm();
+const initPin = new URLSearchParams(location.search).get('pin');
+if (initPin) { document.getElementById('pinInput').value = initPin.toUpperCase(); openPin(initPin); }
+</script>
+</body>
+</html>
