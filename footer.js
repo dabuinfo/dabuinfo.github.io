@@ -297,54 +297,6 @@
                     margin-left: 4px;
                 }
 
-                /* JEDYNA STREFA KLIENTA W STOPCE */
-                .dabu-footer-client-bar {
-                    max-width: 1200px;
-                    margin: 32px auto 0;
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    flex-wrap: wrap;
-                    gap: 14px;
-                    background: linear-gradient(90deg, #162231 0%, #111823 100%);
-                    border: 1px solid #1e3a5f;
-                    border-left: 4px solid #38bdf8;
-                    border-radius: 10px;
-                    padding: 14px 20px;
-                    box-sizing: border-box;
-                }
-                .dabu-footer-client-info {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    font-size: 0.94rem;
-                    color: #cbd5e1;
-                }
-                .dabu-footer-client-info strong {
-                    color: #f8fafc;
-                }
-                .dabu-btn-client-footer {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 8px;
-                    background: #0284c7;
-                    color: #ffffff !important;
-                    font-weight: 700;
-                    font-size: 0.88rem;
-                    padding: 10px 20px;
-                    border-radius: 6px;
-                    text-decoration: none;
-                    text-transform: uppercase;
-                    letter-spacing: 0.4px;
-                    transition: all 0.2s ease;
-                    white-space: nowrap;
-                }
-                .dabu-btn-client-footer:hover {
-                    background: #2563eb;
-                    transform: translateY(-1px);
-                    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
-                }
-
                 /* NOWOCZESNE MENU GÓRNE */
                 .dabu-top-nav {
                     position: sticky;
@@ -570,24 +522,6 @@
                         padding: 6px 10px;
                         margin-left: auto;
                     }
-                    .dabu-footer-client-bar {
-                        flex-direction: column;
-                        align-items: stretch;
-                        text-align: left;
-                        margin-top: 28px;
-                        padding: 16px;
-                        gap: 14px;
-                    }
-                    .dabu-footer-client-info {
-                        justify-content: flex-start;
-                        align-items: flex-start;
-                        line-height: 1.5;
-                    }
-                    .dabu-btn-client-footer {
-                        justify-content: center;
-                        min-height: 44px;
-                        box-sizing: border-box;
-                    }
                     .dabu-footer-bottom {
                         margin-top: 24px;
                     }
@@ -705,17 +639,6 @@
                             </li>
                         </ul>
                     </div>
-                </div>
-
-                <!-- JEDYNA BELKA STREFY KLIENTA W STOPCE -->
-                <div class="dabu-footer-client-bar">
-                    <div class="dabu-footer-client-info">
-                        <span>📂</span>
-                        <span><strong>Strefa Klienta:</strong> Posiadasz już aktywne zamówienie lub kod dostępu?</span>
-                    </div>
-                    <a href="https://dabu-info.com/raporty.html" class="dabu-btn-client-footer">
-                        🔑 Otwórz Swoje Raporty &raquo;
-                    </a>
                 </div>
 
                 <div class="dabu-footer-bottom">
