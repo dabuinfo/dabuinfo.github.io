@@ -86,10 +86,10 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
 
-        /* FORMAT PRODUKTU: TYLKO RAPORT ROCZNY */
+        /* FORMAT PRODUKTU: RAPORT LUB RAPORT + MAPA ONLINE */
         .format-selector-grid {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, 1fr);
             gap: 15px;
             margin: 15px 0 25px 0;
         }
@@ -513,9 +513,9 @@
             </a>
         </div>
 
-        <!-- 1. FORMAT PRODUKTU: TYLKO RAPORT ROCZNY -->
+        <!-- 1. FORMAT PRODUKTU: RAPORT LUB RAPORT + MAPA ONLINE -->
         <div style="font-size: 0.95rem; font-weight: bold; color: var(--accent-gold); margin-bottom: 8px;">
-            1. Forma dostępu — Raport roczny 2027:
+            1. Forma dostępu — Wybierz wariant roczny 2027:
         </div>
         <div class="format-selector-grid">
             <label class="format-card active" id="cardFormatReport">
@@ -528,6 +528,16 @@
                     Cena podstawowa: 20 zł / dzień
                 </div>
             </label>
+            <label class="format-card" id="cardFormatMap">
+                <input type="radio" name="orderProductFormat" value="Raport + Mapa Online">
+                <div class="plan-title">🗺️ Raport + Mapa Online (2 w 1)</div>
+                <div class="plan-desc" id="descFormatMap">
+                    Pełny raport roczny z podziałem na tygodnie KW oraz interaktywna mapa z przebiegiem ulic (linie) i bieżącą pozycją GPS w Dabu-Info Web App / APK.
+                </div>
+                <div class="plan-surcharge-badge" id="badgeMapPrice">
+                    💬 Do indywidualnej wyceny
+                </div>
+            </label>
         </div>
 
         <!-- 2. BANER ABONAMENTU ROCZNEGO -->
@@ -538,7 +548,7 @@
                         <span>⭐</span> Abonament Roczny 2027 — Zamówienie do Indywidualnej Wyceny
                     </div>
                     <div id="annualBannerSubtitle" style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-                        📊 Cena podstawowa: 20 zł / dzień (wyłącznie raport roczny). Pakiet roczny 2027 wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
+                        📊 Cena podstawowa: 20 zł / dzień (raport roczny). Pakiet roczny 2027 (Raport lub Raport + Mapa Online) wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
                     </div>
                 </div>
                 <div class="annual-rate-tag" id="labelPriceYear">
@@ -743,7 +753,7 @@
             labelPriceYear.textContent = `💬 Do indywidualnej wyceny`;
         }
         if (annualBannerSubtitle) {
-            annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${baseDayStr} / dzień</b> (wyłącznie raport roczny). Pakiet roczny 2027 zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
+            annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${baseDayStr} / dzień</b> (raport roczny). Pakiet roczny 2027 (<b>Raport</b> lub <b>Raport + Mapa Online</b>) zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
         }
         if (proposedRateSuffix) {
             proposedRateSuffix.textContent = `${currencySymbol} / dzień`;
@@ -870,6 +880,7 @@
         const calcTotalPrice = document.getElementById('calcTotalPrice');
         const orderLimitAlertBox = document.getElementById('orderLimitAlertBox');
         const cardFormatReport = document.getElementById('cardFormatReport');
+        const cardFormatMap = document.getElementById('cardFormatMap');
         const proposedRateInput = document.getElementById('clientProposedRateInput');
         const emailInput = document.getElementById('clientEmailInput');
         const reportLang2027Select = document.getElementById('reportLanguage2027');
@@ -1059,15 +1070,32 @@
             wczytajDniZApi(selectedYear);
         });
 
-        // Format produktu: wyłącznie Raport roczny
+        // Format produktu: Raport roczny lub Raport + Mapa Online (2 w 1)
+        function selectAnnualFormat(fmt) {
+            currentFormat = fmt;
+            const isMap = (fmt === 'Raport + Mapa Online');
+            if (cardFormatReport) {
+                cardFormatReport.classList.toggle('active', !isMap);
+                const r1 = cardFormatReport.querySelector('input');
+                if (r1) r1.checked = !isMap;
+            }
+            if (cardFormatMap) {
+                cardFormatMap.classList.toggle('active', isMap);
+                const r2 = cardFormatMap.querySelector('input');
+                if (r2) r2.checked = isMap;
+            }
+            if (calcFormatName) {
+                calcFormatName.textContent = isMap
+                    ? 'Raport + Mapa Online (2 w 1)'
+                    : 'Raport roczny cyfrowy (Tabela / XLS)';
+            }
+            updateCalculation();
+        }
         if (cardFormatReport) {
-            cardFormatReport.addEventListener('click', () => {
-                currentFormat = 'Raport';
-                cardFormatReport.classList.add('active');
-                cardFormatReport.querySelector('input').checked = true;
-                calcFormatName.textContent = 'Raport roczny cyfrowy (Tabela / XLS)';
-                updateCalculation();
-            });
+            cardFormatReport.addEventListener('click', () => selectAnnualFormat('Raport'));
+        }
+        if (cardFormatMap) {
+            cardFormatMap.addEventListener('click', () => selectAnnualFormat('Raport + Mapa Online'));
         }
 
         if (proposedRateInput) {
