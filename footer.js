@@ -461,12 +461,31 @@
 
                 .dabu-footer-bottom {
                     max-width: 1200px;
-                    margin: 20px auto 0;
+                    margin: 26px auto 0;
+                    padding-top: 16px;
+                    border-top: 1px solid #222a38;
                     text-align: center;
-                    font-size: 0.82em;
-                    color: #666;
+                    font-size: 0.84em;
+                    color: #7c8aa0;
+                }
+                .dabu-footer-bottom p {
+                    margin: 0;
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px 10px;
+                    line-height: 1.5;
+                }
+                .dabu-footer-bottom .dabu-footer-copy,
+                .dabu-footer-bottom a.dabu-footer-privacy {
+                    white-space: nowrap;
+                }
+                .dabu-footer-bottom .dabu-footer-sep {
+                    color: #475569;
                 }
                 .dabu-footer-bottom a { color: #2ecc71; text-decoration: none; font-weight: bold; }
+                .dabu-footer-bottom a:hover { text-decoration: underline; }
 
                 @media (max-width: 768px) {
                     body { background-attachment: scroll, scroll, scroll, scroll !important; }
@@ -524,6 +543,13 @@
                     }
                     .dabu-footer-bottom {
                         margin-top: 24px;
+                    }
+                    .dabu-footer-bottom p {
+                        flex-direction: column;
+                        gap: 6px;
+                    }
+                    .dabu-footer-bottom .dabu-footer-sep {
+                        display: none;
                     }
                     #vacation-bar { font-size: 13px !important; padding: 10px 14px !important; }
                 }
@@ -642,7 +668,11 @@
                 </div>
 
                 <div class="dabu-footer-bottom">
-                    <p>&copy; <span>${currentYear}</span> <a href="https://dabu-info.com/">dabu-info</a>. Wszelkie prawa zastrzeżone. &nbsp;&middot;&nbsp; <a href="https://dabu-info.com/politykaprywatnosci.html">Polityka Prywatności</a></p>
+                    <p>
+                        <span class="dabu-footer-copy">&copy; <span>${currentYear}</span> <a href="https://dabu-info.com/">dabu-info</a>. Wszelkie prawa zastrzeżone.</span>
+                        <span class="dabu-footer-sep" aria-hidden="true">&middot;</span>
+                        <a href="https://dabu-info.com/politykaprywatnosci.html" class="dabu-footer-privacy">Polityka Prywatności</a>
+                    </p>
                 </div>
             `;
             document.body.appendChild(footerElement);
