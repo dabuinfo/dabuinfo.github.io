@@ -484,11 +484,11 @@
 <div class="order-module">
     <h2>📋 Abonament Roczny - Terminarze i Rejony DE (2027)</h2>
 
-    <!-- BLOKADA PO 31 STYCZNIA 2027 Z PRZEKIEROWANIEM DO ZESTAWU TYGODNIOWEGO -->
+    <!-- BLOKADA PO 30 CZERWCA 2027 Z PRZEKIEROWANIEM DO ZESTAWU TYGODNIOWEGO -->
     <div id="salesClosedBanner">
         <h3 style="color: #e74c3c; margin: 0 0 10px 0; font-size: 1.3rem;">⚠️ Akcja sprzedażowa Abonamentów Rocznych na 2027 została zakończona</h3>
         <p style="color: #ddd; font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.5;">
-            Abonamenty roczne na rok 2027 były dostępne w przedsprzedaży do <b>31 stycznia 2027 r.</b><br>
+            Abonamenty roczne na rok 2027 były dostępne do <b>30 czerwca 2027 r.</b><br>
             Wybierz interesujące Cię tygodnie w <b>Zestawie Tygodniowym</b> – możesz wybrać dowolne terminy z całego kalendarza:
         </p>
         <a href="https://dabu-info.com/zestaw.html" target="_blank" style="display: inline-block; background: #2ecc71; color: #121212; padding: 13px 26px; border-radius: 6px; font-weight: bold; text-decoration: none; font-size: 1rem;">
@@ -697,9 +697,11 @@
         const PHONE_WA = "48600812820";
         const PHONE_SMS = "+48600812820";
         
-        // --- ZAKOŃCZENIE AKCJI SPRZEDAŻOWEJ ROCZNYCH TERMINÓW PO 31 STYCZNIA 2027 ---
-        const SALES_END_DATE = new Date('2027-02-01T00:00:00');
+        // --- ZAKOŃCZENIE AKCJI SPRZEDAŻOWEJ ROCZNYCH TERMINÓW PO 30 CZERWCA 2027 ---
+        const SALES_END_DATE = new Date('2027-07-01T00:00:00');
+        const HIDE_DAYS_START_DATE = new Date('2027-01-01T00:00:00');
         const now = new Date();
+        const hideAnnualDays = (now >= HIDE_DAYS_START_DATE);
         if (now >= SALES_END_DATE) {
             document.getElementById('salesClosedBanner').style.display = 'block';
             document.getElementById('orderMainContainer').style.display = 'none';
@@ -1018,7 +1020,9 @@
                             labelEl.classList.remove('disabled');
                             if (daysBadge) {
                                 daysBadge.className = 'region-days-badge';
-                                daysBadge.textContent = `📅 ${dni} dni zbiórek w ${rok} r.`;
+                                daysBadge.textContent = hideAnnualDays
+                                    ? '📋 Liczba dni — w wycenie'
+                                    : `📅 ${dni} dni zbiórek w ${rok} r.`;
                             }
                         } else {
                             inputEl.disabled = true;
@@ -1031,7 +1035,9 @@
                     });
 
                     if (regionsGroupDesc) {
-                        regionsGroupDesc.textContent = `Zaznacz interesujące Cię rejony poniżej — przy każdym rejonie widzisz dokładną liczbę dni zbiórek w ${rok} r. (dostępnych: ${availableCount}):`;
+                        regionsGroupDesc.textContent = hideAnnualDays
+                            ? `Zaznacz interesujące Cię rejony poniżej — dokładną liczbę dni podamy po sprawdzeniu w wycenie (dostępnych: ${availableCount}):`
+                            : `Zaznacz interesujące Cię rejony poniżej — przy każdym rejonie widzisz dokładną liczbę dni zbiórek w ${rok} r. (dostępnych: ${availableCount}):`;
                     }
 
                     updateCalculation();
@@ -1089,7 +1095,9 @@
             selectedRegions.forEach(regName => {
                 const dni = getDaysForRegion(regName);
                 sumaDniWszystkichRejonow += dni;
-                breakdownParts.push(`<span class="notranslate" translate="no">${regName}</span> (<b>${dni} dni</b>)`);
+                breakdownParts.push(hideAnnualDays
+                    ? `<span class="notranslate" translate="no">${regName}</span>`
+                    : `<span class="notranslate" translate="no">${regName}</span> (<b>${dni} dni</b>)`);
             });
 
             calculatedDays = sumaDniWszystkichRejonow;
@@ -1100,11 +1108,15 @@
             }
 
             if (calcTotalDays) {
-                calcTotalDays.textContent = `${sumaDniWszystkichRejonow} dni`;
+                calcTotalDays.textContent = hideAnnualDays
+                    ? 'podamy po sprawdzeniu w wycenie'
+                    : `${sumaDniWszystkichRejonow} dni`;
             }
 
             if (selectedRegionsBreakdown) {
-                selectedRegionsBreakdown.innerHTML = `📋 <b>Wybrane rejony i dni:</b> ${breakdownParts.join(', ')}`;
+                selectedRegionsBreakdown.innerHTML = hideAnnualDays
+                    ? `📋 <b>Wybrane rejony:</b> ${breakdownParts.join(', ')}`
+                    : `📋 <b>Wybrane rejony i dni:</b> ${breakdownParts.join(', ')}`;
                 selectedRegionsBreakdown.style.display = 'block';
             }
 
@@ -1123,9 +1135,13 @@
 
             submitBtn.disabled = false;
             if (currentStep === 'need_pin') {
-                submitBtn.textContent = `📩 1. Pobierz kod PIN na e-mail (${count} rej., ${sumaDniWszystkichRejonow} dni — do wyceny)`;
+                submitBtn.textContent = hideAnnualDays
+                    ? `📩 1. Pobierz kod PIN na e-mail (${count} rej. — do wyceny)`
+                    : `📩 1. Pobierz kod PIN na e-mail (${count} rej., ${sumaDniWszystkichRejonow} dni — do wyceny)`;
             } else {
-                submitBtn.textContent = `✉️ 2. Potwierdź PIN i wyślij do wyceny (${count} rej., ${sumaDniWszystkichRejonow} dni)`;
+                submitBtn.textContent = hideAnnualDays
+                    ? `✉️ 2. Potwierdź PIN i wyślij do wyceny (${count} rej.)`
+                    : `✉️ 2. Potwierdź PIN i wyślij do wyceny (${count} rej., ${sumaDniWszystkichRejonow} dni)`;
             }
 
             if (scrappersFilter && scrappersNote) {

@@ -2435,6 +2435,10 @@
             var annual2027DaysMap = {};
             var isAnnual2027Loaded = false;
             var isAnnual2027Loading = true;
+            var ANNUAL_2027_HIDE_DAYS_DATE = new Date("2027-01-01T00:00:00");
+            function shouldHideAnnual2027Days() {
+                return (new Date()) >= ANNUAL_2027_HIDE_DAYS_DATE;
+            }
             var ANNUAL_2027_ALIASES = {
                 "bitburg-prüm": "eifelkreis bitburg-prüm",
                 "rendsburg-eckenförde": "rendsburg-eckernförde"
@@ -3451,14 +3455,17 @@
                     }
                     var annualSummary = getAnnual2027Summary(availableList);
                     corridorSummaryEl.className = "qo-corridor-summary is-single";
+                    var hideDaysNow = shouldHideAnnual2027Days();
                     var annualTitle = "📆 Wybrane rejony roczne 2027 (" + selectedRegions.size + " rej.";
-                    if (annualSummary.totalAnnualDays > 0) {
+                    if (!hideDaysNow && annualSummary.totalAnnualDays > 0) {
                         annualTitle += ", łącznie <strong>" + annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + "</strong> w 2027 r.";
+                    } else if (hideDaysNow) {
+                        annualTitle += " • liczba dni po sprawdzeniu w wycenie";
                     }
                     annualTitle += ")";
                     var annualListHtml = annualSummary.perRegionDays.map(function(item) {
                         var nHtml = wrapNoTranslateName(item.name);
-                        return item.days > 0 ? (nHtml + " (<strong>" + item.days + " " + formatDayWord(item.days) + "</strong>)") : nHtml;
+                        return (!hideDaysNow && item.days > 0) ? (nHtml + " (<strong>" + item.days + " " + formatDayWord(item.days) + "</strong>)") : nHtml;
                     }).join(", ");
                     corridorSummaryEl.innerHTML =
                         '<div class="qo-corridor-title">' + annualTitle + "</div>" +
@@ -4538,7 +4545,7 @@
                     btn.appendChild(mainWrap);
 
                     var displayDaysCount = (selectedService === "rok2027")
-                        ? (item.annualDays || 0)
+                        ? (shouldHideAnnual2027Days() ? 0 : (item.annualDays || 0))
                         : (item.dates ? item.dates.size : 0);
                     if (displayDaysCount > 0) {
                         var daysSpan = document.createElement("span");
@@ -4575,7 +4582,7 @@
                 if (selectedService === "rok2027") {
                     var annualSummary = getAnnual2027Summary(availableList);
                     var mainAnnual = "📆 Pakiet roczny 2027";
-                    if (annualSummary.totalAnnualDays > 0) {
+                    if (!shouldHideAnnual2027Days() && annualSummary.totalAnnualDays > 0) {
                         mainAnnual += " (" + annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + " łącznie)";
                     }
                     mainAnnual += " — indywidualna wycena";
@@ -5096,9 +5103,11 @@
                 }
                 if (step2PricePreviewEl) {
                     if (isAnnual) {
-                        step2PricePreviewEl.textContent = est.annualSummary && est.annualSummary.totalAnnualDays > 0
-                            ? ("📆 Wybrano " + est.annualSummary.totalAnnualDays + " " + formatDayWord(est.annualSummary.totalAnnualDays) + " w 2027 r. (indywidualna wycena)")
-                            : "📆 Pakiet roczny 2027 — indywidualna wycena";
+                        step2PricePreviewEl.textContent = shouldHideAnnual2027Days()
+                            ? "📆 Pakiet roczny 2027 — liczba dni i cena w wycenie"
+                            : (est.annualSummary && est.annualSummary.totalAnnualDays > 0
+                                ? ("📆 Wybrano " + est.annualSummary.totalAnnualDays + " " + formatDayWord(est.annualSummary.totalAnnualDays) + " w 2027 r. (indywidualna wycena)")
+                                : "📆 Pakiet roczny 2027 — indywidualna wycena");
                     } else if (useQuoteUi) {
                         step2PricePreviewEl.textContent = isOver10Days
                             ? ("💬 Do indywidualnej wyceny (powyżej " + qoMaxDays + " dni) — wycenę prześlemy po otrzymaniu zgłoszenia")
