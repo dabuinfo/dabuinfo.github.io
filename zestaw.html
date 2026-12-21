@@ -3367,6 +3367,16 @@
                 paymentMethod: selectedPaymentMethod ? selectedPaymentMethod.value : "Nie wybrano",
                 reportTheme: selectedThemeVal,
                 reportLanguage: reportLangLabel,
+                clientUiLang: (function() {
+                    var list = (Array.isArray(navigator.languages) && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+                    for (var i = 0; i < list.length; i++) {
+                        var c = String(list[i] || "").toLowerCase().slice(0, 2);
+                        if (["pl","de","sk","cs","hu","ro","bs","uk","bg","en"].indexOf(c) !== -1) return c;
+                        if (c === "hr" || c === "sr") return "bs";
+                        if (c === "ru" || c === "be") return "uk";
+                    }
+                    return "en";
+                })(),
                 mapAddon: (selectedThemeVal === 'Raport i Mapa'),
                 paypalFee: (window.aktualnaProwizjaPayPal || 0),
                 regions: Array.from(wR).map(cb => cb.value.trim()),
