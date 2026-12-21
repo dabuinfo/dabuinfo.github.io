@@ -566,6 +566,7 @@
             const navItems = [
                 { href: 'https://dabu-info.com/', label: '🏠 Strona Główna', match: () => isHome },
                 { href: 'https://dabu-info.com/mapa.html', label: '🗺️ Mapa Wystawek', match: () => rawPath.includes('mapa.html') },
+                { href: 'https://dabu-info.com/app/', label: '📱 Aplikacja Web', match: () => rawPath.includes('/app') },
                 { href: 'https://dabu-info.com/data.html', label: '🗄️ Bazy Danych', match: () => rawPath.includes('data.html') },
                 { href: 'https://dabu-info.com/gieldy.html', label: '🏪 Adresy Giełd', match: () => rawPath.includes('gieldy.html') },
                 { href: 'https://dabu-info.com/kontakt.html', label: '✉️ Kontakt', match: () => rawPath.includes('kontakt.html') }
