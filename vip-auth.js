@@ -14,7 +14,7 @@
   "use strict";
 
   var CONFIG = {
-    GOOGLE_CLIENT_ID: "TU_WKLEJ_CLIENT_ID.apps.googleusercontent.com",
+    GOOGLE_CLIENT_ID: "562287858328-m7cjokacj46748v061iq13eblhlbcejf.apps.googleusercontent.com",
     ORDERS_GAS_URL: "https://script.google.com/macros/s/AKfycbzPgIdADbokUR4ww2B6AytMt4B3JNQgmxamU5-VW5asuDk8TDMDWV5yzIT34XemPKf0HA/exec",
     PIN_GAS_URL: "https://script.google.com/macros/s/AKfycbxMppkJLz3yBZyquq-GDNjqBOz4JNw0g5VroIQEg61PdUqGpv8KjbqS31XljwNpx00S/exec",
     STORAGE_KEY: "dabu_vip_session_v1"
