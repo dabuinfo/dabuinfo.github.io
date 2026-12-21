@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dabu-info-klient-pwa-v13';
+const CACHE_NAME = 'dabu-info-klient-pwa-v14';
 const CORE_ASSETS = [
   './',
   './index.html',
