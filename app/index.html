@@ -166,11 +166,15 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
     #orderViewer.show { display: flex; }
+    .viewer-header {
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
     .viewer-bar {
       display: flex; align-items: center; gap: 8px;
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 8px 10px; flex-shrink: 0;
     }
+    .viewer-title-wrap { flex: 1; min-width: 0; }
     .viewer-tabs {
       display: none; gap: 8px; padding: 8px 12px;
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -183,6 +187,29 @@
       background: var(--card); color: var(--text);
     }
     .viewer-tab.active { background: var(--primary); color: #fff; }
+    @media (min-width: 900px) {
+      .viewer-header {
+        flex-direction: row; align-items: center; gap: 10px;
+        background: var(--surface); border-bottom: 1px solid var(--border);
+        padding: 6px 12px;
+      }
+      .viewer-bar { display: contents; }
+      .viewer-back-btn { order: 0; padding: 4px 8px; font-size: 24px; line-height: 1; }
+      .viewer-tabs {
+        order: 1; padding: 0; border: none; background: transparent;
+        gap: 6px;
+      }
+      .viewer-tab {
+        flex: 0 0 auto; padding: 7px 16px; font-size: 13.5px;
+        border-radius: 8px; white-space: nowrap;
+      }
+      .viewer-title-wrap {
+        order: 2; text-align: right; padding-right: 4px;
+      }
+      #viewerTitle { font-size: 13.5px !important; }
+      #viewerSub { font-size: 11px !important; display: none; }
+      .viewer-reload-btn { order: 3; padding: 4px 8px; font-size: 18px; }
+    }
     #viewerFrame {
       flex: 1; width: 100%; border: none; background: #fff;
     }
@@ -445,17 +472,19 @@
 
 <!-- FULLSCREEN ORDER VIEWER -->
 <div id="orderViewer">
-  <div class="viewer-bar">
-    <button class="icon-btn" onclick="closeViewer()" style="font-size:28px;color:var(--text);" aria-label="Wróć">‹</button>
-    <div style="flex:1;min-width:0;">
-      <div id="viewerTitle" style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-      <div id="viewerSub" style="font-size:13px;color:var(--cyan);"></div>
+  <div class="viewer-header">
+    <div class="viewer-bar">
+      <button class="icon-btn viewer-back-btn" onclick="closeViewer()" style="font-size:28px;color:var(--text);" aria-label="Wróć">‹</button>
+      <div class="viewer-title-wrap">
+        <div id="viewerTitle" style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="viewerSub" style="font-size:13px;color:var(--cyan);"></div>
+      </div>
+      <button class="icon-btn viewer-reload-btn" onclick="reloadActivePin()" title="Odśwież" style="color:var(--text);">↻</button>
     </div>
-    <button class="icon-btn" onclick="reloadActivePin()" title="Odśwież" style="color:var(--text);">↻</button>
-  </div>
-  <div id="viewerBundleTabs" class="viewer-tabs">
-    <button id="vTabReport" class="viewer-tab active" onclick="switchBundleTab(0)">🧾 Raport (lista ulic)</button>
-    <button id="vTabMap" class="viewer-tab" onclick="switchBundleTab(1)">🗺️ Mapa (linie / GPS)</button>
+    <div id="viewerBundleTabs" class="viewer-tabs">
+      <button id="vTabReport" class="viewer-tab active" onclick="switchBundleTab(0)">🧾 Raport (lista ulic)</button>
+      <button id="vTabMap" class="viewer-tab" onclick="switchBundleTab(1)">🗺️ Mapa (linie / GPS)</button>
+    </div>
   </div>
   <iframe id="viewerFrame" allow="geolocation *; fullscreen" allowfullscreen></iframe>
 </div>
