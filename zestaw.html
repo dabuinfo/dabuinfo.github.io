@@ -1059,8 +1059,11 @@
 
                 </div>
 
+                <!-- LOGOWANIE GOOGLE VIP -->
+                <div id="zestawVipAuthWidget" style="margin-bottom: 14px;"></div>
+
                 <!-- STREFA STAŁEGO KLIENTA / KOD RABATOWY -->
-                <div id="regularCustomerBox" style="display: none !important; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 14px;">
+                <div id="regularCustomerBox" style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 14px;">
                     <label class="region-label" style="min-height: auto; padding: 0; cursor: pointer;">
                         <div class="region-left-side">
                             <input type="checkbox" id="regularCustomerOption" style="accent-color: var(--primary-accent); width: 18px; height: 18px;" />
@@ -3348,11 +3351,14 @@
                 btnSubmit.disabled = true;
             }
 
+            var vipSessionNow = window.DabuVipAuth ? window.DabuVipAuth.getSession() : null;
             var orderPayload = {
                 akcja: 'zapisz_zamowienie',
                 orderId: nr,
                 clientId: phoneVal || "Brak",
                 clientEmail: emailVal || "",
+                googleIdToken: (vipSessionNow && vipSessionNow.idToken) ? vipSessionNow.idToken : "",
+                origBasePrice: isQuoteSubmitPl ? "" : Math.round(((calc.totalPrice || 0) + (calc.loyaltyDeduction || 0)) * 100) / 100,
                 channel: selectedOrderChannel,
                 totalPrice: isQuoteSubmitPl ? "Do wyceny" : calc.totalPrice,
                 finalPrice: isQuoteSubmitPl ? "Do wyceny" : calc.finalPrice,
@@ -3365,7 +3371,7 @@
                 paypalFee: (window.aktualnaProwizjaPayPal || 0),
                 regions: Array.from(wR).map(cb => cb.value.trim()),
                 weeks: Array.from(wT).map(cb => cb.value.trim()),
-                isRegularCustomer: isRegular || false,
+                isRegularCustomer: Boolean(isRegular || (activeLoyaltyDiscount && activeLoyaltyDiscount._fromGoogle)),
                 loyaltyClientId: activeLoyaltyDiscount ? activeLoyaltyDiscount.clientId : (regularProof || ""),
                 deliveryMethod: dostawaTekst,
                 carrier: isShippingChecked ? selectedCarrier : "",
@@ -3447,6 +3453,50 @@
     })();
 </script>
 
+<script src="vip-auth.js"></script>
+<script>
+    (function() {
+        if (!window.DabuVipAuth) return;
+        function syncVipToZestaw(session, discount) {
+            var emailEl = document.getElementById('mainClientEmailInput');
+            if (session && session.email && emailEl) {
+                if (!emailEl.value.trim() || emailEl.dataset.vipAutofill === '1') {
+                    emailEl.value = session.email;
+                    emailEl.dataset.vipAutofill = '1';
+                }
+            } else if (!session && emailEl && emailEl.dataset.vipAutofill === '1') {
+                emailEl.value = '';
+                delete emailEl.dataset.vipAutofill;
+            }
+            if (discount) {
+                activeLoyaltyDiscount = {
+                    type: discount.type,
+                    value: discount.value,
+                    clientName: discount.clientName || '',
+                    clientId: discount.clientId || ''
+                };
+            } else if (activeLoyaltyDiscount && activeLoyaltyDiscount._fromGoogle) {
+                activeLoyaltyDiscount = null;
+            }
+            if (activeLoyaltyDiscount && discount) activeLoyaltyDiscount._fromGoogle = true;
+            if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
+        }
+        window.addEventListener('DOMContentLoaded', function() {
+            window.DabuVipAuth.mountWidget('zestawVipAuthWidget', {
+                compact: true,
+                title: 'Stały klient VIP? Zaloguj się przez Google',
+                subtitle: 'Rabat VIP włączy się automatycznie bez wpisywania kodu.'
+            });
+            window.DabuVipAuth.onChange(syncVipToZestaw);
+            var s = window.DabuVipAuth.getSession();
+            if (s) syncVipToZestaw(s, window.DabuVipAuth.getDiscount());
+            var emailEl = document.getElementById('mainClientEmailInput');
+            if (emailEl) {
+                emailEl.addEventListener('input', function() { delete emailEl.dataset.vipAutofill; });
+            }
+        });
+    })();
+</script>
 <script>
     const script = document.createElement('script');
     script.src = 'footer.js?t=' + Date.now();

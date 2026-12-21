@@ -356,6 +356,9 @@
         <button class="banner-close" onclick="dismissIosBanner()" aria-label="Zamknij">×</button>
       </div>
 
+      <div id="vipAuthWidget" style="margin-bottom:12px;"></div>
+      <div id="myAssignedOrdersSection"></div>
+
       <div class="card">
         <div style="font-size:18px;font-weight:800;margin-bottom:5px;">🔒 Dostęp do zamówienia</div>
         <div style="font-size:14.5px;color:var(--muted);margin-bottom:14px;line-height:1.45;">
@@ -471,6 +474,7 @@
 
 <div id="toast" class="toast"></div>
 
+<script src="../vip-auth.js"></script>
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxMppkJLz3yBZyquq-GDNjqBOz4JNw0g5VroIQEg61PdUqGpv8KjbqS31XljwNpx00S/exec";
 const DEFAULT_OFFLINE_TTL = 24 * 60 * 60 * 1000;
@@ -1364,6 +1368,41 @@ function renderEmergency() {
     <div style="font-size:12.5px;color:var(--muted);line-height:1.4;">* Dane orientacyjne — zawsze stosuj się do lokalnego oznakowania drogowego.</div>`;
 }
 
+async function loadMyAssignedOrders(session) {
+  const wrap = document.getElementById('myAssignedOrdersSection');
+  if (!wrap) return;
+  if (!session || !window.DabuVipAuth) {
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = '<div style="font-size:13.5px;color:var(--muted);margin-bottom:10px;padding:0 4px;">Sprawdzam przypisane zamówienia dla ' + escHtml(session.email) + '...</div>';
+  const res = await window.DabuVipAuth.fetchMyOrders();
+  if (!res || !res.ok) {
+    wrap.innerHTML = '';
+    return;
+  }
+  const orders = Array.isArray(res.orders) ? res.orders : [];
+  if (!orders.length) {
+    wrap.innerHTML = '<div class="card" style="padding:12px 14px;border-color:rgba(56,189,248,0.28);margin-bottom:12px;"><div style="font-size:13.5px;color:var(--muted);">Brak aktywnych zamówień przypisanych do tego adresu Gmail. Nadal możesz otworzyć dowolne zamówienie kodem PIN poniżej.</div></div>';
+    return;
+  }
+  wrap.innerHTML = '<div style="font-size:15.5px;font-weight:800;margin-bottom:8px;">⭐ Moje aktywne zamówienia (' + orders.length + ')</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">' +
+    orders.map(o => {
+      const safePin = String(o.pin || '').replace(/'/g, '');
+      const title = o.note || o.pin || 'Zamówienie';
+      const exp = o.expiresAt ? ('Ważne do: ' + o.expiresAt) : (o.validity || 'Aktywne');
+      return `<div class="order-item" style="border-color:rgba(0,230,118,0.45);" onclick="openPin('${safePin}')">
+        <div class="order-icon" style="background:rgba(0,230,118,0.16);color:var(--green);">⭐</div>
+        <div class="order-main">
+          <div class="order-name">${escHtml(title)}</div>
+          <div class="order-meta">${escHtml(exp)}</div>
+        </div>
+        <div style="color:var(--green);font-weight:800;font-size:14px;">Otwórz ›</div>
+      </div>`;
+    }).join('') + '</div>';
+}
+
 // Init
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
@@ -1373,6 +1412,16 @@ document.addEventListener('keydown', (e) => {
 });
 checkIosBanner();
 renderSavedOrders();
+if (window.DabuVipAuth) {
+  window.DabuVipAuth.mountWidget('vipAuthWidget', {
+    compact: false,
+    title: 'Konto Google (Rabat VIP)',
+    subtitle: 'Zaloguj się przez Google, aby aktywować swój rabat i zobaczyć przypisane zamówienia bez wpisywania PIN-u.'
+  });
+  window.DabuVipAuth.onChange((session) => loadMyAssignedOrders(session));
+  const initVip = window.DabuVipAuth.getSession();
+  if (initVip) loadMyAssignedOrders(initVip);
+}
 const initPin = new URLSearchParams(location.search).get('pin');
 if (initPin) { document.getElementById('pinInput').value = initPin.toUpperCase(); openPin(initPin); }
 </script>

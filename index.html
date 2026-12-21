@@ -2177,6 +2177,8 @@
                         </div>
                     </div>
 
+                    <div id="qoVipAuthWidget" style="margin-bottom: 12px;"></div>
+
                     <div class="qo-price-box" id="qoPriceBox">
                         <div class="qo-price-main" id="qoPriceMain">💬 Do indywidualnej wyceny</div>
                         <div class="qo-price-sub" id="qoPriceSub">Cena podstawowa: od 40 zł / dzień • Wycenę całego zamówienia prześlemy po otrzymaniu zgłoszenia.</div>
@@ -2309,6 +2311,7 @@
     </script>
 
     <script src="region-coords.js"></script>
+    <script src="vip-auth.js"></script>
     <!-- LOGIKA SZYBKIEGO FORMULARZA ZAMÓWIENIA -->
     <script>
         (function() {
@@ -2485,16 +2488,38 @@
             }
 
             function computePaymentTotals(basePln, baseEur) {
+                var origBasePln = basePln;
+                var origBaseEur = baseEur;
+                var vipDiscount = null;
+                var vipDeductionPln = 0;
+                var vipDeductionEur = 0;
+                if (window.DabuVipAuth && selectedService !== "rok2027") {
+                    var resPln = window.DabuVipAuth.applyDiscount(basePln);
+                    var resEur = window.DabuVipAuth.applyDiscount(baseEur);
+                    if (resPln.discount) {
+                        vipDiscount = resPln.discount;
+                        basePln = resPln.amount;
+                        vipDeductionPln = resPln.deduction;
+                        baseEur = resEur.amount;
+                        vipDeductionEur = resEur.deduction;
+                    }
+                }
                 var isPaypal = (selectedPaymentType === "paypal");
                 var feePln = (isPaypal && basePln > 0) ? Math.round(((basePln * 0.034) + 1.35) * 100) / 100 : 0;
                 var feeEur = (isPaypal && baseEur > 0) ? Math.round(((baseEur * 0.034) + 0.35) * 100) / 100 : 0;
                 var finalPln = Math.round((basePln + feePln) * 100) / 100;
                 var finalEur = Math.round((baseEur + feeEur) * 100) / 100;
                 var baseVal = qoIsPolish ? basePln : baseEur;
+                var origBaseVal = qoIsPolish ? origBasePln : origBaseEur;
+                var vipDeductionVal = qoIsPolish ? vipDeductionPln : vipDeductionEur;
                 var feeVal = qoIsPolish ? feePln : feeEur;
                 var finalVal = qoIsPolish ? finalPln : finalEur;
                 return {
                     isPaypal: isPaypal,
+                    origBaseVal: origBaseVal,
+                    vipDiscount: vipDiscount,
+                    vipDeductionVal: vipDeductionVal,
+                    vipDeductionText: vipDeductionVal > 0 ? formatQoAmount(vipDeductionVal, true) : "",
                     basePln: basePln,
                     baseEur: baseEur,
                     feePln: feePln,
@@ -2511,10 +2536,17 @@
             }
 
             function getPaymentNoteSuffix(pay) {
-                if (pay && pay.isPaypal && pay.feeVal > 0) {
-                    return "zamówienie: " + pay.baseText + " + prowizja PayPal: " + pay.feeText + " • Płatność: PayPal";
+                var vipPart = "";
+                if (pay && pay.vipDiscount && pay.vipDeductionVal > 0) {
+                    var vipLbl = pay.vipDiscount.type === "KWOTA"
+                        ? ("-" + pay.vipDiscount.value + " " + qoCurrencySymbol)
+                        : ("-" + pay.vipDiscount.value + "%");
+                    vipPart = "<strong style=\"color:#00e676;\">Rabat VIP (" + vipLbl + "): -" + pay.vipDeductionText + "</strong> • ";
                 }
-                return "Płatność: " + getShortPaymentLabel();
+                if (pay && pay.isPaypal && pay.feeVal > 0) {
+                    return vipPart + "zamówienie: " + pay.baseText + " + prowizja PayPal: " + pay.feeText + " • Płatność: PayPal";
+                }
+                return vipPart + "Płatność: " + getShortPaymentLabel();
             }
 
             function isMapFormatActive() {
@@ -5612,6 +5644,11 @@
                     }
                     msgLines.push("Forma płatności: " + selectedPaymentMethod);
                 }
+                var vipSessionNow = window.DabuVipAuth ? window.DabuVipAuth.getSession() : null;
+                var vipDiscountNow = (selectedService !== "rok2027" && window.DabuVipAuth) ? window.DabuVipAuth.getDiscount() : null;
+                if (vipDiscountNow && selectedService !== "rok2027" && !isQuoteOrder) {
+                    msgLines.push("Rabat stałego klienta VIP (" + vipDiscountNow.clientId + "): " + window.DabuVipAuth.formatDiscountLabel(vipDiscountNow));
+                }
                 if (contactVal) {
                     msgLines.push("Telefon: " + contactVal);
                 }
@@ -5665,9 +5702,14 @@
                     paypalFee: paypalFeeValue,
                     regions: payloadRegions,
                     weeks: (selectedService === "rok2027") ? ["Pakiet roczny 2027"] : activeWeeks.map(function(w) { return w.fullLabel; }),
-                    isRegularCustomer: false,
-                    loyaltyClientId: "",
+                    isRegularCustomer: Boolean(vipDiscountNow),
+                    loyaltyClientId: vipDiscountNow ? vipDiscountNow.clientId : "",
+                    googleIdToken: (vipSessionNow && vipSessionNow.idToken) ? vipSessionNow.idToken : "",
+                    origBasePrice: (selectedService === "rok2027" || isQuotePayload) ? "" : (est.isExact ? est.origBaseVal : ""),
+                    vipDiscountType: vipDiscountNow ? vipDiscountNow.type : "",
+                    vipDiscountValue: vipDiscountNow ? vipDiscountNow.value : 0,
                     rawSummary: "Szybkie zamówienie ze strony głównej (" + channel.toUpperCase() + ") | " + serviceName +
+                        (vipDiscountNow ? (" | Rabat VIP: " + vipDiscountNow.clientId + " (" + window.DabuVipAuth.formatDiscountLabel(vipDiscountNow) + ")") : "") +
                         ((selectedService === "wystawki" || selectedService === "oba") ? (" | Wariant: " + getSelectedFormatLabel()) : "") +
                         " | Język zestawienia: " + reportLangLabel +
                         (needsRegions ? (" | Rejony: " + (annualRegionsWithDaysText || regionsText)) : "") +
@@ -5903,6 +5945,35 @@
                             refreshRegionSelectionUI();
                         }
                     });
+            }
+
+            if (window.DabuVipAuth) {
+                function syncVipToQuickOrder(session) {
+                    if (session && session.email && contactEmailInput) {
+                        var curVal = (contactEmailInput.value || "").trim();
+                        if (!curVal || contactEmailInput.dataset.vipAutofill === "1") {
+                            contactEmailInput.value = session.email;
+                            contactEmailInput.dataset.vipAutofill = "1";
+                        }
+                    } else if (!session && contactEmailInput && contactEmailInput.dataset.vipAutofill === "1") {
+                        contactEmailInput.value = "";
+                        delete contactEmailInput.dataset.vipAutofill;
+                    }
+                    updateServiceVisibilityAndPrice();
+                }
+                window.DabuVipAuth.mountWidget("qoVipAuthWidget", {
+                    compact: true,
+                    title: "Stały klient VIP? Zaloguj się przez Google",
+                    subtitle: "Twój rabat naliczy się automatycznie w cenie poniżej i połączy z aplikacją."
+                });
+                window.DabuVipAuth.onChange(syncVipToQuickOrder);
+                var initVipSession = window.DabuVipAuth.getSession();
+                if (initVipSession) syncVipToQuickOrder(initVipSession);
+                if (contactEmailInput) {
+                    contactEmailInput.addEventListener("input", function() {
+                        delete contactEmailInput.dataset.vipAutofill;
+                    });
+                }
             }
 
             renderWeekButtons();
