@@ -370,6 +370,11 @@
       font-size: 13.5px; font-weight: 800; padding: 7px 13px; border-radius: 8px; cursor: pointer;
     }
     .seg button.active { background: var(--green); color: #06131E; }
+    .lang-select {
+      background: var(--card); color: var(--text); border: 1px solid rgba(56,189,248,0.5);
+      border-radius: 9px; padding: 6px 8px; font-size: 13px; font-weight: 800;
+      outline: none; cursor: pointer; flex-shrink: 0;
+    }
     .country-btn {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--card); border: 1px solid rgba(56,189,248,0.6);
@@ -414,15 +419,27 @@
     <div class="top-header">
       <div class="top-row">
         <img src="apple-touch-icon.png" alt="Dabu-Info" width="40" height="40" style="border-radius:10px;">
-        <div>
-          <div class="top-title">Dabu-Info Klient</div>
-          <div class="top-sub">Otwieraj zamówienia po kodzie PIN • offline po zapisaniu</div>
+        <div style="flex:1;min-width:0;">
+          <div class="top-title" id="tAppTitle">Dabu-Info Klient</div>
+          <div class="top-sub" id="tAppSub">Otwieraj zamówienia po kodzie PIN • offline po zapisaniu</div>
         </div>
+        <select id="langSwitcher" class="lang-select" aria-label="Language" onchange="setAppLang(this.value)">
+          <option value="pl">🇵🇱 PL</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="de">🇩🇪 DE</option>
+          <option value="sk">🇸🇰 SK</option>
+          <option value="cs">🇨🇿 CS</option>
+          <option value="hu">🇭🇺 HU</option>
+          <option value="ro">🇷🇴 RO</option>
+          <option value="bs">🇧🇦 BS</option>
+          <option value="uk">🇺🇦 UK</option>
+          <option value="bg">🇧🇬 BG</option>
+        </select>
       </div>
     </div>
     <div class="content-scroll">
       <div id="iosInstallBanner" class="install-banner">
-        <div style="flex:1;">
+        <div style="flex:1;" id="tIosBanner">
           <strong>📲 Zainstaluj na iPhone / iPad:</strong><br>
           W Safari kliknij ikonę <strong>Udostępnij</strong> (kwadrat ze strzałką w górę), a potem <strong>„Dodaj do ekranu początkowego”</strong>. Aplikacja dostanie ikonę DABU-INFO i zadziała także offline.
         </div>
@@ -433,8 +450,8 @@
       <div id="myAssignedOrdersSection"></div>
 
       <div class="card">
-        <div style="font-size:18px;font-weight:800;margin-bottom:5px;">🔒 Dostęp do zamówienia</div>
-        <div style="font-size:14.5px;color:var(--muted);margin-bottom:14px;line-height:1.45;">
+        <div id="tPinTitle" style="font-size:18px;font-weight:800;margin-bottom:5px;">🔒 Dostęp do zamówienia</div>
+        <div id="tPinDesc" style="font-size:14.5px;color:var(--muted);margin-bottom:14px;line-height:1.45;">
           Wpisz kod PIN otrzymany po opłaceniu zamówienia. Otwarte zamówienia zapisują się lokalnie w telefonie także na wypadek braku zasięgu.
         </div>
         <input id="pinInput" class="input pin-input" type="text" placeholder="NP. ABCD-1234" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
@@ -447,10 +464,10 @@
       <div class="card" style="border-color:rgba(0,230,118,0.45);cursor:pointer;" onclick="window.open('https://dabu-info.com/','_blank','noopener')">
         <div style="display:flex;align-items:center;gap:10px;">
           <div style="flex:1;">
-            <div style="font-size:16px;font-weight:800;">Potrzebujesz kolejnego zamówienia?</div>
-            <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Zamów wystawki, mapę lub bazę serwisów na stronie głównej dabu-info.com</div>
+            <div id="tCtaTitle" style="font-size:16px;font-weight:800;">Potrzebujesz kolejnego zamówienia?</div>
+            <div id="tCtaSub" style="font-size:13.5px;color:var(--muted);margin-top:2px;">Zamów wystawki, mapę lub bazę serwisów na stronie głównej dabu-info.com</div>
           </div>
-          <div style="color:var(--green);font-weight:900;font-size:15px;white-space:nowrap;">Otwórz ›</div>
+          <div id="tCtaOpen" style="color:var(--green);font-weight:900;font-size:15px;white-space:nowrap;">Otwórz ›</div>
         </div>
       </div>
     </div>
@@ -461,7 +478,7 @@
     <div class="top-header" style="display:flex;flex-direction:column;gap:8px;">
       <div class="top-row">
         <div style="flex:1;">
-          <div class="top-title">Święta w Europie</div>
+          <div class="top-title" id="tHolTitle">Święta w Europie</div>
           <div id="holSubtitle" class="top-sub"></div>
         </div>
         <button class="country-btn" onclick="openCountryModal()" id="holCountryBtn"></button>
@@ -489,8 +506,8 @@
     <div class="top-header" style="display:flex;flex-direction:column;gap:8px;">
       <div class="top-row">
         <div style="flex:1;">
-          <div class="top-title">Numery alarmowe i trasa</div>
-          <div class="top-sub" style="color:var(--green);font-weight:700;">Busy do 3,5 t • działa 100% offline</div>
+          <div class="top-title" id="tEmgTitle">Numery alarmowe i trasa</div>
+          <div id="tEmgSub" class="top-sub" style="color:var(--green);font-weight:700;">Busy do 3,5 t • działa 100% offline</div>
         </div>
         <button class="country-btn" onclick="openCountryModal()" id="emgCountryBtn"></button>
       </div>
@@ -503,15 +520,15 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="orders" onclick="switchTab('orders')">
       <svg viewBox="0 0 24 24"><path d="M19,3h-4.18C14.4,1.84 13.3,1 12,1c-1.3,0 -2.4,0.84 -2.82,2H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM12,3c0.55,0 1,0.45 1,1s-0.45,1 -1,1 -1,-0.45 -1,-1 0.45,-1 1,-1zM14,17H7v-2h7v2zM17,13H7v-2h10v2zM17,9H7V7h10v2z"/></svg>
-      <span>Zamówienia</span>
+      <span id="tNavOrders">Zamówienia</span>
     </button>
     <button class="nav-btn" data-tab="holidays" onclick="switchTab('holidays')">
       <svg viewBox="0 0 24 24"><path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.89,4 3.01,4.9 3.01,6L3,20c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8zM7,12h5v5H7V12z"/></svg>
-      <span>Święta</span>
+      <span id="tNavHolidays">Święta</span>
     </button>
     <button class="nav-btn" data-tab="emergency" onclick="switchTab('emergency')">
       <svg viewBox="0 0 24 24"><path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/></svg>
-      <span>Pomoc 112</span>
+      <span id="tNavEmergency">Pomoc 112</span>
     </button>
   </nav>
 </div>
@@ -1603,21 +1620,295 @@ async function loadMyAssignedOrders(session) {
     wrap.innerHTML = '<div class="card" style="padding:12px 14px;border-color:rgba(56,189,248,0.28);margin-bottom:12px;"><div style="font-size:13.5px;color:var(--muted);">Brak aktywnych zamówień przypisanych do tego adresu Gmail. Nadal możesz otworzyć dowolne zamówienie kodem PIN poniżej.</div></div>';
     return;
   }
-  wrap.innerHTML = '<div style="font-size:15.5px;font-weight:800;margin-bottom:8px;">📦 Moje aktywne zamówienia (' + orders.length + ')</div>' +
+  wrap.innerHTML = '<div style="font-size:15.5px;font-weight:800;margin-bottom:8px;">📦 ' + escHtml(tr('myOrdersTitle')) + ' (' + orders.length + ')</div>' +
     '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">' +
     orders.map(o => {
       const safePin = String(o.pin || '').replace(/'/g, '');
-      const title = o.note || o.pin || 'Zamówienie';
-      const exp = o.expiresAt ? ('Ważne do: ' + o.expiresAt) : (o.validity || 'Aktywne');
+      const title = o.note || o.pin || tr('orderFallback');
+      const exp = o.expiresAt ? (tr('validUntil') + ': ' + o.expiresAt) : (o.validity || tr('active'));
       return `<div class="order-item" style="border-color:rgba(0,230,118,0.45);" onclick="openPin('${safePin}')">
         <div class="order-icon" style="background:rgba(0,230,118,0.16);color:var(--green);">📦</div>
         <div class="order-main">
           <div class="order-name">${escHtml(title)}</div>
           <div class="order-meta">${escHtml(exp)}</div>
         </div>
-        <div style="color:var(--green);font-weight:800;font-size:14px;">Otwórz ›</div>
+        <div style="color:var(--green);font-weight:800;font-size:14px;">${escHtml(tr('openArrow'))}</div>
       </div>`;
     }).join('') + '</div>';
+}
+
+// I18N (10 languages: PL, EN default fallback, DE, SK, CS, HU, RO, BS, UK, BG)
+const I18N = {
+  pl: {
+    appSub:"Otwieraj zamówienia po kodzie PIN • offline po zapisaniu",
+    navOrders:"Zamówienia", navHolidays:"Święta", navEmergency:"Pomoc 112",
+    pinTitle:"🔒 Dostęp do zamówienia",
+    pinDesc:"Wpisz kod PIN otrzymany po opłaceniu zamówienia. Otwarte zamówienia zapisują się lokalnie w telefonie także na wypadek braku zasięgu.",
+    pinPlaceholder:"NP. ABCD-1234", pinBtn:"ODBLOKUJ ZAMÓWIENIE", pinLoading:"POBIERAM ZAMÓWIENIE...",
+    pinEmpty:"Wpisz kod PIN zamówienia.",
+    ctaTitle:"Potrzebujesz kolejnego zamówienia?",
+    ctaSub:"Zamów wystawki, mapę lub bazę serwisów na stronie głównej dabu-info.com",
+    openArrow:"Otwórz ›",
+    vipTitle:"Konto Google (Rabat VIP)",
+    vipSub:"Zaloguj się przez Google, aby aktywować swój rabat i zobaczyć przypisane zamówienia bez wpisywania PIN-u.",
+    myOrdersTitle:"Moje aktywne zamówienia",
+    myOrdersEmpty:"Brak aktywnych zamówień przypisanych do tego adresu Gmail. Nadal możesz otworzyć dowolne zamówienie kodem PIN poniżej.",
+    validUntil:"Ważne do", active:"Aktywne", orderFallback:"Zamówienie",
+    holTitle:"Święta w Europie", holCal:"Kalendarz", holList:"Lista",
+    emgTitle:"Numery alarmowe i trasa", emgSub:"Busy do 3,5 t • działa 100% offline",
+    tabReport:"🧾 Raport (lista ulic)", tabMap:"🗺️ Mapa (linie / GPS)",
+    countryModalTitle:"Wybierz kraj (28)", countrySearchPh:"Szukaj kraju...",
+    iosHtml:"<strong>📲 Zainstaluj na iPhone / iPad:</strong><br>W Safari kliknij <strong>Udostępnij</strong>, a potem <strong>„Dodaj do ekranu początkowego”</strong>. Aplikacja zadziała także offline."
+  },
+  en: {
+    appSub:"Open orders with PIN or Google • works offline once saved",
+    navOrders:"Orders", navHolidays:"Holidays", navEmergency:"112 Help",
+    pinTitle:"🔒 Order access",
+    pinDesc:"Enter the PIN received after payment. Opened orders are stored locally on your device for offline access on the road.",
+    pinPlaceholder:"E.G. ABCD-1234", pinBtn:"UNLOCK ORDER", pinLoading:"LOADING ORDER...",
+    pinEmpty:"Please enter your order PIN.",
+    ctaTitle:"Need another order?",
+    ctaSub:"Order bulky waste schedules, maps or service databases on dabu-info.com",
+    openArrow:"Open ›",
+    vipTitle:"Google Account (VIP Discount)",
+    vipSub:"Sign in with Google to activate your discount and view assigned orders without typing a PIN.",
+    myOrdersTitle:"My active orders",
+    myOrdersEmpty:"No active orders are linked to this Gmail address. You can still open any order with a PIN below.",
+    validUntil:"Valid until", active:"Active", orderFallback:"Order",
+    holTitle:"Holidays in Europe", holCal:"Calendar", holList:"List",
+    emgTitle:"Emergency & road info", emgSub:"Vans up to 3.5 t • 100% offline",
+    tabReport:"🧾 Report (street list)", tabMap:"🗺️ Map (lines / GPS)",
+    countryModalTitle:"Choose country (28)", countrySearchPh:"Search country...",
+    iosHtml:"<strong>📲 Install on iPhone / iPad:</strong><br>In Safari tap <strong>Share</strong>, then <strong>“Add to Home Screen”</strong>. Works offline too."
+  },
+  de: {
+    appSub:"Aufträge per PIN oder Google öffnen • offline verfügbar",
+    navOrders:"Aufträge", navHolidays:"Feiertage", navEmergency:"Hilfe 112",
+    pinTitle:"🔒 Auftragszugang",
+    pinDesc:"Geben Sie den erhaltenen PIN ein. Geöffnete Aufträge werden lokal auf dem Gerät gespeichert und funktionieren auch offline.",
+    pinPlaceholder:"Z.B. ABCD-1234", pinBtn:"AUFTRAG ÖFFNEN", pinLoading:"LADE AUFTRAG...",
+    pinEmpty:"Bitte geben Sie die Auftrags-PIN ein.",
+    ctaTitle:"Weiteren Auftrag benötigt?",
+    ctaSub:"Sperrmüll-Termine, Karten oder Service-Datenbanken auf dabu-info.com bestellen",
+    openArrow:"Öffnen ›",
+    vipTitle:"Google-Konto (VIP-Rabatt)",
+    vipSub:"Mit Google anmelden, um Ihren Rabatt zu aktivieren und zugewiesene Aufträge ohne PIN zu sehen.",
+    myOrdersTitle:"Meine aktiven Aufträge",
+    myOrdersEmpty:"Keine aktiven Aufträge für diese Gmail-Adresse gefunden. Sie können unten weiterhin per PIN öffnen.",
+    validUntil:"Gültig bis", active:"Aktiv", orderFallback:"Auftrag",
+    holTitle:"Feiertage in Europa", holCal:"Kalender", holList:"Liste",
+    emgTitle:"Notruf & Verkehrsinfos", emgSub:"Transporter bis 3,5 t • 100% offline",
+    tabReport:"🧾 Bericht (Straßenliste)", tabMap:"🗺️ Karte (Linien / GPS)",
+    countryModalTitle:"Land wählen (28)", countrySearchPh:"Land suchen...",
+    iosHtml:"<strong>📲 Auf iPhone / iPad installieren:</strong><br>In Safari auf <strong>Teilen</strong> und dann <strong>„Zum Home-Bildschirm“</strong> tippen."
+  },
+  sk: {
+    appSub:"Otvárajte objednávky cez PIN alebo Google • offline po uložení",
+    navOrders:"Objednávky", navHolidays:"Sviatky", navEmergency:"Pomoc 112",
+    pinTitle:"🔒 Prístup k objednávke",
+    pinDesc:"Zadajte kód PIN získaný po zaplatení. Otvorené objednávky sa ukladajú lokálne pre použitie offline.",
+    pinPlaceholder:"NAPR. ABCD-1234", pinBtn:"ODOMKNÚŤ OBJEDNÁVKU", pinLoading:"NAČÍTAVAM...",
+    pinEmpty:"Zadajte PIN kód objednávky.",
+    ctaTitle:"Potrebujete ďalšiu objednávku?",
+    ctaSub:"Objednajte reporty, mapy alebo databázy servisov na dabu-info.com",
+    openArrow:"Otvoriť ›",
+    vipTitle:"Účet Google (VIP zľava)",
+    vipSub:"Prihláste sa cez Google pre aktiváciu zľavy a zobrazenie priradených objednávok bez PIN-u.",
+    myOrdersTitle:"Moje aktívne objednávky",
+    myOrdersEmpty:"Pre tento Gmail nie sú priradené žiadne aktívne objednávky. Stále môžete použiť PIN nižšie.",
+    validUntil:"Platné do", active:"Aktívne", orderFallback:"Objednávka",
+    holTitle:"Sviatky v Európe", holCal:"Kalendár", holList:"Zoznam",
+    emgTitle:"Tiesňové čísla a trasa", emgSub:"Dodávky do 3,5 t • 100% offline",
+    tabReport:"🧾 Report (zoznam ulíc)", tabMap:"🗺️ Mapa (línie / GPS)",
+    countryModalTitle:"Vyberte krajinu (28)", countrySearchPh:"Hľadať krajinu...",
+    iosHtml:"<strong>📲 Inštalácia na iPhone / iPad:</strong><br>V Safari klepnite na <strong>Zdieľať</strong> → <strong>„Pridať na plochu“</strong>."
+  },
+  cs: {
+    appSub:"Otevírejte objednávky přes PIN nebo Google • offline po uložení",
+    navOrders:"Objednávky", navHolidays:"Svátky", navEmergency:"Pomoc 112",
+    pinTitle:"🔒 Přístup k objednávce",
+    pinDesc:"Zadejte kód PIN obdržený po zaplacení. Otevřené objednávky se ukládají lokálně pro použití offline.",
+    pinPlaceholder:"NAPŘ. ABCD-1234", pinBtn:"ODEMKNOUT OBJEDNÁVKU", pinLoading:"NAČÍTÁM...",
+    pinEmpty:"Zadejte PIN kód objednávky.",
+    ctaTitle:"Potřebujete další objednávku?",
+    ctaSub:"Objednejte reporty, mapy nebo databáze servisů na dabu-info.com",
+    openArrow:"Otevřít ›",
+    vipTitle:"Účet Google (VIP sleva)",
+    vipSub:"Přihlaste se přes Google pro aktivaci slevy a zobrazení přiřazených objednávek bez PINu.",
+    myOrdersTitle:"Moje aktivní objednávky",
+    myOrdersEmpty:"Pro tento Gmail nejsou přiřazeny žádné aktivní objednávky. Stále můžete zadat PIN níže.",
+    validUntil:"Platné do", active:"Aktivní", orderFallback:"Objednávka",
+    holTitle:"Svátky v Evropě", holCal:"Kalendář", holList:"Seznam",
+    emgTitle:"Tísňová čísla a trasa", emgSub:"Dodávky do 3,5 t • 100% offline",
+    tabReport:"🧾 Report (seznam ulic)", tabMap:"🗺️ Mapa (linie / GPS)",
+    countryModalTitle:"Vyberte zemi (28)", countrySearchPh:"Hledat zemi...",
+    iosHtml:"<strong>📲 Instalace na iPhone / iPad:</strong><br>V Safari klepněte na <strong>Sdílet</strong> → <strong>„Přidat na plochu“</strong>."
+  },
+  hu: {
+    appSub:"Rendelések megnyitása PIN-nel vagy Google-lel • offline",
+    navOrders:"Rendelések", navHolidays:"Ünnepek", navEmergency:"Segély 112",
+    pinTitle:"🔒 Hozzáférés a rendeléshez",
+    pinDesc:"Adja meg a fizetés után kapott PIN-kódot. A megnyitott rendelések offline is elérhetők.",
+    pinPlaceholder:"PL. ABCD-1234", pinBtn:"RENDELÉS MEGNYITÁSA", pinLoading:"BETÖLTÉS...",
+    pinEmpty:"Adja meg a PIN-kódot.",
+    ctaTitle:"Újabb rendelésre van szüksége?",
+    ctaSub:"Rendeljen listákat, térképeket és szervizadatbázisokat a dabu-info.com oldalon",
+    openArrow:"Megnyitás ›",
+    vipTitle:"Google-fiók (VIP kedvezmény)",
+    vipSub:"Jelentkezzen be Google-lel a kedvezmény aktiválásához és a rendelések PIN nélküli eléréséhez.",
+    myOrdersTitle:"Aktív rendeléseim",
+    myOrdersEmpty:"Nincs aktív rendelés ehhez a Gmail-címhez. Lent PIN-nel továbbra is megnyithatja.",
+    validUntil:"Érvényes eddig", active:"Aktív", orderFallback:"Rendelés",
+    holTitle:"Ünnepnapok Európában", holCal:"Naptár", holList:"Lista",
+    emgTitle:"Segélyhívók és útinform", emgSub:"3,5 t alatti furgonok • 100% offline",
+    tabReport:"🧾 Lista (utcák)", tabMap:"🗺️ Térkép (GPS)",
+    countryModalTitle:"Ország kiválasztása (28)", countrySearchPh:"Ország keresése...",
+    iosHtml:"<strong>📲 Telepítés iPhone / iPad-re:</strong><br>Safariban: <strong>Megosztás</strong> → <strong>„Főképernyőhöz adás”</strong>."
+  },
+  ro: {
+    appSub:"Deschide comenzi cu PIN sau Google • offline după salvare",
+    navOrders:"Comenzi", navHolidays:"Sărbători", navEmergency:"Ajutor 112",
+    pinTitle:"🔒 Acces la comandă",
+    pinDesc:"Introdu codul PIN primit după plată. Comenzile deschise se salvează local pentru acces offline.",
+    pinPlaceholder:"EX. ABCD-1234", pinBtn:"DEBLOCHEAZĂ COMANDA", pinLoading:"SE ÎNCARCĂ...",
+    pinEmpty:"Introdu codul PIN al comenzii.",
+    ctaTitle:"Ai nevoie de o altă comandă?",
+    ctaSub:"Comandă rapoarte, hărți sau baze de service pe dabu-info.com",
+    openArrow:"Deschide ›",
+    vipTitle:"Cont Google (Reducere VIP)",
+    vipSub:"Conectează-te cu Google pentru a activa reducerea și a vedea comenzile fără PIN.",
+    myOrdersTitle:"Comenzile mele active",
+    myOrdersEmpty:"Nu există comenzi active pentru acest Gmail. Poți folosi codul PIN mai jos.",
+    validUntil:"Valabil până la", active:"Activ", orderFallback:"Comandă",
+    holTitle:"Sărbători în Europa", holCal:"Calendar", holList:"Listă",
+    emgTitle:"Numere de urgență și traseu", emgSub:"Dube până la 3,5 t • 100% offline",
+    tabReport:"🧾 Raport (străzi)", tabMap:"🗺️ Hartă (GPS)",
+    countryModalTitle:"Alege țara (28)", countrySearchPh:"Caută țara...",
+    iosHtml:"<strong>📲 Instalare pe iPhone / iPad:</strong><br>În Safari: <strong>Partajează</strong> → <strong>„Adaugă la ecranul principal”</strong>."
+  },
+  bs: {
+    appSub:"Otvarajte narudžbe putem PIN-a ili Googlea • offline",
+    navOrders:"Narudžbe", navHolidays:"Praznici", navEmergency:"Pomoć 112",
+    pinTitle:"🔒 Pristup narudžbi",
+    pinDesc:"Unesite PIN kod dobijen nakon uplate. Otvorene narudžbe se čuvaju lokalno i rade offline.",
+    pinPlaceholder:"NPR. ABCD-1234", pinBtn:"OTKLJUČAJ NARUDŽBU", pinLoading:"UČITAVAM...",
+    pinEmpty:"Unesite PIN kod narudžbe.",
+    ctaTitle:"Trebate novu narudžbu?",
+    ctaSub:"Naručite izvještaje, mape ili baze servisa na dabu-info.com",
+    openArrow:"Otvori ›",
+    vipTitle:"Google nalog (VIP popust)",
+    vipSub:"Prijavite se putem Googlea da aktivirate popust i vidite narudžbe bez PIN-a.",
+    myOrdersTitle:"Moje aktivne narudžbe",
+    myOrdersEmpty:"Nema aktivnih narudžbi za ovaj Gmail. Ispod i dalje možete unijeti PIN.",
+    validUntil:"Važi do", active:"Aktivno", orderFallback:"Narudžba",
+    holTitle:"Praznici u Evropi", holCal:"Kalendar", holList:"Lista",
+    emgTitle:"Hitni brojevi i ruta", emgSub:"Kombiji do 3,5 t • 100% offline",
+    tabReport:"🧾 Izvještaj (ulice)", tabMap:"🗺️ Mapa (GPS)",
+    countryModalTitle:"Izaberite državu (28)", countrySearchPh:"Traži državu...",
+    iosHtml:"<strong>📲 Instalacija na iPhone / iPad:</strong><br>U Safariju: <strong>Podijeli</strong> → <strong>„Dodaj na početni ekran”</strong>."
+  },
+  uk: {
+    appSub:"Відкривайте замовлення за PIN або Google • офлайн після збереження",
+    navOrders:"Замовлення", navHolidays:"Свята", navEmergency:"Допомога 112",
+    pinTitle:"🔒 Доступ до замовлення",
+    pinDesc:"Введіть PIN-код, отриманий після оплати. Відкриті замовлення зберігаються локально для роботи офлайн.",
+    pinPlaceholder:"НАПР. ABCD-1234", pinBtn:"РОЗБЛОКУВАТИ ЗАМОВЛЕННЯ", pinLoading:"ЗАВАНТАЖЕННЯ...",
+    pinEmpty:"Введіть PIN-код замовлення.",
+    ctaTitle:"Потрібне ще одне замовлення?",
+    ctaSub:"Замовляйте звіти, карти або бази сервісів на dabu-info.com",
+    openArrow:"Відкрити ›",
+    vipTitle:"Акаунт Google (VIP знижка)",
+    vipSub:"Увійдіть через Google, щоб активувати знижку та бачити замовлення без PIN.",
+    myOrdersTitle:"Мої активні замовлення",
+    myOrdersEmpty:"Немає активних замовлень для цього Gmail. Ви можете відкрити замовлення за PIN нижче.",
+    validUntil:"Дійсне до", active:"Активне", orderFallback:"Замовлення",
+    holTitle:"Свята в Європі", holCal:"Календар", holList:"Список",
+    emgTitle:"Екстрені номери та дорога", emgSub:"Буси до 3,5 т • 100% офлайн",
+    tabReport:"🧾 Звіт (вулиці)", tabMap:"🗺️ Карта (GPS)",
+    countryModalTitle:"Оберіть країну (28)", countrySearchPh:"Пошук країни...",
+    iosHtml:"<strong>📲 Встановлення на iPhone / iPad:</strong><br>У Safari: <strong>Поділитися</strong> → <strong>„На початковий екран”</strong>."
+  },
+  bg: {
+    appSub:"Отваряйте поръчки с PIN или Google • офлайн след запазване",
+    navOrders:"Поръчки", navHolidays:"Празници", navEmergency:"Помощ 112",
+    pinTitle:"🔒 Достъп до поръчката",
+    pinDesc:"Въведете PIN кода след плащане. Отворените поръчки се запазват локално за офлайн достъп.",
+    pinPlaceholder:"НАПР. ABCD-1234", pinBtn:"ОТКЛЮЧИ ПОРЪЧКАТА", pinLoading:"ЗАРЕЖДАНЕ...",
+    pinEmpty:"Въведете PIN код на поръчката.",
+    ctaTitle:"Нужна ви е нова поръчка?",
+    ctaSub:"Поръчайте списъци, карти или сервизни бази на dabu-info.com",
+    openArrow:"Отвори ›",
+    vipTitle:"Google акаунт (VIP отстъпка)",
+    vipSub:"Влезте с Google, за да активирате отстъпката и да виждате поръчките си без PIN.",
+    myOrdersTitle:"Моите активни поръчки",
+    myOrdersEmpty:"Няма активни поръчки за този Gmail. Можете да използвате PIN по-долу.",
+    validUntil:"Валидно до", active:"Активна", orderFallback:"Поръчка",
+    holTitle:"Празници в Европа", holCal:"Календар", holList:"Списък",
+    emgTitle:"Спешни номера и път", emgSub:"Бусове до 3,5 т • 100% офлайн",
+    tabReport:"🧾 Отчет (улици)", tabMap:"🗺️ Карта (GPS)",
+    countryModalTitle:"Изберете държава (28)", countrySearchPh:"Търсене на държава...",
+    iosHtml:"<strong>📲 Инсталиране на iPhone / iPad:</strong><br>В Safari: <strong>Споделяне</strong> → <strong>„Добавяне към началния екран”</strong>."
+  }
+};
+function detectAppLang() {
+  const saved = localStorage.getItem('dabu_app_lang');
+  if (saved && I18N[saved]) return saved;
+  const list = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  for (const raw of list) {
+    const c = String(raw || '').toLowerCase().slice(0, 2);
+    if (I18N[c]) return c;
+    if (c === 'hr' || c === 'sr') return 'bs';
+    if (c === 'ru' || c === 'be') return 'uk';
+  }
+  return 'en';
+}
+let APP_LANG = detectAppLang();
+function tr(k) { return (I18N[APP_LANG] && I18N[APP_LANG][k]) || I18N.en[k] || k; }
+function applyAppLang() {
+  document.documentElement.lang = APP_LANG;
+  const sel = document.getElementById('langSwitcher');
+  if (sel) sel.value = APP_LANG;
+  const set = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = tr(key); };
+  set('tAppSub', 'appSub');
+  set('tNavOrders', 'navOrders');
+  set('tNavHolidays', 'navHolidays');
+  set('tNavEmergency', 'navEmergency');
+  set('tPinTitle', 'pinTitle');
+  set('tPinDesc', 'pinDesc');
+  set('pinBtn', 'pinBtn');
+  set('tCtaTitle', 'ctaTitle');
+  set('tCtaSub', 'ctaSub');
+  set('tCtaOpen', 'openArrow');
+  set('tHolTitle', 'holTitle');
+  set('holModeCal', 'holCal');
+  set('holModeList', 'holList');
+  set('tEmgTitle', 'emgTitle');
+  set('tEmgSub', 'emgSub');
+  set('vTabReport', 'tabReport');
+  set('vTabMap', 'tabMap');
+  const pinIn = document.getElementById('pinInput');
+  if (pinIn) pinIn.placeholder = tr('pinPlaceholder');
+  const iosEl = document.getElementById('tIosBanner');
+  if (iosEl) iosEl.innerHTML = tr('iosHtml');
+  const cSearch = document.getElementById('countrySearch');
+  if (cSearch) cSearch.placeholder = tr('countrySearchPh');
+  const cTitle = document.querySelector('#countryModal .modal-box > div > div');
+  if (cTitle) cTitle.textContent = tr('countryModalTitle');
+  if (window.DabuVipAuth) {
+    window.DabuVipAuth.mountWidget('vipAuthWidget', {
+      compact: false,
+      title: tr('vipTitle'),
+      subtitle: tr('vipSub')
+    });
+    const s = window.DabuVipAuth.getSession();
+    if (s) loadMyAssignedOrders(s);
+  }
+}
+function setAppLang(code) {
+  if (!I18N[code]) return;
+  APP_LANG = code;
+  localStorage.setItem('dabu_app_lang', code);
+  applyAppLang();
 }
 
 // Init
@@ -1629,12 +1920,8 @@ document.addEventListener('keydown', (e) => {
 });
 checkIosBanner();
 renderSavedOrders();
+applyAppLang();
 if (window.DabuVipAuth) {
-  window.DabuVipAuth.mountWidget('vipAuthWidget', {
-    compact: false,
-    title: 'Konto Google (Rabat VIP)',
-    subtitle: 'Zaloguj się przez Google, aby aktywować swój rabat i zobaczyć przypisane zamówienia bez wpisywania PIN-u.'
-  });
   window.DabuVipAuth.onChange((session) => loadMyAssignedOrders(session));
   const initVip = window.DabuVipAuth.getSession();
   if (initVip) loadMyAssignedOrders(initVip);
