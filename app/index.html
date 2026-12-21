@@ -486,7 +486,7 @@
       <button id="vTabMap" class="viewer-tab" onclick="switchBundleTab(1)">🗺️ Mapa (linie / GPS)</button>
     </div>
   </div>
-  <iframe id="viewerFrame" allow="geolocation *; fullscreen" allowfullscreen></iframe>
+  <iframe id="viewerFrame" allow="geolocation *; fullscreen *" allowfullscreen></iframe>
 </div>
 
 <!-- COUNTRY PICKER MODAL -->
@@ -791,16 +791,55 @@ function revokeBlobs() {
   state.activeBlobUrls = [];
   state.activeBundleUrls = null;
 }
-// Bridge navigator.geolocation from parent HTTPS origin into blob: iframe
+// Bridge BOTH legacy report GPS (dabu_req_gps -> dabu_gps_result) AND navigator.geolocation (dabu_geo_req)
 const activeGeoWatches = {};
+function getPositionWithFallback(geo, onOk, onErr, options) {
+  const opts = options || { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 };
+  geo.getCurrentPosition(
+    onOk,
+    (err) => {
+      if (opts.enableHighAccuracy && err && (err.code === 2 || err.code === 3)) {
+        geo.getCurrentPosition(
+          onOk,
+          onErr,
+          { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+        );
+      } else {
+        onErr(err);
+      }
+    },
+    opts
+  );
+}
 window.addEventListener('message', (ev) => {
   const d = ev && ev.data;
-  if (!d || d.type !== 'dabu_geo_req') return;
+  if (!d) return;
   const frame = document.getElementById('viewerFrame');
   if (!frame || !frame.contentWindow || ev.source !== frame.contentWindow) return;
   const geo = navigator.geolocation;
+
+  // 1) Report button: "Ułóż od mojej pozycji" (dabuUlozOdMojejPozycji)
+  if (d.type === 'dabu_req_gps') {
+    const replyLegacy = (payload) => {
+      try { ev.source.postMessage(Object.assign({ type: 'dabu_gps_result' }, payload), '*'); } catch (e) {}
+    };
+    if (!geo) {
+      replyLegacy({ ok: false, message: 'Geolokalizacja niedostępna w tej przeglądarce.' });
+      return;
+    }
+    getPositionWithFallback(
+      geo,
+      (pos) => replyLegacy({ ok: true, lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      (err) => replyLegacy({ ok: false, message: (err && err.message) ? err.message : 'Błąd GPS' }),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+    return;
+  }
+
+  // 2) Map / general navigator.geolocation bridge
+  if (d.type !== 'dabu_geo_req') return;
   const reply = (payload) => {
-    try { frame.contentWindow.postMessage(Object.assign({ type: 'dabu_geo_res', id: d.id }, payload), '*'); } catch (e) {}
+    try { ev.source.postMessage(Object.assign({ type: 'dabu_geo_res', id: d.id }, payload), '*'); } catch (e) {}
   };
   if (!geo) {
     reply({ ok: false, error: { code: 2, message: 'Geolokalizacja niedostępna w tej przeglądarce.' } });
@@ -820,15 +859,27 @@ window.addEventListener('message', (ev) => {
   });
   const copyErr = (e) => ({ code: e.code || 2, message: e.message || 'Błąd GPS' });
   if (d.op === 'getCurrentPosition') {
-    geo.getCurrentPosition(
+    getPositionWithFallback(
+      geo,
       (p) => reply({ ok: true, pos: copyPos(p) }),
       (e) => reply({ ok: false, error: copyErr(e) }),
-      d.options || { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+      d.options || { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }
     );
   } else if (d.op === 'watchPosition') {
     const nativeId = geo.watchPosition(
       (p) => reply({ ok: true, pos: copyPos(p) }),
-      (e) => reply({ ok: false, error: copyErr(e) }),
+      (e) => {
+        if (e && (e.code === 2 || e.code === 3)) {
+          getPositionWithFallback(
+            geo,
+            (p) => reply({ ok: true, pos: copyPos(p) }),
+            (e2) => reply({ ok: false, error: copyErr(e2) }),
+            { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+          );
+        } else {
+          reply({ ok: false, error: copyErr(e) });
+        }
+      },
       d.options || { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
     );
     activeGeoWatches[d.id] = nativeId;
