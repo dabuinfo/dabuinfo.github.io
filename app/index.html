@@ -457,7 +457,7 @@
     <button id="vTabReport" class="viewer-tab active" onclick="switchBundleTab(0)">🧾 Raport (lista ulic)</button>
     <button id="vTabMap" class="viewer-tab" onclick="switchBundleTab(1)">🗺️ Mapa (linie / GPS)</button>
   </div>
-  <iframe id="viewerFrame" allow="geolocation; fullscreen" allowfullscreen></iframe>
+  <iframe id="viewerFrame" allow="geolocation *; fullscreen" allowfullscreen></iframe>
 </div>
 
 <!-- COUNTRY PICKER MODAL -->
@@ -762,7 +762,96 @@ function revokeBlobs() {
   state.activeBlobUrls = [];
   state.activeBundleUrls = null;
 }
+// Bridge navigator.geolocation from parent HTTPS origin into blob: iframe
+const activeGeoWatches = {};
+window.addEventListener('message', (ev) => {
+  const d = ev && ev.data;
+  if (!d || d.type !== 'dabu_geo_req') return;
+  const frame = document.getElementById('viewerFrame');
+  if (!frame || !frame.contentWindow || ev.source !== frame.contentWindow) return;
+  const geo = navigator.geolocation;
+  const reply = (payload) => {
+    try { frame.contentWindow.postMessage(Object.assign({ type: 'dabu_geo_res', id: d.id }, payload), '*'); } catch (e) {}
+  };
+  if (!geo) {
+    reply({ ok: false, error: { code: 2, message: 'Geolokalizacja niedostępna w tej przeglądarce.' } });
+    return;
+  }
+  const copyPos = (p) => ({
+    timestamp: p.timestamp,
+    coords: {
+      latitude: p.coords.latitude,
+      longitude: p.coords.longitude,
+      accuracy: p.coords.accuracy,
+      altitude: p.coords.altitude,
+      altitudeAccuracy: p.coords.altitudeAccuracy,
+      heading: p.coords.heading,
+      speed: p.coords.speed
+    }
+  });
+  const copyErr = (e) => ({ code: e.code || 2, message: e.message || 'Błąd GPS' });
+  if (d.op === 'getCurrentPosition') {
+    geo.getCurrentPosition(
+      (p) => reply({ ok: true, pos: copyPos(p) }),
+      (e) => reply({ ok: false, error: copyErr(e) }),
+      d.options || { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+    );
+  } else if (d.op === 'watchPosition') {
+    const nativeId = geo.watchPosition(
+      (p) => reply({ ok: true, pos: copyPos(p) }),
+      (e) => reply({ ok: false, error: copyErr(e) }),
+      d.options || { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
+    );
+    activeGeoWatches[d.id] = nativeId;
+  } else if (d.op === 'clearWatch') {
+    const nativeId = activeGeoWatches[d.watchId];
+    if (nativeId !== undefined) {
+      geo.clearWatch(nativeId);
+      delete activeGeoWatches[d.watchId];
+    }
+  }
+});
+function clearAllGeoWatches() {
+  Object.keys(activeGeoWatches).forEach(k => {
+    try { navigator.geolocation?.clearWatch(activeGeoWatches[k]); } catch (e) {}
+    delete activeGeoWatches[k];
+  });
+}
+function injectGeoBridge(html) {
+  const shim = `<script>(function(){
+    if(window.parent===window)return;
+    var nextId=1,cbs={};
+    window.addEventListener('message',function(ev){
+      var d=ev&&ev.data;if(!d||d.type!=='dabu_geo_res')return;
+      var h=cbs[d.id];if(!h)return;
+      if(d.ok){if(h.ok)h.ok(d.pos);}else{if(h.err)h.err(d.error);}
+      if(h.once)delete cbs[d.id];
+    });
+    var bridge={
+      getCurrentPosition:function(ok,err,opt){
+        var id=nextId++;cbs[id]={ok:ok,err:err,once:true};
+        window.parent.postMessage({type:'dabu_geo_req',op:'getCurrentPosition',id:id,options:opt||null},'*');
+      },
+      watchPosition:function(ok,err,opt){
+        var id=nextId++;cbs[id]={ok:ok,err:err,once:false};
+        window.parent.postMessage({type:'dabu_geo_req',op:'watchPosition',id:id,options:opt||null},'*');
+        return id;
+      },
+      clearWatch:function(id){
+        delete cbs[id];
+        window.parent.postMessage({type:'dabu_geo_req',op:'clearWatch',watchId:id},'*');
+      }
+    };
+    try{Object.defineProperty(navigator,'geolocation',{get:function(){return bridge;},configurable:true});}catch(e){}
+  })();<\/script>`;
+  if (/<head[^>]*>/i.test(html)) {
+    return html.replace(/<head[^>]*>/i, (m) => m + shim);
+  }
+  return shim + html;
+}
+
 function showOrderInViewer(pin, html, orderLabel, offlineNote) {
+  clearAllGeoWatches();
   revokeBlobs();
   state.activePin = pin;
   document.getElementById('viewerTitle').textContent = (orderLabel && orderLabel.trim()) ? orderLabel.trim() : 'Aktywne zamówienie';
@@ -777,8 +866,8 @@ function showOrderInViewer(pin, html, orderLabel, offlineNote) {
     const rep = extractTagB64(html, 'tplReportB64');
     const map = extractTagB64(html, 'tplMapB64');
     if (rep && map) {
-      const rUrl = URL.createObjectURL(new Blob([rep], { type: 'text/html;charset=utf-8' }));
-      const mUrl = URL.createObjectURL(new Blob([map], { type: 'text/html;charset=utf-8' }));
+      const rUrl = URL.createObjectURL(new Blob([injectGeoBridge(rep)], { type: 'text/html;charset=utf-8' }));
+      const mUrl = URL.createObjectURL(new Blob([injectGeoBridge(map)], { type: 'text/html;charset=utf-8' }));
       state.activeBlobUrls = [rUrl, mUrl];
       state.activeBundleUrls = [rUrl, mUrl];
       tabsEl.classList.add('show');
@@ -787,7 +876,7 @@ function showOrderInViewer(pin, html, orderLabel, offlineNote) {
       return;
     }
   }
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob([injectGeoBridge(html)], { type: 'text/html;charset=utf-8' }));
   state.activeBlobUrls = [url];
   tabsEl.classList.remove('show');
   frame.src = url;
@@ -795,12 +884,14 @@ function showOrderInViewer(pin, html, orderLabel, offlineNote) {
 }
 function switchBundleTab(idx) {
   if (!state.activeBundleUrls) return;
+  clearAllGeoWatches();
   document.getElementById('vTabReport').classList.toggle('active', idx === 0);
   document.getElementById('vTabMap').classList.toggle('active', idx === 1);
   document.getElementById('viewerFrame').src = state.activeBundleUrls[idx];
 }
 function closeViewer() {
   stopHeartbeat();
+  clearAllGeoWatches();
   document.getElementById('orderViewer').classList.remove('show');
   document.getElementById('viewerFrame').src = 'about:blank';
   revokeBlobs();
