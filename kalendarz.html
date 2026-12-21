@@ -1763,8 +1763,8 @@
         }
 
         function getTieredDailyRate(daysCount, isEuro) {
-            if (daysCount >= 5) return isEuro ? 10 : 40;
-            if (daysCount >= 3) return isEuro ? 12 : 50;
+            if (daysCount >= 4) return isEuro ? 10 : 40;
+            if (daysCount === 3) return isEuro ? 12 : 50;
             if (daysCount === 2) return isEuro ? 14 : 55;
             return isEuro ? 15 : 60;
         }
@@ -1795,7 +1795,7 @@
             if (priceBadgeEl) {
                 priceBadgeEl.textContent = CAL_INDIVIDUAL_QUOTE_MODE
                     ? '💬 Wycena indywidualna'
-                    : (isPolish ? `💰 Cennik progowy: 40–60 PLN / dzień (5+ dni = ${activeRatePln} PLN)` : (userLang === 'de' ? `💰 Staffelpreis: 10–15 € / Tag (5+ Tage = ${activeRateEur} €)` : `💰 Tiered rate: 10–15 € / day (5+ days = ${activeRateEur} €)`));
+                    : (isPolish ? `💰 Cennik progowy: 40–60 PLN / dzień (4+ dni = ${activeRatePln} PLN)` : (userLang === 'de' ? `💰 Staffelpreis: 10–15 € / Tag (4+ Tage = ${activeRateEur} €)` : `💰 Tiered rate: 10–15 € / day (4+ days = ${activeRateEur} €)`));
             }
 
             // Metody płatności z ograniczeniem dla PL / Zagranica
@@ -2606,7 +2606,7 @@
 
                 let discountPercent = 0;
 
-                // Cennik progowy: 1 dzień 60/15, 2 dni 55/14, 3–4 dni 50/12, 5+ dni 40 PLN / 10 €
+                // Cennik progowy: 1 dzień 60/15, 2 dni 55/14, 3 dni 50/12, 4+ dni 40 PLN / 10 €
                 const baseOneDayRate = isEuro ? 15 : 60;
                 const tieredRate = getTieredDailyRate(totalDays, isEuro);
                 const regularPrice = Math.round((totalDays * baseOneDayRate) * 100) / 100;

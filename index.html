@@ -2082,6 +2082,7 @@
                             <button type="button" class="qo-day-btn" data-days="2">2 dni</button>
                             <button type="button" class="qo-day-btn" data-days="3">3 dni</button>
                             <button type="button" class="qo-day-btn" data-days="4">4 dni</button>
+                            <button type="button" class="qo-day-btn" data-days="5">5 dni</button>
                         </div>
                         <div class="qo-avail-days-box" id="qoAvailableDaysBlock" style="display: none;"></div>
                     </div>
@@ -2452,8 +2453,8 @@
                 return qoIsPolish ? (plnVal + " zł") : (eurVal + " €");
             }
             function getTieredDailyRate(daysCount, isEuro) {
-                if (daysCount >= 5) return isEuro ? 10 : 40;
-                if (daysCount >= 3) return isEuro ? 12 : 50;
+                if (daysCount >= 4) return isEuro ? 10 : 40;
+                if (daysCount === 3) return isEuro ? 12 : 50;
                 if (daysCount === 2) return isEuro ? 14 : 55;
                 return isEuro ? 15 : 60;
             }
@@ -4151,10 +4152,10 @@
                             toggleSerwisyDate(iso);
                             datesWereAutoSelected = false;
                             var newCnt = getSerwisySelectedDates().length;
-                            if (selectedDays === "tydzien" && newCnt < srvAvail.length && newCnt >= 1 && newCnt <= 4) {
+                            if (selectedDays === "tydzien" && newCnt < srvAvail.length && newCnt >= 1 && newCnt <= 5) {
                                 setActiveDayButton(String(newCnt));
                             } else if (selectedDays !== "tydzien" && newCnt > reqDays) {
-                                setActiveDayButton(newCnt <= 4 ? String(newCnt) : "tydzien");
+                                setActiveDayButton(newCnt <= 5 ? String(newCnt) : "tydzien");
                             }
                             clearError();
                             renderAvailableDaysUI(availableList, false);
@@ -4247,7 +4248,7 @@
                         addAllBtn.addEventListener("click", function() {
                             setClusterSelectedDates(cSingle, availSorted);
                             datesWereAutoSelected = false;
-                            setActiveDayButton(availCount <= 4 ? String(availCount) : "tydzien");
+                            setActiveDayButton(availCount <= 5 ? String(availCount) : "tydzien");
                             clearError();
                             syncObaServiceDatesFromWystawki(avail);
                             renderAvailableDaysUI(avail, false);
@@ -4290,10 +4291,10 @@
                             toggleClusterDate(cSingle, iso);
                             datesWereAutoSelected = false;
                             var newCnt = getClusterSelectedDates(cSingle).length;
-                            if (selectedDays === "tydzien" && newCnt < availCount && newCnt >= 1 && newCnt <= 4) {
+                            if (selectedDays === "tydzien" && newCnt < availCount && newCnt >= 1 && newCnt <= 5) {
                                 setActiveDayButton(String(newCnt));
                             } else if (selectedDays !== "tydzien" && newCnt > reqDays) {
-                                setActiveDayButton(newCnt <= 4 ? String(newCnt) : "tydzien");
+                                setActiveDayButton(newCnt <= 5 ? String(newCnt) : "tydzien");
                             }
                             clearError();
                             syncObaServiceDatesFromWystawki(avail);
@@ -5107,7 +5108,7 @@
                     } else if (est.isExact && est.finalText) {
                         step2PricePreviewEl.textContent = "💰 Cena końcowa: " + est.finalText + " (" + getShortPaymentLabel() + ")";
                     } else {
-                        step2PricePreviewEl.textContent = "💰 Stawka progowa: " + QO_TIERED_RANGE_TEXT + " / dzień (5+ dni = " + QO_RATE_TEXT + "/dzień)";
+                        step2PricePreviewEl.textContent = "💰 Stawka progowa: " + QO_TIERED_RANGE_TEXT + " / dzień (4+ dni = " + QO_RATE_TEXT + "/dzień)";
                     }
                 }
                 if (currentWizardStep === 3) {
