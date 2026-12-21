@@ -525,7 +525,7 @@
                     Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.
                 </div>
                 <div class="plan-surcharge-badge" id="badgeReportPrice" style="border-color: var(--accent-green); color: var(--accent-green); background: rgba(46, 204, 113, 0.12);">
-                    Cena podstawowa: 10 zł / dzień
+                    Cena: <s style="opacity:0.7;">20 zł</s> • Promo: 10 zł / dzień
                 </div>
             </label>
             <label class="format-card" id="cardFormatMap">
@@ -548,8 +548,9 @@
                         <span>⭐</span> Abonament Roczny 2027 — Zamówienie do Indywidualnej Wyceny
                     </div>
                     <div id="annualBannerSubtitle" style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-                        📊 Cena podstawowa: 10 zł / dzień (raport roczny). Pakiet roczny 2027 (Raport lub Raport + Mapa Online) wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
+                        📊 Cena regularna: <s>20 zł / dzień</s> • <b>Promocja: 10 zł / dzień</b> (raport roczny, do 26.12.2026). Pakiet roczny 2027 (Raport lub Raport + Mapa Online) wyceniamy indywidualnie — w koszyku możesz zaproponować swoją stawkę za dzień.
                     </div>
+                    <div id="annualPromoCountdown" style="display: none; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(241, 196, 15, 0.14); border: 1px solid rgba(241, 196, 15, 0.45); color: #ffd166; font-size: 0.85rem; font-weight: 700;"></div>
                 </div>
                 <div class="annual-rate-tag" id="labelPriceYear">
                     💬 Do indywidualnej wyceny
@@ -731,29 +732,67 @@
             });
         }
 
-        // --- STANDARDOWA CENA PODSTAWOWA ZA DZIEŃ (10 zł PL / 5 € poza PL) ---
-        const BASE_DAY_RATE = isPolish ? 10 : 5;
+        // --- CENA PODSTAWOWA (20 zł PL / 5 € poza PL) I PROMOCJA 10 zł DO 26.12.2026 ---
+        const PROMO_END_DATE = new Date('2026-12-27T00:00:00');
+        const REGULAR_DAY_RATE = isPolish ? 20 : 5;
+        const PROMO_DAY_RATE = isPolish ? 10 : 5;
+        let isPromoActive = isPolish && (new Date() < PROMO_END_DATE);
+        let BASE_DAY_RATE = isPromoActive ? PROMO_DAY_RATE : REGULAR_DAY_RATE;
 
-        const baseDayStr = `${BASE_DAY_RATE} ${currencySymbol}`;
+        const regularDayStr = `${REGULAR_DAY_RATE} ${currencySymbol}`;
+        let baseDayStr = `${BASE_DAY_RATE} ${currencySymbol}`;
 
         // Aktualizacja opisów i etykiet cen podstawowych (bez wyliczania ceny rocznej)
         const badgeReportPrice = document.getElementById('badgeReportPrice');
         const descFormatReport = document.getElementById('descFormatReport');
         const labelPriceYear = document.getElementById('labelPriceYear');
         const annualBannerSubtitle = document.getElementById('annualBannerSubtitle');
+        const annualPromoCountdown = document.getElementById('annualPromoCountdown');
         const proposedRateSuffix = document.getElementById('proposedRateSuffix');
 
-        if (badgeReportPrice) {
-            badgeReportPrice.textContent = `Cena podstawowa: ${baseDayStr} / dzień`;
+        function formatPromoCountdown(diffMs) {
+            const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+            const days = Math.floor(totalSec / 86400);
+            const hrs = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${days > 0 ? (days + ' dni ') : ''}${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
         }
-        if (descFormatReport) {
-            descFormatReport.innerHTML = `Podział na tygodnie kalendarzowe (KW), czytelne filtrowanie miejscowości i ulic, gotowe do przeglądania na telefonie bez możliwości druku.`;
+
+        function refreshAnnualPromoUI() {
+            const diffMs = PROMO_END_DATE.getTime() - Date.now();
+            isPromoActive = isPolish && (diffMs > 0);
+            BASE_DAY_RATE = isPromoActive ? PROMO_DAY_RATE : REGULAR_DAY_RATE;
+            baseDayStr = `${BASE_DAY_RATE} ${currencySymbol}`;
+
+            if (badgeReportPrice) {
+                if (isPromoActive) {
+                    badgeReportPrice.innerHTML = `Cena: <s style="opacity:0.65;">${regularDayStr}</s> • <b style="color:#ffd166;">Promo: ${baseDayStr} / dzień</b>`;
+                } else {
+                    badgeReportPrice.textContent = `Cena podstawowa: ${regularDayStr} / dzień`;
+                }
+            }
+            if (annualBannerSubtitle) {
+                if (isPromoActive) {
+                    annualBannerSubtitle.innerHTML = `📊 Cena regularna: <s style="opacity:0.75;">${regularDayStr} / dzień</s> • <b style="color:#ffd166;">Promocja: ${baseDayStr} / dzień</b> (raport roczny, do 26.12.2026). Pakiet roczny 2027 (<b>Raport</b> lub <b>Raport + Mapa Online</b>) zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
+                } else {
+                    annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${regularDayStr} / dzień</b> (raport roczny). Pakiet roczny 2027 (<b>Raport</b> lub <b>Raport + Mapa Online</b>) zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
+                }
+            }
+            if (annualPromoCountdown) {
+                if (isPromoActive) {
+                    annualPromoCountdown.style.display = 'inline-block';
+                    annualPromoCountdown.textContent = `⏳ Promocja 10 zł/dzień kończy się za: ${formatPromoCountdown(diffMs)} (do 26.12.2026)`;
+                } else {
+                    annualPromoCountdown.style.display = 'none';
+                }
+            }
         }
-        if (labelPriceYear) {
-            labelPriceYear.textContent = `💬 Do indywidualnej wyceny`;
-        }
-        if (annualBannerSubtitle) {
-            annualBannerSubtitle.innerHTML = `📊 <b>Standardowa cena podstawowa:</b> <b>${baseDayStr} / dzień</b> (raport roczny). Pakiet roczny 2027 (<b>Raport</b> lub <b>Raport + Mapa Online</b>) zamawiasz <b>do indywidualnej wyceny</b> — w koszyku możesz też wpisać własną propozycję stawki za dzień.`;
+
+        refreshAnnualPromoUI();
+        if (isPolish && Date.now() < PROMO_END_DATE.getTime()) {
+            setInterval(refreshAnnualPromoUI, 1000);
         }
         if (proposedRateSuffix) {
             proposedRateSuffix.textContent = `${currencySymbol} / dzień`;
@@ -1149,7 +1188,11 @@
             }
 
             calcPlanName.innerHTML = `Abonament roczny (${selectedYear}) — <b>do indywidualnej wyceny</b>`;
-            calcUnitPrice.textContent = `${baseDayStr} / dzień`;
+            if (isPromoActive) {
+                calcUnitPrice.innerHTML = `<s style="opacity:0.65;">${regularDayStr}</s> <b style="color:#ffd166;">${baseDayStr} / dzień</b> (promo do 26.12.2026)`;
+            } else {
+                calcUnitPrice.textContent = `${regularDayStr} / dzień`;
+            }
 
             const rawProposed = proposedRateInput ? proposedRateInput.value.trim().replace(',', '.') : '';
             const parsedProposed = rawProposed !== '' ? parseFloat(rawProposed) : NaN;

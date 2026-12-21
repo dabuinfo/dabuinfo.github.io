@@ -2438,6 +2438,24 @@
             var annual2027DaysMap = {};
             var isAnnual2027Loaded = false;
             var isAnnual2027Loading = true;
+            var ANNUAL_2027_PROMO_END_DATE = new Date("2026-12-27T00:00:00");
+            function getAnnual2027PromoCountdownText() {
+                var diff = ANNUAL_2027_PROMO_END_DATE.getTime() - Date.now();
+                if (diff <= 0) return "";
+                var totalSec = Math.floor(diff / 1000);
+                var days = Math.floor(totalSec / 86400);
+                var hrs = Math.floor((totalSec % 86400) / 3600);
+                var mins = Math.floor((totalSec % 3600) / 60);
+                var secs = totalSec % 60;
+                var pad = function(n) { return String(n).padStart(2, "0"); };
+                return (days > 0 ? (days + " dni ") : "") + pad(hrs) + ":" + pad(mins) + ":" + pad(secs);
+            }
+            setInterval(function() {
+                var el = document.getElementById("qoAnnualPromoTimer");
+                if (!el) return;
+                var txt = getAnnual2027PromoCountdownText();
+                el.textContent = txt || "zakończona";
+            }, 1000);
             var ANNUAL_2027_HIDE_DAYS_DATE = new Date("2027-01-01T00:00:00");
             function shouldHideAnnual2027Days() {
                 return (new Date()) >= ANNUAL_2027_HIDE_DAYS_DATE;
@@ -4637,7 +4655,9 @@
                             ? ("Do indywidualnej wyceny (propozycja: " + annualSummary.proposedRateStr + ")")
                             : "Do indywidualnej wyceny (pakiet roczny 2027)",
                         mainHtml: mainAnnual,
-                        subHtml: 'Standardowa cena podstawowa dla terminów rocznych to ' + formatQoPrice(10, 5) + ' za dzień, a pakiet roczny wyceniamy indywidualnie — wpisz opcjonalną stawkę powyżej lub <a href="https://dabu-info.com/2027.html">otwórz dedykowany formularz 2027 »</a>'
+                        subHtml: (qoIsPolish && getAnnual2027PromoCountdownText())
+                            ? ('Cena regularna: <s style="opacity:0.75;">20 zł</s> • <strong style="color:#ffd166;">Promocja: 10 zł / dzień</strong> (do 26.12.2026 • zostało <span id="qoAnnualPromoTimer">' + getAnnual2027PromoCountdownText() + '</span>) — pakiet roczny wyceniamy indywidualnie • <a href="https://dabu-info.com/2027.html">otwórz dedykowany formularz 2027 »</a>')
+                            : ('Standardowa cena podstawowa dla terminów rocznych to ' + formatQoPrice(20, 5) + ' za dzień, a pakiet roczny wyceniamy indywidualnie — wpisz opcjonalną stawkę powyżej lub <a href="https://dabu-info.com/2027.html">otwórz dedykowany formularz 2027 »</a>')
                     };
                 }
 
