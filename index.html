@@ -2566,6 +2566,11 @@
                 if (daysCount === 2) return isEuro ? 14 : 55;
                 return isEuro ? 15 : 60;
             }
+            function getTieredTotalEur(daysCount) {
+                if (daysCount <= 0) return 0;
+                if (daysCount > 10) return 100 + ((daysCount - 10) * 5);
+                return daysCount * getTieredDailyRate(daysCount, true);
+            }
             function getTieredSavingsText(daysCount, totalPln, totalEur) {
                 var basePln = daysCount * 60;
                 var baseEur = daysCount * 15;
@@ -4922,7 +4927,7 @@
                     }
                     var srvRateEur = isWeekPack ? 10 : getTieredDailyRate(srvOnlyDays, true);
                     var totalSrvPln = getPolishMarginalTotal(srvOnlyDays);
-                    var totalSrvEur = srvOnlyDays * srvRateEur;
+                    var totalSrvEur = getTieredTotalEur(srvOnlyDays);
                     var srvRateLabel = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(srvOnlyDays, totalSrvPln)) : (srvRateEur + " €");
                     var srvSavingsTxt = getTieredSavingsText(srvOnlyDays, totalSrvPln, totalSrvEur);
                     var srvPay = computePaymentTotals(totalSrvPln, totalSrvEur);
@@ -5033,7 +5038,7 @@
                 if (selectedService === "wystawki") {
                     if (isWeekPack) {
                         var wpPln = getPolishMarginalTotal(wystDays);
-                        var wpEur = wystDays * 10;
+                        var wpEur = getTieredTotalEur(wystDays);
                         var wpRateLabel = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(wystDays, wpPln)) : "10 €";
                         var wpSavingsTxt = getTieredSavingsText(wystDays, wpPln, wpEur);
                         var wpPay = computePaymentTotals(wpPln, wpEur);
@@ -5102,7 +5107,7 @@
 
                     var wystRateTierEur = getTieredDailyRate(wystDays, true);
                     var totalWystPln = getPolishMarginalTotal(wystDays);
-                    var totalWystEur = wystDays * wystRateTierEur;
+                    var totalWystEur = getTieredTotalEur(wystDays);
                     var wystRateTierText = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(wystDays, totalWystPln)) : (wystRateTierEur + " €");
                     var wystSavingsTxt = getTieredSavingsText(wystDays, totalWystPln, totalWystEur);
                     var wystPay = computePaymentTotals(totalWystPln, totalWystEur);
@@ -5163,9 +5168,9 @@
                 var wystRateEur = isWeekPack ? 10 : getTieredDailyRate(wystDays, true);
                 var srvObaRateEur = isWeekPack ? 10 : getTieredDailyRate(srvDays, true);
                 var wystPln = getPolishMarginalTotal(wystDays);
-                var wystEur = wystDays * wystRateEur;
+                var wystEur = getTieredTotalEur(wystDays);
                 var srvPln = getPolishMarginalTotal(srvDays);
-                var srvEur = srvDays * srvObaRateEur;
+                var srvEur = getTieredTotalEur(srvDays);
                 var wystRateLabel = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(wystDays, wystPln)) : (wystRateEur + " €");
                 var totalComboPln = wystPln + srvPln;
                 var totalComboEur = wystEur + srvEur;
