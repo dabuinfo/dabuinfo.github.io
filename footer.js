@@ -670,6 +670,8 @@
                     <p>
                         <span class="dabu-footer-copy">&copy; <span>${currentYear}</span> <a href="https://dabu-info.com/">dabu-info</a>. Wszelkie prawa zastrzeżone.</span>
                         <span class="dabu-footer-sep" aria-hidden="true">&middot;</span>
+                        <a href="https://dabu-info.com/regulamin.html" class="dabu-footer-privacy">Regulamin</a>
+                        <span class="dabu-footer-sep" aria-hidden="true">&middot;</span>
                         <a href="https://dabu-info.com/politykaprywatnosci.html" class="dabu-footer-privacy">Polityka Prywatności</a>
                     </p>
                 </div>
