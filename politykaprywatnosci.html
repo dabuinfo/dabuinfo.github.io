@@ -224,15 +224,22 @@
     }
 
     function getLanguage() {
-        const userLang = navigator.language || navigator.userLanguage;
-        if (!userLang) return 'pl';
-        const code = userLang.split('-')[0];
-        const supported = ['pl', 'de', 'cs', 'sk', 'hu', 'bs', 'rom', 'bg', 'tr'];
-        return supported.includes(code) ? code : 'pl';
+        const langs = Array.isArray(navigator.languages) && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || navigator.userLanguage || 'en'];
+        const supported = ['pl', 'de', 'en', 'cs', 'sk', 'hu', 'ro', 'bs', 'uk', 'bg', 'tr'];
+        for (const raw of langs) {
+            const code = String(raw || '').split('-')[0].toLowerCase();
+            if (supported.includes(code)) return code;
+            if (code === 'hr' || code === 'sr') return 'bs';
+            if (code === 'ru' || code === 'be') return 'uk';
+            if (code === 'rom') return 'ro';
+        }
+        return 'en';
     }
 
     const lang = getLanguage();
-    
+
     const i18n = {
         pl: {
             welcome_title: "Polityka Prywatności i RODO",
@@ -263,9 +270,9 @@
             sec1_desc: "Der Verantwortliche für Ihre personenbezogenen Daten bin ich,",
             sec1_contact: "Bei allen Fragen zu Ihren Daten kontaktieren Sie mich bitte unter:",
             sec2_title: "2. Welche Daten sammle ich?",
-            sec2_desc: "Ich sammle nur das absolute Minimum, das für die Funktion des Tools erforderlich ist: Ihre E-Mail-Adresse und Ihre Zugangs-PIN.",
+            sec2_desc: "Ich sammle nur das absolute Minimum, das für den Betrieb der Website und App erforderlich ist: Ihre E-Mail-Adresse, Ihre Telefonnummer (falls in der Bestellung angegeben), Ihren Zugangs-PIN sowie – ausschließlich bei freiwilliger Anmeldung mit Ihrem Google-Konto – grundlegende Google-Profildaten (E-Mail-Adresse, Name / Profilname und Profilbild-URL).",
             sec3_title: "3. Zu welchem Zweck sammle ich Daten?",
-            sec3_desc: "Ich verarbeite Daten ausschließlich, um ein Konto zu erstellen, Zugang zur geschlossenen Abfalldatenbank zu gewähren und optional wichtige Benachrichtigungen zu senden.",
+            sec3_desc: "Ich verarbeite Daten ausschließlich zur Bearbeitung von Bestellungen, zur Freischaltung gekaufter Berichte und Karten, zur automatischen Prüfung des Stammkundenrabatts (VIP) nach Google-Anmeldung, zur Anzeige aktiver Bestellungen in der Web App sowie zum optionalen Versand wichtiger Benachrichtigungen.",
             sec4_title: "4. Ihre Rechte",
             sec4_intro: "Gemäß der DSGVO haben Sie das volle Recht auf:",
             right_1: "Zugang zu Ihren Daten,",
@@ -274,9 +281,31 @@
             right_4: "Einschränkung der Verarbeitung,",
             right_5: "Datenübertragbarkeit,",
             right_6: "Widerruf der Einwilligung jederzeit.",
-            sec4_outro: "Um Ihr Konto zu löschen lub Ihre Rechte auszuüben, schreiben Sie mir einfach eine E-Mail.",
-            sec5_title: "5. Datensicherheit",
-            sec5_desc: "Ihre Daten werden sicher auf Google-Servern (Google Tabellen) gespeichert. Ich gebe sie nicht weiter, verkaufe sie nicht und übermittle sie nicht an Marketingagenturen."
+            sec4_outro: "Um Ihr Konto zu löschen oder Ihre Rechte auszuüben, schreiben Sie mir einfach eine E-Mail.",
+            sec5_title: "5. Datensicherheit & Anmeldung über Google",
+            sec5_desc: "Ihre Daten werden sicher in der Google-Infrastruktur (Google Tabellen / Google Drive) gespeichert. Die Anmeldung über Google (OAuth 2.0) ist freiwillig – das Sitzungstoken wird ausschließlich lokal im Speicher Ihres Browsers (localStorage) abgelegt und beim Abmelden gelöscht. Ich gebe personenbezogene Daten nicht weiter, verkaufe sie nicht und übermittle sie nicht an Marketingagenturen."
+        },
+        en: {
+            welcome_title: "Privacy Policy & GDPR",
+            intro: "I want you to feel safe here, so below I explain how I process your personal data.",
+            sec1_title: "1. Personal Data Controller",
+            sec1_desc: "The controller of your personal data is,",
+            sec1_contact: "For any matters related to your data, you can contact me at:",
+            sec2_title: "2. What data do I collect?",
+            sec2_desc: "I collect only the absolute minimum required for the website and app to work: your e-mail address, phone number (if provided in your order), access PIN code, and – solely if you voluntarily sign in with Google – basic Google profile details (e-mail address, name / profile name, and profile picture URL).",
+            sec3_title: "3. Why do I collect this data?",
+            sec3_desc: "I process your data exclusively to fulfill orders, grant access to purchased reports and maps, automatically verify your returning customer (VIP) discount after signing in with Google, display your active orders in the Web App, and optionally send important notifications.",
+            sec4_title: "4. Your rights",
+            sec4_intro: "Under the GDPR, you have the full right to:",
+            right_1: "access your personal data,",
+            right_2: "rectify (correct) your data,",
+            right_3: "completely erase your data (right to be forgotten),",
+            right_4: "restrict processing,",
+            right_5: "data portability,",
+            right_6: "withdraw consent at any time.",
+            sec4_outro: "To delete your account or exercise your rights, simply send me an e-mail.",
+            sec5_title: "5. Data security & Google Sign-In",
+            sec5_desc: "Your data is securely stored in Google infrastructure (Google Sheets / Google Drive). Signing in with Google (OAuth 2.0) is optional – the session token is stored only locally in your browser memory (localStorage) and removed upon sign-out. I do not share, sell, or transfer personal data to marketing agencies."
         },
         cs: {
             welcome_title: "Zásady ochrany osobních údajů a GDPR",
@@ -285,9 +314,9 @@
             sec1_desc: "Správcem vašich osobních údajů jsem já,",
             sec1_contact: "Ve všech záležitostech týkajících se údajů mě kontaktujte na adrese:",
             sec2_title: "2. Jaké údaje shromažďuji?",
-            sec2_desc: "Shromažďuji pouze absolutní minimum nezbytné pro fungování nástroje: vaši e-mailovou adresu a vámi zvolený přístupový PIN.",
+            sec2_desc: "Shromažďuji pouze absolutní minimum nezbytné pro fungování webu a aplikace: vaši e-mailovou adresu, telefonní číslo (pokud ho uvedete v objednávce), přístupový PIN kód a – výhradně při dobrovolném přihlášení přes účet Google – základní údaje profilu Google (e-mailovou adresu, jméno / název profilu a URL profilového obrázku).",
             sec3_title: "3. Za jakým účelem shromažďuji údaje?",
-            sec3_desc: "Údaje zpracovávám výhradně za účelem vytvoření účtu, poskytnutí přístupu do uzavřené databáze svozů a případného zasílání důležitých oznámení.",
+            sec3_desc: "Údaje zpracovávám výhradně za účelem vyřízení objednávek, poskytnutí přístupu k zakoupeným reportům a mapám, automatického ověření slevy pro stálé zákazníky (VIP) po přihlášení přes Google, zobrazení aktivních objednávek ve Web App a případného zasílání důležitých oznámení.",
             sec4_title: "4. Vaše práva",
             sec4_intro: "Podle GDPR máte plné právo na:",
             right_1: "přístup ke svým údajům,",
@@ -297,8 +326,8 @@
             right_5: "přenositelnost údajů,",
             right_6: "odvolání souhlasu kdykoli.",
             sec4_outro: "Chcete-li účet smazat nebo uplatnit svá práva, jednoduše mi napište e-mail.",
-            sec5_title: "5. Zabezpečení údajů",
-            sec5_desc: "Vaše údaje jsou bezpečně uloženy na serverech Google (Google Tabulky). Nesdílím je, neprodávám ani nepředávám marketingovým agenturám."
+            sec5_title: "5. Zabezpečení údajů a přihlášení přes Google",
+            sec5_desc: "Vaše údaje jsou bezpečně uloženy v infrastruktuře Google (Tabulky Google / Disk Google). Přihlášení přes Google (OAuth 2.0) je dobrovolné – token relace se ukládá pouze lokálně v paměti prohlížeče (localStorage) a po odhlášení je odstraněn. Osobní údaje nesdílím, neprodávám ani nepředávám marketingovým agenturám."
         },
         sk: {
             welcome_title: "Zásady ochrany osobných údajov a GDPR",
@@ -307,9 +336,9 @@
             sec1_desc: "Správcom vašich osobných údajov som ja,",
             sec1_contact: "Vo všetkých záležitostiach týkajúcich sa údajov ma kontaktujte na adrese:",
             sec2_title: "2. Aké údaje zbieram?",
-            sec2_desc: "Zbieram iba absolútne minimum nevyhnutné pre fungovanie nástroja: vašu e-mailovú adresu a vami zvolený prístupový PIN.",
+            sec2_desc: "Zbieram iba absolútne minimum nevyhnutné na fungovanie webu a aplikácie: vašu e-mailovú adresu, telefónne číslo (ak ho uvediete v objednávke), prístupový PIN kód a – výlučne pri dobrovoľnom prihlásení cez účet Google – základné údaje profilu Google (e-mailovú adresu, meno / názov profilu a URL profilového obrázka).",
             sec3_title: "3. Za akým účelom zbieram údaje?",
-            sec3_desc: "Údaje spracovávam výlučne za účelom vytvorenia účtu, poskytnutia prístupu do uzavretej databázy vývozov a prípadného zasielania dôležitých oznámení.",
+            sec3_desc: "Údaje spracovávam výlučne na vybavenie objednávok, poskytnutie prístupu k zakúpeným reportom a mapám, automatické overenie zľavy pre stálych zákazníkov (VIP) po prihlásení cez Google, zobrazenie aktívnych objednávok vo Web App a voliteľné zasielanie dôležitých oznámení.",
             sec4_title: "4. Vaše práva",
             sec4_intro: "Podľa GDPR máte plné právo na:",
             right_1: "prístup k svojim údajom,",
@@ -319,19 +348,19 @@
             right_5: "prenosnosť údajov,",
             right_6: "odvolanie súhlasu kedykoľvek.",
             sec4_outro: "Ak chcete účet zmazať alebo uplatniť svoje práva, jednoducho mi napíšte e-mail.",
-            sec5_title: "5. Zabezpečenie údajov",
-            sec5_desc: "Vaše údaje sú bezpečně uložené na serveroch Google (Google Tabuľky). Nezdieľam ich, nepredávam ani neodovzdávam marketingovým agentúram."
+            sec5_title: "5. Zabezpečenie údajov a prihlásenie cez Google",
+            sec5_desc: "Vaše údaje sú bezpečne uložené v infraštruktúre Google (Tabuľky Google / Disk Google). Prihlásenie cez Google (OAuth 2.0) je dobrovoľné – token relácie sa ukladá iba lokálne v pamäti prehliadača (localStorage) a po odhlásení sa odstráni. Osobné údaje nezdieľam, nepredávam ani neodovzdávam marketingovým agentúram."
         },
         hu: {
             welcome_title: "Adatvédelmi irányelvek és GDPR",
             intro: "Szeretném, ha biztonságban érezné magát itt, ezért az alábbiakban elmagyarázom, hogyan kezelem személyes adatait.",
             sec1_title: "1. Adatkezelő",
             sec1_desc: "Személyes adatainak kezelője én vagyok,",
-            sec1_contact: "Az adatokkal kapcsolatos minden ügyben az alábbi címen léphetek velem kapcsolatba:",
+            sec1_contact: "Az adatokkal kapcsolatos minden ügyben az alábbi címen léphet velem kapcsolatba:",
             sec2_title: "2. Milyen adatokat gyűjtök?",
-            sec2_desc: "Csak az eszköz működéséhez feltétlenül szükséges minimumot gyűjtöm: az Ön e-mail címét és az Ön által megadott hozzáférési PIN-kódot.",
+            sec2_desc: "Csak a weboldal és az alkalmazás működéséhez feltétlenül szükséges minimumot gyűjtöm: az Ön e-mail címét, telefonszámát (ha megadta a rendelésben), hozzáférési PIN-kódját, valamint – kizárólag önkéntes Google-bejelentkezés esetén – az alapvető Google-profiladatokat (e-mail cím, név / profilnév és profilkép URL-címe).",
             sec3_title: "3. Milyen célból gyűjtök adatokat?",
-            sec3_desc: "Az adatokat kizárólag fiók létrehozása, a zárt hulladékgyűjtési adatbázishoz való hozzáférés biztosítása és opcionális fontos értesítések küldése céljából kezelem.",
+            sec3_desc: "Az adatokat kizárólag megrendelések teljesítése, a megvásárolt jelentésekhez és térképekhez való hozzáférés biztosítása, Google-bejelentkezés után a törzsvásárlói kedvezmény (VIP) automatikus ellenőrzése, a Web Appban az aktív rendelések megjelenítése és opcionális fontos értesítések küldése céljából kezelem.",
             sec4_title: "4. Az Ön jogai",
             sec4_intro: "A GDPR értelmében teljes joga van:",
             right_1: "hozzáférni adataihoz,",
@@ -341,8 +370,30 @@
             right_5: "az adathordozhatósághoz,",
             right_6: "a hozzájárulás bármikori visszavonásához.",
             sec4_outro: "Fiókja törléséhez vagy jogai gyakorlásához egyszerűen írjon nekem egy e-mailt.",
-            sec5_title: "5. Adatbiztonság",
-            sec5_desc: "Adatait biztonságosan tároljuk a Google szerverein (Google Táblázatok). Nem osztom meg, nem adom el és nem továbbítom őket marketingügynökségeknek."
+            sec5_title: "5. Adatbiztonság és bejelentkezés Google-fiókkal",
+            sec5_desc: "Adatait biztonságosan tároljuk a Google infrastruktúrájában (Google Táblázatok / Google Drive). A Google-bejelentkezés (OAuth 2.0) önkéntes – a munkamenet-token kizárólag helyben, a böngésző memóriájában (localStorage) tárolódik, és kijelentkezéskor törlődik. A személyes adatokat nem osztom meg, nem adom el és nem továbbítom marketingügynökségeknek."
+        },
+        ro: {
+            welcome_title: "Politica de Confidențialitate și GDPR",
+            intro: "Vreau să te simți în siguranță aici, așa că mai jos îți explic cum îți prelucrez datele cu caracter personal.",
+            sec1_title: "1. Operatorul de date cu caracter personal",
+            sec1_desc: "Operatorul datelor tale cu caracter personal sunt eu,",
+            sec1_contact: "Pentru orice solicitare legată de date, mă poți contacta la adresa:",
+            sec2_title: "2. Ce date colectez?",
+            sec2_desc: "Colectez doar minimul absolut necesar pentru funcționarea site-ului și a aplicației: adresa ta de e-mail, numărul de telefon (dacă îl oferi în comandă), codul PIN de acces și – exclusiv dacă te conectezi voluntar cu contul Google – datele de bază ale profilului Google (adresa de e-mail, numele / numele profilului și URL-ul fotografiei de profil).",
+            sec3_title: "3. În ce scop colectez datele?",
+            sec3_desc: "Prelucrez datele exclusiv pentru procesarea comenzilor, acordarea accesului la rapoartele și hărțile achiziționate, verificarea automată a reducerii de client fidel (VIP) după autentificarea cu Google, afișarea comenzilor active în Web App și trimiterea opțională de notificări importante.",
+            sec4_title: "4. Drepturile tale",
+            sec4_intro: "Conform GDPR, ai dreptul deplin la:",
+            right_1: "accesul la datele tale,",
+            right_2: "rectificarea (corectarea) datelor,",
+            right_3: "ștergerea completă a datelor (dreptul de a fi uitat),",
+            right_4: "restricționarea prelucrării,",
+            right_5: "portabilitatea datelor,",
+            right_6: "retragerea consimțământului în orice moment.",
+            sec4_outro: "Pentru a-ți șterge contul sau a-ți exercita drepturile, trimite-mi pur și simplu un e-mail.",
+            sec5_title: "5. Securitatea datelor și autentificarea prin Google",
+            sec5_desc: "Datele tale sunt stocate în siguranță în infrastructura Google (Google Sheets / Google Drive). Autentificarea prin Google (OAuth 2.0) este opțională – tokenul de sesiune este stocat doar local în memoria browserului tău (localStorage) și este șters la deconectare. Nu partajez, nu vând și nu transmit datele personale agențiilor de marketing."
         },
         bs: {
             welcome_title: "Politika privatnosti i GDPR",
@@ -351,9 +402,9 @@
             sec1_desc: "Administrator vaših ličnih podataka sam ja,",
             sec1_contact: "U svim pitanjima vezanim za podatke, kontaktirajte me na adresu:",
             sec2_title: "2. Koje podatke prikupljam?",
-            sec2_desc: "Prikupljam samo apsolutni minimum neophodan za rad alata: vašu e-mail adresu i pristupni PIN koji ste postavili.",
+            sec2_desc: "Prikupljam samo apsolutni minimum neophodan za rad stranice i aplikacije: vašu e-mail adresu, broj telefona (ako ga unesete u narudžbu), pristupni PIN kod i – isključivo uz dobrovoljnu prijavu putem Google naloga – osnovne podatke Google profila (e-mail adresu, ime i prezime / naziv profila i URL profilne slike).",
             sec3_title: "3. U koju svrhu prikupljam podatke?",
-            sec3_desc: "Podatke obrađujem isključivo u svrhu kreiranja naloga, odobravanja pristupa zatvorenoj bazi podataka o odvozu i opcionog slanja važnih obavijesti.",
+            sec3_desc: "Podatke obrađujem isključivo za realizaciju narudžbi, omogućavanje pristupa kupljenim izvještajima i mapama, automatsku provjeru popusta za stalne klijente (VIP) nakon prijave putem Google-a, prikaz aktivnih narudžbi u Web App-u i opciono slanje važnih obavijesti.",
             sec4_title: "4. Vaša prava",
             sec4_intro: "Prema GDPR-u, imate puno pravo na:",
             right_1: "pristup svojim podacima,",
@@ -363,30 +414,30 @@
             right_5: "prenosivost podataka,",
             right_6: "povlačenje pristanka u bilo kojem trenutku.",
             sec4_outro: "Da biste izbrisali nalog ili ostvarili svoja prava, jednostavno mi napišite e-mail.",
-            sec5_title: "5. Sigurnost podataka",
-            sec5_desc: "Vaši podaci se sigurno čuvaju na Google serverima (Google Sheets). Ne dijelim ih, ne prodajem niti ih prosljeđujem marketinškim agencijama."
+            sec5_title: "5. Sigurnost podataka i prijava putem Google-a",
+            sec5_desc: "Vaši podaci se sigurno čuvaju u Google infrastrukturi (Google Sheets / Google Drive). Prijava putem Google-a (OAuth 2.0) je dobrovoljna – token sesije se čuva isključivo lokalno u memoriji vašeg preglednika (localStorage) i briše se nakon odjave. Lične podatke ne dijelim, ne prodajem niti ih prosljeđujem marketinškim agencijama."
         },
-        rom: {
-            welcome_title: "Politika Privatoski thaj GDPR",
-            intro: "Kamav te aves sigur, d'aia phenav tuke sar leljav sama katar tje date.",
-            sec1_title: "1. Kon lel sama katar le date",
-            sec1_desc: "Me lav sama katar tje date,",
-            sec1_contact: "Te si tut pušimata katar le date, de duma amenca pe:",
-            sec2_title: "2. Save date kidas?",
-            sec2_desc: "Kidas numa so trubul katar o programo: tjo e-mail thaj o PIN kod so thodes.",
-            sec3_title: "3. Sostar kidas le date?",
-            sec3_desc: "Kidas le date te keras tuke konto, te das tuke drom ande baza katar le gunoja, thaj te bichalas tuke mesazhuria.",
-            sec4_title: "4. Tje drepturi",
-            sec4_intro: "Pala o GDPR, si tut drepto:",
-            right_1: "te dikhes tje date,",
-            right_2: "te paruves le date,",
-            right_3: "te stergis sa le date,",
-            right_4: "te limitis sar uźis le date,",
-            right_5: "te les le date tute,",
-            right_6: "te phenes ke chi kames te uźis le date maj dur.",
-            sec4_outro: "Te kames te stergis o konto, scriisar amenge email.",
-            sec5_title: "5. Arakhimos le datengo",
-            sec5_desc: "Tje date si arakhade mishto pe Google (Google Sheets). Ni biknas len thaj ni das len avrenge."
+        uk: {
+            welcome_title: "Політика конфіденційності та GDPR",
+            intro: "Я хочу, щоб ви почувалися тут у безпеці, тому нижче пояснюю, як обробляю ваші персональні дані.",
+            sec1_title: "1. Адміністратор персональних даних",
+            sec1_desc: "Адміністратором ваших персональних даних є я,",
+            sec1_contact: "З усіх питань щодо ваших даних ви можете зв'язатися зі мною за адресою:",
+            sec2_title: "2. Які дані я збираю?",
+            sec2_desc: "Я збираю лише абсолютний мінімум, необхідний для роботи сайту та застосунку: вашу електронну пошту, номер телефону (якщо ви вказуєте його в замовленні), PIN-код доступу та – виключно за добровільного входу через акаунт Google – базові дані профілю Google (e-mail, ім'я / назву профілю та URL фото профілю).",
+            sec3_title: "3. З якою метою я збираю дані?",
+            sec3_desc: "Дані обробляються виключно для виконання замовлень, надання доступу до придбаних звітів і карт, автоматичної перевірки знижки постійного клієнта (VIP) після входу через Google, відображення активних замовлень у Web App та необов'язкового надсилання важливих сповіщень.",
+            sec4_title: "4. Ваші права",
+            sec4_intro: "Згідно з GDPR ви маєте повне право на:",
+            right_1: "доступ до своїх даних,",
+            right_2: "виправлення даних,",
+            right_3: "повне видалення даних (право бути забутим),",
+            right_4: "обмеження обробки,",
+            right_5: "перенесення даних,",
+            right_6: "відкликання згоди в будь-який момент.",
+            sec4_outro: "Щоб видалити акаунт або скористатися своїми правами, просто напишіть мені на електронну пошту.",
+            sec5_title: "5. Захист даних і вхід через Google",
+            sec5_desc: "Ваші дані надійно зберігаються в інфраструктурі Google (Google Таблиці / Google Диск). Вхід через Google (OAuth 2.0) є добровільним – токен сесії зберігається виключно локально в пам'яті вашого браузера (localStorage) і видаляється після виходу. Я не передаю, не продаю і не розкриваю персональні дані маркетинговим агентствам."
         },
         bg: {
             welcome_title: "Политика за поверителност и GDPR",
@@ -395,9 +446,9 @@
             sec1_desc: "Администратор на вашите лични данни съм аз,",
             sec1_contact: "По всички въпроси, свързани с данните, се свържете с мен на адрес:",
             sec2_title: "2. Какви данни събирам?",
-            sec2_desc: "Събирам само абсолютния минимум, необходим за работата на инструмента: вашия имейл адрес и зададения от вас PIN за достъп.",
+            sec2_desc: "Събирам само абсолютния минимум, необходим за работата на сайта и приложението: вашия имейл адрес, телефонен номер (ако го посочите в поръчката), PIN код за достъп и – само при доброволно влизане с Google акаунт – основни данни от профила в Google (имейл адрес, име / име на профила и URL на профилната снимка).",
             sec3_title: "3. За каква цел събирам данни?",
-            sec3_desc: "Обработвам данни изключително с цел създаване на акаунт, предоставяне на достъп до затворената база данни за извозване и евентуално изпращане на важни известия.",
+            sec3_desc: "Обработвам данните изключително за изпълнение на поръчки, предоставяне на достъп до закупените отчети и карти, автоматична проверка на отстъпката за редовни клиенти (VIP) след вход с Google, показване на активните поръчки в Web App и по избор изпращане на важни известия.",
             sec4_title: "4. Вашите права",
             sec4_intro: "Съгласно GDPR имате пълното право на:",
             right_1: "достъп до вашите данни,",
@@ -407,37 +458,37 @@
             right_5: "преносимост на данните,",
             right_6: "оттегляне на съгласието по всяко време.",
             sec4_outro: "За да изтриете акаунта си или да упражните правата си, просто ми напишете имейл.",
-            sec5_title: "5. Сигурност на данните",
-            sec5_desc: "Вашите данни се съхраняват сигурно на сървърите на Google (Google Таблици). Не ги споделям, не ги продавам и не ги предавам на маркетингови агенции."
+            sec5_title: "5. Сигурност на данните и вход чрез Google",
+            sec5_desc: "Вашите данни се съхраняват сигурно в инфраструктурата на Google (Google Таблици / Google Диск). Входът чрез Google (OAuth 2.0) е доброволен – токенът на сесията се съхранява само локално в паметта на вашия браузър (localStorage) и се изтрива при изход. Не споделям, не продавам и не предавам лични данни на маркетингови агенции."
         },
         tr: {
             welcome_title: "Gizlilik Politikası ve GDPR",
-            intro: "Burada güvende hissetmenizi istiyorum, bu yüzden kişisel verilerinizi nasıl işlediğimi aşağıda açıklıyorum.",
-            sec1_title: "1. Kişisel Veri Yöneticisi",
-            sec1_desc: "Kişisel verilerinizin yöneticisi benim,",
-            sec1_contact: "Verilerle ilgili her türlü konuda benimle şu adresten iletişime geçebilirsiniz:",
+            intro: "Burada kendinizi güvende hissetmenizi istiyorum, bu yüzden kişisel verilerinizi nasıl işlediğimi aşağıda açıklıyorum.",
+            sec1_title: "1. Kişisel Veri Sorumlusu",
+            sec1_desc: "Kişisel verilerinizin sorumlusu benim,",
+            sec1_contact: "Verilerinizle ilgili her türlü konuda benimle şu adresten iletişime geçebilirsiniz:",
             sec2_title: "2. Hangi verileri topluyorum?",
-            sec2_desc: "Sadece aracın çalışması için kesinlikle gerekli olan minimum veriyi topluyorum: e-posta adresiniz ve belirlediğiniz erişim PIN'i.",
+            sec2_desc: "Sitenin ve uygulamanın çalışması için yalnızca kesinlikle gerekli olan minimum veriyi topluyorum: e-posta adresiniz, telefon numaranız (siparişte belirtirseniz), erişim PIN kodunuz ve – yalnızca Google hesabınızla gönüllü olarak giriş yaptığınızda – temel Google profil bilgileriniz (e-posta adresi, ad soyad / profil adı ve profil fotoğrafı URL'si).",
             sec3_title: "3. Verileri hangi amaçla topluyorum?",
-            sec3_desc: "Verileri yalnızca hesap oluşturmak, kapalı atık veritabanına erişim sağlamak ve isteğe bağlı önemli bildirimler göndermek amacıyla işliyorum.",
+            sec3_desc: "Verilerinizi yalnızca siparişleri gerçekleştirmek, satın alınan rapor ve haritalara erişim sağlamak, Google ile giriş sonrası daimi müşteri (VIP) indirimini otomatik doğrulamak, Web App içinde aktif siparişlerinizi göstermek ve isteğe bağlı önemli bildirimler göndermek amacıyla işliyorum.",
             sec4_title: "4. Haklarınız",
-            sec4_intro: "GDPR uyarınca tam hakka sahipsiniz:",
+            sec4_intro: "GDPR uyarınca aşağıdaki haklara tam olarak sahipsiniz:",
             right_1: "verilerinize erişim sağlama,",
             right_2: "verilerin düzeltilmesi,",
-            right_3: "tamamen silinme (unutulma hakkı),",
+            right_3: "verilerin tamamen silinmesi (unutulma hakkı),",
             right_4: "veri işlemenin kısıtlanması,",
             right_5: "verilerin taşınabilirliği,",
-            right_6: "istediğiniz zaman onayı geri çekme.",
+            right_6: "istediğiniz zaman rızanızı geri çekme.",
             sec4_outro: "Hesabınızı silmek veya haklarınızı kullanmak için bana e-posta yazmanız yeterlidir.",
-            sec5_title: "5. Veri güvenliği",
-            sec5_desc: "Verileriniz Google sunucularında (Google E-Tablolar) güvenli bir şekilde saklanmaktadır. Bunları paylaşmıyorum, satmıyorum veya pazarlama ajanslarına aktarmıyorum."
+            sec5_title: "5. Veri güvenliği ve Google ile giriş",
+            sec5_desc: "Verileriniz Google altyapısında (Google E-Tablolar / Google Drive) güvenli bir şekilde saklanmaktadır. Google ile giriş (OAuth 2.0) isteğe bağlıdır – oturum belirteci yalnızca tarayıcınızın yerel belleğinde (localStorage) tutulur ve çıkış yaptığınızda silinir. Kişisel verilerinizi paylaşmıyorum, satmıyorum ve pazarlama ajanslarına aktarmıyorum."
         }
     };
 
     if (i18n[lang]) {
         const t = i18n[lang];
         const content = document.getElementById('privacy-content');
-        if(content) {
+        if (content) {
             content.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (t[key]) {
@@ -446,6 +497,7 @@
             });
         }
         document.documentElement.lang = lang;
+        document.title = t.welcome_title;
     }
 })();
 // ]]>
@@ -462,8 +514,9 @@
 
     (function() {
         var userLang = (navigator.language || navigator.userLanguage || 'pl').substring(0, 2).toLowerCase();
+        var nativeLangs = ['pl', 'de', 'en', 'cs', 'sk', 'hu', 'ro', 'bs', 'hr', 'sr', 'uk', 'ru', 'be', 'bg', 'tr'];
 
-        if (userLang === 'pl') return;
+        if (nativeLangs.indexOf(userLang) !== -1) return;
 
         var matchCookie = document.cookie.match(/(^|;) ?googtrans=([^;]*)(;|$)/);
         var currentTrans = matchCookie ? matchCookie : null;
