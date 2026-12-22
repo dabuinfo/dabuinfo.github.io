@@ -1077,7 +1077,12 @@
             padding: 12px;
             max-height: 320px;
             overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #2c3b4f #0b1017;
         }
+        .qo-more-weeks-panel::-webkit-scrollbar { width: 6px; }
+        .qo-more-weeks-panel::-webkit-scrollbar-track { background: #0b1017; }
+        .qo-more-weeks-panel::-webkit-scrollbar-thumb { background: #2c3b4f; border-radius: 3px; }
         .qo-more-weeks-month {
             margin-bottom: 12px;
         }
@@ -3114,10 +3119,29 @@
 
             var PL_MONTH_NAMES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 
-            function hasApiDataForWeek(weekId) {
-                if (!isApiLoaded || !availabilityMatrixAll) return false;
-                var items = availabilityMatrixAll[String(weekId)];
-                return Array.isArray(items) && items.length > 0;
+            function getApiItemsForWeek(w) {
+                if (!isApiLoaded || !availabilityMatrixAll || !w) return [];
+                var items = availabilityMatrixAll[w.id];
+                if (!Array.isArray(items)) {
+                    items = availabilityMatrixAll[w.weekKey || String(w.weekNum)];
+                }
+                if (!Array.isArray(items) || items.length === 0) return [];
+                var targetYearStr = String(w.year);
+                var hasYearMatch = items.some(function(item) {
+                    var dStr = (item && item.daty) ? String(item.daty) : (item && item.dates ? String(item.dates) : "");
+                    return dStr.indexOf(targetYearStr) !== -1;
+                });
+                if (hasYearMatch) return items;
+                var hasAnyYear = items.some(function(item) {
+                    var dStr = (item && item.daty) ? String(item.daty) : (item && item.dates ? String(item.dates) : "");
+                    return /\b20\d{2}\b/.test(dStr);
+                });
+                if (hasAnyYear) return [];
+                return w.isPrimaryFour ? items : [];
+            }
+
+            function hasApiDataForWeek(w) {
+                return getApiItemsForWeek(w).length > 0;
             }
 
             function buildFourNearestWeeks() {
@@ -3155,7 +3179,8 @@
                     var monthKey = mon.getFullYear() + "-" + String(mon.getMonth() + 1).padStart(2, "0");
                     var monthLabel = PL_MONTH_NAMES[mon.getMonth()] + " " + mon.getFullYear();
                     list.push({
-                        id: String(iso.week),
+                        id: iso.year + "-" + String(iso.week),
+                        weekKey: String(iso.week),
                         weekNum: iso.week,
                         year: iso.year,
                         mondayDate: new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()),
@@ -3252,16 +3277,16 @@
                         return;
                     }
                     moreWeeksToggle.style.display = "block";
-                    var extraSelectedCount = extraWeeks.filter(function(w) { return activeIds.has(w.id); }).length;
-                    var extraAvailableCount = extraWeeks.filter(function(w) { return hasApiDataForWeek(w.id); }).length;
-                    var countSuffix = extraSelectedCount > 0 ? (" • wybrano: " + extraSelectedCount) : (extraAvailableCount > 0 ? (" • dostępnych: " + extraAvailableCount) : "");
-                    moreWeeksToggle.textContent = (moreWeeksExpanded ? "➖ Ukryj pozostałe tygodnie (2027)" : "➕ Pokaż więcej tygodni (2027)") + countSuffix;
+                    var totalSelectedCount = weeksOptions.filter(function(w) { return activeIds.has(w.id); }).length;
+                    var totalAvailableCount = weeksOptions.filter(function(w) { return hasApiDataForWeek(w); }).length;
+                    var countSuffix = " • wybrano: " + totalSelectedCount + (totalAvailableCount > 0 ? (" / " + totalAvailableCount) : "");
+                    moreWeeksToggle.textContent = (moreWeeksExpanded ? "➖ Ukryj wszystkie tygodnie (2027)" : "➕ Pokaż wszystkie tygodnie (2027)") + countSuffix;
                     moreWeeksPanel.style.display = moreWeeksExpanded ? "block" : "none";
 
                     if (moreWeeksExpanded) {
                         var groups = [];
                         var groupMap = {};
-                        extraWeeks.forEach(function(w) {
+                        weeksOptions.forEach(function(w) {
                             if (!groupMap[w.monthKey]) {
                                 groupMap[w.monthKey] = { label: w.monthLabel, weeks: [] };
                                 groups.push(groupMap[w.monthKey]);
@@ -3274,13 +3299,14 @@
                             panelHtml += '<div class="qo-more-weeks-month-title">' + g.label + '</div>';
                             panelHtml += '<div class="qo-more-weeks-grid">';
                             g.weeks.forEach(function(w) {
-                                var isAvail = hasApiDataForWeek(w.id);
+                                var isAvail = hasApiDataForWeek(w);
                                 var isActive = activeIds.has(w.id);
+                                var panelLabel = "KW " + w.weekNum;
                                 if (isAvail) {
                                     var mark = isActive ? "☑ " : "☐ ";
-                                    panelHtml += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + w.prefix + '</span><span class="qo-when-dates">' + w.rangeStr + '</span></button>';
+                                    panelHtml += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + panelLabel + '</span><span class="qo-when-dates">' + w.rangeStr + '</span></button>';
                                 } else {
-                                    panelHtml += '<button type="button" class="qo-when-btn is-disabled" disabled aria-disabled="true"><span class="qo-when-title">' + w.prefix + '</span><span class="qo-when-dates">' + w.rangeStr + ' • wkrótce</span></button>';
+                                    panelHtml += '<button type="button" class="qo-when-btn is-disabled" disabled aria-disabled="true"><span class="qo-when-title">' + panelLabel + '</span><span class="qo-when-dates">' + w.rangeStr + ' • wkrótce</span></button>';
                                 }
                             });
                             panelHtml += '</div></div>';
@@ -3385,7 +3411,7 @@
 
                 var regionsMap = new Map();
                 getActiveSelectedWeeks().forEach(function(w) {
-                    var weekItems = availabilityMatrixAll[w.id];
+                    var weekItems = getApiItemsForWeek(w);
                     if (!Array.isArray(weekItems)) return;
 
                     weekItems.forEach(function(item) {
