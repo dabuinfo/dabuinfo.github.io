@@ -1050,6 +1050,81 @@
             border-color: #2ecc71;
             color: #05140b;
         }
+        .qo-more-weeks-wrap {
+            margin-top: 10px;
+        }
+        .qo-more-weeks-toggle {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(46, 204, 113, 0.45);
+            color: #a7f3d0;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.16s ease, border-color 0.16s ease;
+        }
+        .qo-more-weeks-toggle:hover {
+            background: rgba(46, 204, 113, 0.12);
+            border-color: #2ecc71;
+        }
+        .qo-more-weeks-panel {
+            margin-top: 10px;
+            background: rgba(15, 23, 30, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .qo-more-weeks-month {
+            margin-bottom: 12px;
+        }
+        .qo-more-weeks-month:last-child {
+            margin-bottom: 0;
+        }
+        .qo-more-weeks-month-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .qo-more-weeks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+            gap: 6px;
+        }
+        .qo-more-weeks-grid .qo-when-btn {
+            padding: 7px 8px;
+            font-size: 0.79rem;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .qo-when-btn.is-disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+        .qo-when-btn.is-disabled:hover {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+        .qo-weeks-promo-note {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            background: rgba(46, 204, 113, 0.08);
+            border: 1px solid rgba(46, 204, 113, 0.28);
+            border-radius: 8px;
+            padding: 7px 10px;
+            line-height: 1.4;
+        }
         .qo-price-box {
             margin-top: 14px;
             background: #0d2117;
@@ -2057,6 +2132,13 @@
                     <div id="qoWeeksBlock">
                         <span class="qo-sub-label">Wybierz tydzień lub kilka tygodni (możesz zaznaczyć więcej niż jeden):</span>
                         <div class="qo-pills-row" id="qoWeeksRow"></div>
+                        <div class="qo-more-weeks-wrap" id="qoMoreWeeksWrap">
+                            <button type="button" class="qo-more-weeks-toggle" id="qoMoreWeeksToggle" aria-expanded="false">
+                                ➕ Pokaż więcej tygodni (2027)
+                            </button>
+                            <div class="qo-more-weeks-panel" id="qoMoreWeeksPanel" style="display: none;"></div>
+                            <div class="qo-weeks-promo-note" id="qoWeeksPromoNote" style="display: none;"></div>
+                        </div>
                     </div>
 
                     <!-- WYBÓR DOCELOWEGO REJONU (WYŁĄCZNIE Z DOSTĘPNYCH W WYBRANYM TYGODNIU) -->
@@ -2487,7 +2569,28 @@
                 if (savePln <= 0 && saveEur <= 0) return "";
                 return "oszczędzasz " + formatQoPrice(savePln, saveEur) + " vs. 1 dzień (" + formatQoPrice(60, 15) + ")";
             }
-            var QO_TIERED_RANGE_TEXT = qoIsPolish ? "40–60 zł" : "10–15 €";
+            function getPolishMarginalTotal(daysCount) {
+                var d = Math.max(0, Math.floor(Number(daysCount) || 0));
+                if (d <= 0) return 0;
+                var total = 0;
+                for (var i = 1; i <= d; i++) {
+                    if (i === 1) total += 60;
+                    else if (i === 2) total += 50;
+                    else if (i === 3) total += 40;
+                    else if (i === 4) total += 30;
+                    else if (i === 5) total += 20;
+                    else if (i <= 10) total += 16;
+                    else if (i <= 15) total += 14;
+                    else total += 10;
+                }
+                return total;
+            }
+            function getPolishAvgDailyRateText(daysCount, totalPln) {
+                if (!daysCount || daysCount <= 0) return "20–60 zł";
+                var avg = Math.round((totalPln / daysCount) * 100) / 100;
+                return (Math.abs(avg - Math.round(avg)) < 0.001 ? String(Math.round(avg)) : avg.toFixed(2).replace(".", ",")) + " zł";
+            }
+            var QO_TIERED_RANGE_TEXT = qoIsPolish ? "20–60 zł" : "10–15 €";
             var selectedPaymentType = qoIsPolish ? "blik" : "iban";
             var selectedPaymentMethod = qoIsPolish ? "BLIK (+48 733 035 301)" : "IBAN (PL33 1020 5297 0000 1702 0290 9323)";
 
@@ -2609,6 +2712,10 @@
             var availableDaysBlock = document.getElementById("qoAvailableDaysBlock");
             var serviceDaysBlock = document.getElementById("qoServiceDaysBlock");
             var weeksRow = document.getElementById("qoWeeksRow");
+            var moreWeeksToggle = document.getElementById("qoMoreWeeksToggle");
+            var moreWeeksPanel = document.getElementById("qoMoreWeeksPanel");
+            var weeksPromoNote = document.getElementById("qoWeeksPromoNote");
+            var moreWeeksExpanded = false;
             var regionsBlock = document.getElementById("qoRegionsBlock");
             var regionsSubLabelEl = document.getElementById("qoRegionsSubLabel");
             var selectedTagsEl = document.getElementById("qoSelectedRegionsTags");
@@ -3005,6 +3112,14 @@
                 });
             }
 
+            var PL_MONTH_NAMES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+
+            function hasApiDataForWeek(weekId) {
+                if (!isApiLoaded || !availabilityMatrixAll) return false;
+                var items = availabilityMatrixAll[String(weekId)];
+                return Array.isArray(items) && items.length > 0;
+            }
+
             function buildFourNearestWeeks() {
                 var now = new Date();
                 var day = now.getDay();
@@ -3023,15 +3138,22 @@
                     return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
                 };
 
+                var endLimit = new Date(2027, 11, 31, 23, 59, 59);
                 var list = [];
-                for (var i = 0; i < 4; i++) {
+                for (var i = 0; i < 65; i++) {
                     var mon = new Date(baseMonday);
                     mon.setDate(baseMonday.getDate() + i * 7);
+                    if (mon > endLimit) break;
                     var sun = new Date(mon);
                     sun.setDate(mon.getDate() + 6);
                     var iso = getISOWeekInfo(mon);
                     var rangeStr = fmt(mon) + "–" + fmt(sun);
-                    var prefix = i === 0 ? "Ten tydzień" : (i === 1 ? "Następny" : "+" + i + " tyg.");
+                    var isPrimaryFour = (i < 4);
+                    var prefix = isPrimaryFour
+                        ? (i === 0 ? "Ten tydzień" : (i === 1 ? "Następny" : "+" + i + " tyg."))
+                        : ("KW " + iso.week);
+                    var monthKey = mon.getFullYear() + "-" + String(mon.getMonth() + 1).padStart(2, "0");
+                    var monthLabel = PL_MONTH_NAMES[mon.getMonth()] + " " + mon.getFullYear();
                     list.push({
                         id: String(iso.week),
                         weekNum: iso.week,
@@ -3039,6 +3161,9 @@
                         mondayDate: new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()),
                         prefix: prefix,
                         rangeStr: rangeStr,
+                        monthKey: monthKey,
+                        monthLabel: monthLabel,
+                        isPrimaryFour: isPrimaryFour,
                         btnText: prefix + " (" + rangeStr + ")",
                         fullLabel: "KW " + iso.week + " (" + rangeStr + "." + sun.getFullYear() + ")"
                     });
@@ -3059,13 +3184,46 @@
                 return active;
             }
 
+            function handleWeekToggleClick(wId) {
+                if (!wId) return;
+                if (selectedWeekIds.has(wId)) {
+                    if (selectedWeekIds.size <= 1) return;
+                    selectedWeekIds.delete(wId);
+                } else {
+                    selectedWeekIds.add(wId);
+                    if (selectedWeekIds.size >= 2 && selectedDays !== "tydzien") {
+                        selectedDays = "tydzien";
+                        document.querySelectorAll(".qo-day-btn").forEach(function(b) {
+                            b.classList.toggle("active", b.getAttribute("data-days") === "tydzien");
+                        });
+                    }
+                }
+                clearError();
+                renderWeekButtons();
+                pruneSelectedRegionsToCurrentWeek();
+                pruneSelectedDatesToAvailable();
+                syncDatesForSelection(null, "weekChange");
+                refreshRegionSelectionUI();
+            }
+
+            if (moreWeeksToggle) {
+                moreWeeksToggle.addEventListener("click", function() {
+                    moreWeeksExpanded = !moreWeeksExpanded;
+                    moreWeeksToggle.setAttribute("aria-expanded", moreWeeksExpanded ? "true" : "false");
+                    renderWeekButtons();
+                });
+            }
+
             function renderWeekButtons() {
                 if (!weeksRow) return;
                 weeksOptions = buildFourNearestWeeks();
                 var activeWeeks = getActiveSelectedWeeks();
                 var activeIds = new Set(activeWeeks.map(function(w) { return w.id; }));
+                var primaryWeeks = weeksOptions.filter(function(w) { return w.isPrimaryFour; });
+                var extraWeeks = weeksOptions.filter(function(w) { return !w.isPrimaryFour; });
+
                 var html = "";
-                weeksOptions.forEach(function(w) {
+                primaryWeeks.forEach(function(w) {
                     var isActive = activeIds.has(w.id);
                     var mark = isActive ? "☑ " : "☐ ";
                     html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + w.prefix + '</span><span class="qo-when-dates">(' + w.rangeStr + ')</span></button>';
@@ -3074,28 +3232,67 @@
 
                 weeksRow.querySelectorAll(".qo-when-btn").forEach(function(btn) {
                     btn.addEventListener("click", function() {
-                        var wId = btn.getAttribute("data-week-id");
-                        if (!wId) return;
-                        if (selectedWeekIds.has(wId)) {
-                            if (selectedWeekIds.size <= 1) return;
-                            selectedWeekIds.delete(wId);
-                        } else {
-                            selectedWeekIds.add(wId);
-                            if (selectedWeekIds.size >= 2 && selectedDays !== "tydzien") {
-                                selectedDays = "tydzien";
-                                document.querySelectorAll(".qo-day-btn").forEach(function(b) {
-                                    b.classList.toggle("active", b.getAttribute("data-days") === "tydzien");
-                                });
-                            }
-                        }
-                        clearError();
-                        renderWeekButtons();
-                        pruneSelectedRegionsToCurrentWeek();
-                        pruneSelectedDatesToAvailable();
-                        syncDatesForSelection(null, "weekChange");
-                        refreshRegionSelectionUI();
+                        handleWeekToggleClick(btn.getAttribute("data-week-id"));
                     });
                 });
+
+                if (weeksPromoNote) {
+                    if (qoIsPolish) {
+                        weeksPromoNote.style.display = "block";
+                        weeksPromoNote.innerHTML = "🔥 <strong>1 tydz. (5 dni) = 200 zł</strong> • <strong>4 tyg. (20 dni) = 400 zł</strong> • każdy kolejny dzień (21+) = tylko <strong>+10 zł</strong>";
+                    } else {
+                        weeksPromoNote.style.display = "none";
+                    }
+                }
+
+                if (moreWeeksToggle && moreWeeksPanel) {
+                    if (extraWeeks.length === 0) {
+                        moreWeeksToggle.style.display = "none";
+                        moreWeeksPanel.style.display = "none";
+                        return;
+                    }
+                    moreWeeksToggle.style.display = "block";
+                    var extraSelectedCount = extraWeeks.filter(function(w) { return activeIds.has(w.id); }).length;
+                    var extraAvailableCount = extraWeeks.filter(function(w) { return hasApiDataForWeek(w.id); }).length;
+                    var countSuffix = extraSelectedCount > 0 ? (" • wybrano: " + extraSelectedCount) : (extraAvailableCount > 0 ? (" • dostępnych: " + extraAvailableCount) : "");
+                    moreWeeksToggle.textContent = (moreWeeksExpanded ? "➖ Ukryj pozostałe tygodnie (2027)" : "➕ Pokaż więcej tygodni (2027)") + countSuffix;
+                    moreWeeksPanel.style.display = moreWeeksExpanded ? "block" : "none";
+
+                    if (moreWeeksExpanded) {
+                        var groups = [];
+                        var groupMap = {};
+                        extraWeeks.forEach(function(w) {
+                            if (!groupMap[w.monthKey]) {
+                                groupMap[w.monthKey] = { label: w.monthLabel, weeks: [] };
+                                groups.push(groupMap[w.monthKey]);
+                            }
+                            groupMap[w.monthKey].weeks.push(w);
+                        });
+                        var panelHtml = "";
+                        groups.forEach(function(g) {
+                            panelHtml += '<div class="qo-more-weeks-month">';
+                            panelHtml += '<div class="qo-more-weeks-month-title">' + g.label + '</div>';
+                            panelHtml += '<div class="qo-more-weeks-grid">';
+                            g.weeks.forEach(function(w) {
+                                var isAvail = hasApiDataForWeek(w.id);
+                                var isActive = activeIds.has(w.id);
+                                if (isAvail) {
+                                    var mark = isActive ? "☑ " : "☐ ";
+                                    panelHtml += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + w.prefix + '</span><span class="qo-when-dates">' + w.rangeStr + '</span></button>';
+                                } else {
+                                    panelHtml += '<button type="button" class="qo-when-btn is-disabled" disabled aria-disabled="true"><span class="qo-when-title">' + w.prefix + '</span><span class="qo-when-dates">' + w.rangeStr + ' • wkrótce</span></button>';
+                                }
+                            });
+                            panelHtml += '</div></div>';
+                        });
+                        moreWeeksPanel.innerHTML = panelHtml;
+                        moreWeeksPanel.querySelectorAll(".qo-when-btn:not(.is-disabled)").forEach(function(btn) {
+                            btn.addEventListener("click", function() {
+                                handleWeekToggleClick(btn.getAttribute("data-week-id"));
+                            });
+                        });
+                    }
+                }
             }
 
             function getMinOrderDate() {
@@ -4697,11 +4894,10 @@
                             subHtml: "Zaznacz powyżej co najmniej 1 listę serwisów / hal (" + selectedCountry + ") — stawka to " + QO_RATE_TEXT + " / dzień."
                         };
                     }
-                    var srvRatePln = isWeekPack ? 40 : getTieredDailyRate(srvOnlyDays, false);
                     var srvRateEur = isWeekPack ? 10 : getTieredDailyRate(srvOnlyDays, true);
-                    var srvRateLabel = formatQoPrice(srvRatePln, srvRateEur);
-                    var totalSrvPln = srvOnlyDays * srvRatePln;
+                    var totalSrvPln = getPolishMarginalTotal(srvOnlyDays);
                     var totalSrvEur = srvOnlyDays * srvRateEur;
+                    var srvRateLabel = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(srvOnlyDays, totalSrvPln)) : (srvRateEur + " €");
                     var srvSavingsTxt = getTieredSavingsText(srvOnlyDays, totalSrvPln, totalSrvEur);
                     var srvPay = computePaymentTotals(totalSrvPln, totalSrvEur);
                     var srvDesc = hasSrvCustomDates
@@ -4810,13 +5006,14 @@
 
                 if (selectedService === "wystawki") {
                     if (isWeekPack) {
-                        var wpPln = wystDays * 40;
+                        var wpPln = getPolishMarginalTotal(wystDays);
                         var wpEur = wystDays * 10;
+                        var wpRateLabel = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(wystDays, wpPln)) : "10 €";
                         var wpSavingsTxt = getTieredSavingsText(wystDays, wpPln, wpEur);
                         var wpPay = computePaymentTotals(wpPln, wpEur);
                         if (hasDbDays) {
                             var mainTitleWp = "💰 Cena końcowa (" + weekPackGenitive + "): " + wpPay.finalText;
-                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " w bazie × " + QO_RATE_TEXT + (wpSavingsTxt ? " (" + wpSavingsTxt + ")" : "")];
+                            var subPartsWp = [wystDays + " " + formatDayWord(wystDays) + singleClusterDatesStr + " w bazie × " + wpRateLabel + (wpSavingsTxt ? " (" + wpSavingsTxt + ")" : "")];
                             if (corridors.isMergedSingleCorridor) {
                                 mainTitleWp = "💰 Cena końcowa (korytarz wspólny): " + wpPay.finalText;
                                 subPartsWp.push(corridors.totalSavedDays > 0
@@ -4877,11 +5074,10 @@
                         };
                     }
 
-                    var wystRateTierPln = getTieredDailyRate(wystDays, false);
                     var wystRateTierEur = getTieredDailyRate(wystDays, true);
-                    var wystRateTierText = formatQoPrice(wystRateTierPln, wystRateTierEur);
-                    var totalWystPln = wystDays * wystRateTierPln;
+                    var totalWystPln = getPolishMarginalTotal(wystDays);
                     var totalWystEur = wystDays * wystRateTierEur;
+                    var wystRateTierText = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(wystDays, totalWystPln)) : (wystRateTierEur + " €");
                     var wystSavingsTxt = getTieredSavingsText(wystDays, totalWystPln, totalWystEur);
                     var wystPay = computePaymentTotals(totalWystPln, totalWystEur);
                     var singleMain = "💰 Cena końcowa: " + wystPay.finalText;
@@ -4938,19 +5134,17 @@
                 srvDays = hasObaSrvDates ? obaSrvDates.length : Math.max(1, wystDays);
                 var srvDatesSuffix = hasObaSrvDates ? (" (" + obaSrvDates.map(formatIsoDateShort).join(", ") + ")") : "";
 
-                var wystRatePln = isWeekPack ? 40 : getTieredDailyRate(wystDays, false);
                 var wystRateEur = isWeekPack ? 10 : getTieredDailyRate(wystDays, true);
-                var srvObaRatePln = isWeekPack ? 40 : getTieredDailyRate(srvDays, false);
                 var srvObaRateEur = isWeekPack ? 10 : getTieredDailyRate(srvDays, true);
-                var wystRateLabel = formatQoPrice(wystRatePln, wystRateEur);
-                var wystPln = wystDays * wystRatePln;
+                var wystPln = getPolishMarginalTotal(wystDays);
                 var wystEur = wystDays * wystRateEur;
-                var srvPln = srvDays * srvObaRatePln;
+                var srvPln = getPolishMarginalTotal(srvDays);
                 var srvEur = srvDays * srvObaRateEur;
+                var wystRateLabel = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(wystDays, wystPln)) : (wystRateEur + " €");
                 var totalComboPln = wystPln + srvPln;
                 var totalComboEur = wystEur + srvEur;
                 var comboPay = computePaymentTotals(totalComboPln, totalComboEur);
-                var srvRateText = formatQoPrice(srvObaRatePln, srvObaRateEur);
+                var srvRateText = qoIsPolish ? ("śr. " + getPolishAvgDailyRateText(srvDays, srvPln)) : (srvObaRateEur + " €");
 
                 var routeLabel = "1 trasa";
                 if (corridors && corridors.isMergedSingleCorridor) {
@@ -5160,7 +5354,9 @@
                     } else if (est.isExact && est.finalText) {
                         step2PricePreviewEl.textContent = "💰 Cena końcowa: " + est.finalText + " (" + getShortPaymentLabel() + ")";
                     } else {
-                        step2PricePreviewEl.textContent = "💰 Stawka progowa: " + QO_TIERED_RANGE_TEXT + " / dzień (4+ dni = " + QO_RATE_TEXT + "/dzień)";
+                        step2PricePreviewEl.textContent = qoIsPolish
+                            ? "💰 1 dzień = 60 zł • 1 tydz. (5 dni) = 200 zł • 4 tyg. (20 dni) = 400 zł"
+                            : ("💰 Stawka progowa: " + QO_TIERED_RANGE_TEXT + " / dzień (4+ dni = " + QO_RATE_TEXT + "/dzień)");
                     }
                 }
                 if (currentWizardStep === 3) {
