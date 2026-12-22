@@ -1,6 +1,6 @@
 /**
  * Dabu-Info — wspólny moduł logowania Google (VIP / Stali Klienci)
- * Współdzielony pomiędzy: index.html, zestaw.html, 2027.html oraz /app/ (PWA)
+ * Współdzielony pomiędzy: index.html oraz /app/ (PWA)
  *
  * KONFIGURACJA:
  * 1. Utwórz darmowy identyfikator klienta OAuth 2.0 (Typ: Aplikacja internetowa)
