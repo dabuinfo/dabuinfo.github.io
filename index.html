@@ -3173,19 +3173,24 @@
                     return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
                 };
 
+                var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+                var minOrderDate = getMinOrderDate();
                 var endLimit = new Date(2027, 11, 31, 23, 59, 59);
                 var list = [];
                 for (var i = 0; i < 65; i++) {
                     var mon = new Date(baseMonday);
                     mon.setDate(baseMonday.getDate() + i * 7);
                     if (mon > endLimit) break;
+                    var fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4, 23, 59, 59);
                     var sun = new Date(mon);
                     sun.setDate(mon.getDate() + 6);
+                    if (sun < todayStart || fri < minOrderDate) continue;
                     var iso = getISOWeekInfo(mon);
                     var rangeStr = fmt(mon) + "–" + fmt(sun);
-                    var isPrimaryFour = (i < 4);
+                    var pos = list.length;
+                    var isPrimaryFour = (pos < 4);
                     var prefix = isPrimaryFour
-                        ? (i === 0 ? "Ten tydzień" : (i === 1 ? "Następny" : "+" + i + " tyg."))
+                        ? (pos === 0 ? "Ten tydzień" : (pos === 1 ? "Następny" : "+" + pos + " tyg."))
                         : ("KW " + iso.week);
                     var monthKey = mon.getFullYear() + "-" + String(mon.getMonth() + 1).padStart(2, "0");
                     var monthLabel = PL_MONTH_NAMES[mon.getMonth()] + " " + mon.getFullYear();
