@@ -3216,7 +3216,9 @@
                         year: iso.year,
                         isPrimaryFour: isPrimaryFour
                     };
-                    if (isApiLoaded && hasApiDataForWeek(weekCheck) && !weekHasOrderableDates(weekCheck, minOrderDate)) continue;
+                    if (isApiLoaded && !weekHasOrderableDates(weekCheck, minOrderDate)) {
+                        if (isPrimaryFour || hasApiDataForWeek(weekCheck) || mon <= todayStart) continue;
+                    }
                     var prefix = isPrimaryFour
                         ? (pos === 0 ? "Ten tydzień" : (pos === 1 ? "Następny" : "+" + pos + " tyg."))
                         : ("KW " + iso.week);
