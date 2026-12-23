@@ -4858,14 +4858,54 @@
             function getEstimateData(availableList) {
                 if (selectedService === "rok2027") {
                     var annualSummary = getAnnual2027Summary(availableList);
-                    var mainAnnual = "📆 Pakiet roczny 2027";
-                    if (!shouldHideAnnual2027Days() && annualSummary.totalAnnualDays > 0) {
-                        mainAnnual += " (" + annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + " łącznie)";
+                    var annualRateText = formatQoPrice(10, 5);
+                    var isSingleAnnual = (selectedRegions.size === 1);
+                    var isMultiAnnual = (selectedRegions.size > 1);
+                    var hideAnnualDaysNow = shouldHideAnnual2027Days();
+
+                    if (isSingleAnnual && annualSummary.totalAnnualDays > 0) {
+                        var annualPln = annualSummary.totalAnnualDays * 10;
+                        var annualEur = annualSummary.totalAnnualDays * 5;
+                        var annualPay = computePaymentTotals(annualPln, annualEur);
+                        var annualMainFixed = "💰 Cena końcowa (rok 2027, 1 rejon): " + annualPay.finalText;
+                        var annualSubFixed = (!hideAnnualDaysNow
+                            ? (annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + " × " + annualRateText + " / dzień")
+                            : ("Stała stawka za 1 rejon: " + annualRateText + " / dzień (dokładną liczbę dni podamy po sprawdzeniu)"))
+                            + " • " + getPaymentNoteSuffix(annualPay);
+                        return {
+                            isExact: true,
+                            hasExactDbDays: true,
+                            corridors: null,
+                            annualSummary: annualSummary,
+                            selectedDatesFlat: [],
+                            perClusterSelectedDates: [],
+                            srvDays: 0,
+                            serviceSelectedDates: [],
+                            baseVal: annualPay.baseVal,
+                            feeVal: annualPay.feeVal,
+                            finalVal: annualPay.finalVal,
+                            baseText: annualPay.baseText,
+                            feeText: annualPay.feeText,
+                            finalText: annualPay.finalText,
+                            isPaypal: annualPay.isPaypal,
+                            pln: annualPay.finalPln,
+                            eur: annualPay.finalEur,
+                            daysNum: annualSummary.totalAnnualDays,
+                            label: annualPay.finalText + " (1 rejon, 2027)",
+                            mainHtml: annualMainFixed,
+                            subHtml: annualSubFixed
+                        };
                     }
-                    mainAnnual += " — indywidualna wycena";
-                    if (annualSummary.hasProposedRate) {
-                        mainAnnual += " (Twoja propozycja: " + annualSummary.proposedRateStr + ")";
+
+                    var mainAnnual = isMultiAnnual
+                        ? ("📆 Pakiet roczny 2027 (" + selectedRegions.size + " rej.) — indywidualna wycena")
+                        : ("📆 Pakiet roczny 2027 — " + annualRateText + " / dzień (1 rejon)");
+                    if (!isMultiAnnual && !hideAnnualDaysNow && annualSummary.totalAnnualDays > 0) {
+                        mainAnnual += " (" + annualSummary.totalAnnualDays + " " + formatDayWord(annualSummary.totalAnnualDays) + ")";
                     }
+                    var subAnnual = isMultiAnnual
+                        ? ("Przy wyborze większej liczby rejonów pakiet roczny wyceniamy indywidualnie — wycenę prześlemy po otrzymaniu zgłoszenia. (Dla 1 rejonu stała stawka to " + annualRateText + " / dzień.)")
+                        : ("Wybierz 1 rejon, aby poznać stałą cenę (" + annualRateText + " / dzień). Przy wyborze 2 lub więcej rejonów przygotujemy indywidualną wycenę.");
                     return {
                         isExact: false,
                         hasExactDbDays: annualSummary.totalAnnualDays > 0,
@@ -4885,13 +4925,11 @@
                         pln: 0,
                         eur: 0,
                         daysNum: annualSummary.totalAnnualDays,
-                        label: annualSummary.hasProposedRate
-                            ? ("Do indywidualnej wyceny (propozycja: " + annualSummary.proposedRateStr + ")")
-                            : "Do indywidualnej wyceny (pakiet roczny 2027)",
+                        label: isMultiAnnual
+                            ? "Do indywidualnej wyceny (pakiet roczny 2027 — " + selectedRegions.size + " rej.)"
+                            : (annualRateText + " / dzień (1 rejon, 2027)"),
                         mainHtml: mainAnnual,
-                        subHtml: (qoIsPolish && getAnnual2027PromoCountdownText())
-                            ? ('Cena regularna: <s style="opacity:0.75;">20 zł</s> • <strong style="color:#ffd166;">Promocja: 10 zł / dzień</strong> (do 26.12.2026 • zostało <span id="qoAnnualPromoTimer">' + getAnnual2027PromoCountdownText() + '</span>) — pakiet roczny wyceniamy indywidualnie')
-                            : ('Standardowa cena podstawowa dla terminów rocznych to ' + formatQoPrice(20, 5) + ' za dzień, a pakiet roczny wyceniamy indywidualnie — wpisz opcjonalną stawkę powyżej.')
+                        subHtml: subAnnual
                     };
                 }
 
@@ -5314,7 +5352,7 @@
                 }
                 if (responsibilityNoteEl) {
                     if (isAnnual) {
-                        responsibilityNoteEl.innerHTML = 'ℹ️ <strong>Rejony na cały rok 2027 wybierasz samodzielnie z dostępnych w bazie</strong> — pakiet roczny wyceniamy indywidualnie (bez pokazywania sztywnych kwot). Poniżej możesz opcjonalnie wpisać swoją propozycję ceny za 1 dzień.';
+                        responsibilityNoteEl.innerHTML = 'ℹ️ <strong>Rejony na cały rok 2027 wybierasz samodzielnie z dostępnych w bazie.</strong> Dla <strong>1 rejonu</strong> obowiązuje stała cena <strong>' + formatQoPrice(10, 5) + ' / dzień</strong>. Przy wyborze większej liczby rejonów przygotujemy indywidualną wycenę.';
                     } else if (isMapFormatActive()) {
                         responsibilityNoteEl.innerHTML = 'ℹ️ <strong>Rejon docelowy wybierasz samodzielnie z dostępnych w wybranych tygodniach</strong> — nie doradzamy ani nie wybieramy rejonów za klienta. W wariancie <strong>Raport PRO i Mapa Online</strong> każdy wybrany rejon liczony jest osobno (bez korytarzy wspólnych).';
                     } else {
@@ -5325,11 +5363,13 @@
                     servicesBlock.style.display = (isSrvOnly || selectedService === "oba") ? "block" : "none";
                 }
                 if (proposedRateBlock) {
-                    proposedRateBlock.style.display = isAnnual ? "block" : "none";
+                    proposedRateBlock.style.display = "none";
                 }
                 if (contactHintEl) {
                     contactHintEl.textContent = isAnnual
-                        ? "Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać indywidualną wycenę pakietu rocznego 2027."
+                        ? (selectedRegions.size === 1
+                            ? "Przy wysyłce ze strony podaj swój numer telefonu i e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie zamówienia pakietu rocznego 2027."
+                            : "Przy wysyłce ze strony podaj swój numer telefonu i e-mail, abyśmy po 16:00 mogli odesłać indywidualną wycenę pakietu rocznego 2027.")
                         : "Przy wysyłce ze strony podaj swój numer telefonu lub e-mail, abyśmy po 16:00 mogli odesłać potwierdzenie dostępności wybranych rejonów.";
                 }
                 var est = getEstimateData(availableList);
@@ -5366,7 +5406,9 @@
                 }
                 var compactPriceLabel = "";
                 if (isAnnual) {
-                    compactPriceLabel = "📆 Wycena 2027";
+                    compactPriceLabel = (est.isExact && est.finalText)
+                        ? ("💰 " + est.finalText)
+                        : (selectedRegions.size > 1 ? "📆 Wycena 2027" : ("📆 " + formatQoPrice(10, 5) + "/dzień"));
                 } else if (useQuoteUi) {
                     compactPriceLabel = "💬 Wycena indywidualna";
                 } else if (est.isExact && est.finalText) {
@@ -5379,11 +5421,11 @@
                 }
                 if (step2PricePreviewEl) {
                     if (isAnnual) {
-                        step2PricePreviewEl.textContent = shouldHideAnnual2027Days()
-                            ? "📆 Pakiet roczny 2027 — liczba dni i cena w wycenie"
-                            : (est.annualSummary && est.annualSummary.totalAnnualDays > 0
-                                ? ("📆 Wybrano " + est.annualSummary.totalAnnualDays + " " + formatDayWord(est.annualSummary.totalAnnualDays) + " w 2027 r. (indywidualna wycena)")
-                                : "📆 Pakiet roczny 2027 — indywidualna wycena");
+                        step2PricePreviewEl.textContent = (est.isExact && est.finalText)
+                            ? ("💰 Cena końcowa (1 rejon, 2027): " + est.finalText + " (" + getShortPaymentLabel() + ")")
+                            : (selectedRegions.size > 1
+                                ? ("📆 Wybrano " + selectedRegions.size + " rej. — pakiet roczny do indywidualnej wyceny")
+                                : ("📆 1 rejon = " + formatQoPrice(10, 5) + " / dzień • 2+ rejony = wycena indywidualna"));
                     } else if (useQuoteUi) {
                         step2PricePreviewEl.textContent = isOver10Days
                             ? ("💬 Do indywidualnej wyceny (powyżej " + qoMaxDays + " dni) — wycenę prześlemy po otrzymaniu zgłoszenia")
@@ -5921,9 +5963,10 @@
                 var currencyCode = isPolish ? "PLN" : "EUR";
                 var qoPayloadMaxDays = qoIsPolish ? (window.MAX_FIXED_PRICE_DAYS_PL || 5) : (window.MAX_FIXED_PRICE_DAYS_EUR || 10);
                 var isQuotePayload = QO_INDIVIDUAL_QUOTE_MODE || (qoIsPolish && (((selectedService === "oba") ? ((est.daysNum || 0) + (est.srvDays || 0)) : (est.daysNum || 0)) > qoPayloadMaxDays));
-                var basePriceValue = (selectedService === "rok2027" || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
-                var finalPriceValue = (selectedService === "rok2027" || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
-                var paypalFeeValue = (selectedService === "rok2027" || isQuotePayload) ? 0 : (est.isExact ? est.feeVal : 0);
+                var isAnnualQuotePayload = (selectedService === "rok2027" && !est.isExact);
+                var basePriceValue = (isAnnualQuotePayload || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.baseVal : "Do wyceny");
+                var finalPriceValue = (isAnnualQuotePayload || isQuotePayload) ? "Do wyceny" : (est.isExact ? est.finalVal : "Do wyceny");
+                var paypalFeeValue = (isAnnualQuotePayload || isQuotePayload) ? 0 : (est.isExact ? est.feeVal : 0);
                 var isEmail = contactVal.indexOf("@") !== -1;
 
                 var payloadRegions = needsRegions
@@ -5933,11 +5976,7 @@
                 var summaryWhenPart = (selectedService === "rok2027")
                     ? ("Termin: Cały rok 2027 (" + daysText + ")")
                     : ("Termin: " + whenText + " (" + daysText + ")");
-                var annualProposedSummaryPart = (selectedService === "rok2027" && est.annualSummary)
-                    ? (est.annualSummary.hasProposedRate
-                        ? (" | Propozycja: " + est.annualSummary.proposedRateStr + (est.annualSummary.proposedTotalStr ? (" = " + est.annualSummary.proposedTotalStr) : ""))
-                        : " | Propozycja: brak (do wyceny)")
-                    : "";
+                var annualProposedSummaryPart = "";
 
                 var orderPayload = {
                     akcja: "zapisz_zamowienie",
@@ -5947,8 +5986,8 @@
                     channel: channel,
                     totalPrice: basePriceValue,
                     finalPrice: finalPriceValue,
-                    proposedRatePerDay: (selectedService === "rok2027" && est.annualSummary) ? est.annualSummary.proposedRateStr : "",
-                    proposedTotal: (selectedService === "rok2027" && est.annualSummary) ? est.annualSummary.proposedTotalStr : "",
+                    proposedRatePerDay: "",
+                    proposedTotal: "",
                     currency: currencyCode,
                     totalDays: est.daysNum,
                     selectedDates: est.selectedDatesFlat || [],
@@ -6013,18 +6052,18 @@
                     if (successIdEl) successIdEl.textContent = "✅ Zgłoszenie zostało zapisane (#" + orderId + ")";
                     if (successDetailsEl) {
                         var finalPriceSummaryHtml = "";
-                        if (selectedService !== "rok2027" && isQuotePayload) {
+                        if ((selectedService !== "rok2027" && isQuotePayload) || (selectedService === "rok2027" && !est.isExact)) {
                             finalPriceSummaryHtml =
                                 "<div style=\"margin-bottom:6px;\">💬 <strong>Wycena:</strong> Do indywidualnej wyceny<br>" +
                                 "💳 <strong>Metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
-                        } else if (selectedService !== "rok2027" && est.isExact) {
+                        } else if (est.isExact) {
                             var payBreakdown = (est.isPaypal && est.feeVal > 0)
                                 ? (" <span style=\"opacity:0.85;\">(zamówienie: " + escapeHtml(est.baseText) + " + prowizja PayPal: " + escapeHtml(est.feeText) + ")</span>")
                                 : "";
                             finalPriceSummaryHtml =
                                 "<div style=\"margin-bottom:6px;\">💰 <strong>Cena końcowa do zapłaty: " + escapeHtml(est.finalText) + "</strong>" + payBreakdown + "<br>" +
                                 "💳 <strong>Metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
-                        } else if (selectedService === "rok2027") {
+                        } else {
                             finalPriceSummaryHtml =
                                 "<div style=\"margin-bottom:6px;\">💳 <strong>Wybrana metoda płatności:</strong> " + escapeHtml(selectedPaymentMethod) + "</div>";
                         }
@@ -6033,7 +6072,7 @@
                             channelNoteText = "Zapisaliśmy zamówienie i otwieramy WhatsApp z gotową wiadomością. Po godzinie 16:00 potwierdzimy realizację.";
                         } else if (channel === "sms") {
                             channelNoteText = "Zapisaliśmy zamówienie i otwieramy aplikację SMS. Po godzinie 16:00 potwierdzimy realizację.";
-                        } else if (selectedService === "rok2027") {
+                        } else if (selectedService === "rok2027" && !est.isExact) {
                             channelNoteText = "Zapisaliśmy zapytanie o pakiet roczny 2027. Po godzinie 16:00 odezwiemy się na podany kontakt (" + escapeHtml(contactVal) + ") z indywidualną wyceną.";
                         } else {
                             channelNoteText = "Zapisaliśmy zamówienie. Po godzinie 16:00 odezwiemy się na podany kontakt (" + escapeHtml(contactVal) + ") z potwierdzeniem realizacji i danymi do wybranej płatności.";
