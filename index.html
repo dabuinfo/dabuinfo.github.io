@@ -3151,26 +3151,6 @@
                 return w.isPrimaryFour ? items : [];
             }
 
-            function weekHasOrderableDates(w, minOrderDate) {
-                var items = getApiItemsForWeek(w);
-                if (!Array.isArray(items) || items.length === 0) return false;
-                var anyParsed = false;
-                for (var idx = 0; idx < items.length; idx++) {
-                    var it = items[idx];
-                    var dStr = (it && typeof it === "object") ? String(it.daty || it["DATA (PN-SOB)"] || "") : "";
-                    if (!dStr || dStr === "-") continue;
-                    var matches = dStr.match(/\d{4}-\d{2}-\d{2}/g);
-                    if (!matches) continue;
-                    anyParsed = true;
-                    for (var j = 0; j < matches.length; j++) {
-                        var p = matches[j].split("-");
-                        var dObj = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-                        if (dObj >= minOrderDate) return true;
-                    }
-                }
-                return !anyParsed;
-            }
-
             function hasApiDataForWeek(w) {
                 return getApiItemsForWeek(w).length > 0;
             }
@@ -3193,34 +3173,19 @@
                     return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
                 };
 
-                var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-                var minOrderDate = getMinOrderDate();
                 var endLimit = new Date(2027, 11, 31, 23, 59, 59);
                 var list = [];
                 for (var i = 0; i < 65; i++) {
                     var mon = new Date(baseMonday);
                     mon.setDate(baseMonday.getDate() + i * 7);
                     if (mon > endLimit) break;
-                    var fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4, 23, 59, 59);
                     var sun = new Date(mon);
                     sun.setDate(mon.getDate() + 6);
-                    if (sun < todayStart || fri < minOrderDate) continue;
                     var iso = getISOWeekInfo(mon);
                     var rangeStr = fmt(mon) + "–" + fmt(sun);
-                    var pos = list.length;
-                    var isPrimaryFour = (pos < 4);
-                    var weekCheck = {
-                        id: iso.year + "-" + String(iso.week),
-                        weekKey: String(iso.week),
-                        weekNum: iso.week,
-                        year: iso.year,
-                        isPrimaryFour: isPrimaryFour
-                    };
-                    if (isApiLoaded && !weekHasOrderableDates(weekCheck, minOrderDate)) {
-                        if (isPrimaryFour || hasApiDataForWeek(weekCheck) || mon <= todayStart) continue;
-                    }
+                    var isPrimaryFour = (i < 4);
                     var prefix = isPrimaryFour
-                        ? (pos === 0 ? "Ten tydzień" : (pos === 1 ? "Następny" : "+" + pos + " tyg."))
+                        ? (i === 0 ? "Ten tydzień" : (i === 1 ? "Następny" : "+" + i + " tyg."))
                         : ("KW " + iso.week);
                     var monthKey = mon.getFullYear() + "-" + String(mon.getMonth() + 1).padStart(2, "0");
                     var monthLabel = PL_MONTH_NAMES[mon.getMonth()] + " " + mon.getFullYear();
