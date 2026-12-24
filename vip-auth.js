@@ -172,7 +172,8 @@
             clientId: data.clientId || "",
             clientName: data.clientName || "",
             discountType: data.discountType || "PROCENT",
-            discountValue: Number(data.discountValue || 0)
+            discountValue: Number(data.discountValue || 0),
+            ordersCount2027: Number(data.ordersCount2027 || 0)
           };
           cur.vipCheckedAt = Date.now();
           writeSession(cur);
@@ -263,7 +264,7 @@
               esc(opts.title || "Stały klient VIP? Zaloguj się przez Google") +
             '</div>' +
             '<div style="font-size:' + (compact ? '12px' : '13px') + ';color:#94A3B8;margin-top:2px;line-height:1.35;">' +
-              esc(opts.subtitle || "Rabat z Twojego konta naliczy się automatycznie także na stronie głównej.") +
+              esc(opts.subtitle || "Zbieraj +1% rabatu za każde opłacone zamówienie w 2027 r. (max 25%) — rabat naliczy się automatycznie.") +
             '</div>' +
           '</div>' +
           '<div class="dabu-gsi-slot" style="min-height:40px;display:flex;align-items:center;"></div>' +
@@ -289,15 +290,22 @@
     }
     el.style.display = "";
 
+    var orders2027 = (s.vip && typeof s.vip.ordersCount2027 === "number") ? s.vip.ordersCount2027 : 0;
     var badgeHtml = "";
     if (s.vip && s.vip.loading) {
       badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#38BDF8;">Sprawdzam status VIP...</span>';
     } else if (d) {
       badgeHtml = '<span style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background:rgba(0,230,118,0.16);border:1px solid rgba(0,230,118,0.55);font-size:12px;font-weight:800;color:#00E676;">🎟️ Aktywny rabat VIP: ' + esc(formatDiscountLabel(d)) + '</span>';
+      if (d.type === "PROCENT") {
+        var progressTxt = (d.value >= 25 || orders2027 >= 25)
+          ? "🏆 Osiągnięto maksymalny rabat VIP 25% na 2027 r.!"
+          : ("📈 2027: " + orders2027 + "/25 zamówień • +1% za każde opłacone (max 25%)");
+        badgeHtml += '<div style="margin-top:4px;font-size:11.5px;color:#cbd5e1;">' + esc(progressTxt) + '</div>';
+      }
     } else if (s.vip && s.vip.offline) {
       badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#F59E0B;">Tryb offline — rabat sprawdzimy po połączeniu</span>';
     } else {
-      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#94A3B8;">Zalogowano • brak aktywnego rabatu VIP dla tego e-maila</span>';
+      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#94A3B8;">Zalogowano • ' + orders2027 + '/25 zamówień w 2027 r. (+1% za każde opłacone, max 25%)</span>';
     }
 
     var avatarHtml = s.picture
