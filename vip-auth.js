@@ -240,11 +240,166 @@
       });
   }
 
+  var VIP_I18N = {
+    pl: {
+      defaultTitle: "Stały klient VIP? Zaloguj się przez Google",
+      defaultSub: "Zbieraj +1% rabatu za każde opłacone zamówienie w 2027 r. (max 25%) — nalicza się automatycznie.",
+      checking: "Sprawdzam status VIP...",
+      activeBadge: "🎟️ Aktywny rabat VIP: {pct}",
+      maxReached: "🏆 Osiągnięto maksymalny rabat VIP 25% na 2027 r.!",
+      progress: "📈 2027: {n}/25 zamówień • +1% za każde opłacone (max 25%)",
+      offline: "Tryb offline — rabat sprawdzimy po połączeniu",
+      loggedNoVip: "Zalogowano • {n}/25 zamówień w 2027 r. (+1% za każde opłacone, max 25%)",
+      logout: "Wyloguj",
+      offlineLogin: "Offline — logowanie chwilowo niedostępne"
+    },
+    de: {
+      defaultTitle: "VIP-Stammkunde? Mit Google anmelden",
+      defaultSub: "Sammeln Sie +1% Rabatt für jede bezahlte Bestellung 2027 (max. 25%) — automatisch berechnet.",
+      checking: "VIP-Status wird geprüft...",
+      activeBadge: "🎟️ Aktiver VIP-Rabatt: {pct}",
+      maxReached: "🏆 Maximaler VIP-Rabatt von 25% für 2027 erreicht!",
+      progress: "📈 2027: {n}/25 Bestellungen • +1% pro bezahlter (max. 25%)",
+      offline: "Offline-Modus — Rabatt wird nach Verbindung geprüft",
+      loggedNoVip: "Angemeldet • {n}/25 Bestellungen 2027 (+1% pro bezahlter, max. 25%)",
+      logout: "Abmelden",
+      offlineLogin: "Offline — Anmeldung derzeit nicht verfügbar"
+    },
+    en: {
+      defaultTitle: "VIP returning customer? Sign in with Google",
+      defaultSub: "Earn +1% discount for each paid order in 2027 (max 25%) — applied automatically.",
+      checking: "Checking VIP status...",
+      activeBadge: "🎟️ Active VIP discount: {pct}",
+      maxReached: "🏆 Maximum 25% VIP discount reached for 2027!",
+      progress: "📈 2027: {n}/25 orders • +1% per paid order (max 25%)",
+      offline: "Offline mode — discount will be checked when online",
+      loggedNoVip: "Signed in • {n}/25 orders in 2027 (+1% per paid order, max 25%)",
+      logout: "Sign out",
+      offlineLogin: "Offline — sign-in temporarily unavailable"
+    },
+    cs: {
+      defaultTitle: "Stálý zákazník VIP? Přihlaste se přes Google",
+      defaultSub: "Sbírejte +1% slevu za každou zaplacenou objednávku v roce 2027 (max. 25%) — automaticky.",
+      checking: "Kontroluji status VIP...",
+      activeBadge: "🎟️ Aktivní VIP sleva: {pct}",
+      maxReached: "🏆 Dosažena maximální VIP sleva 25% pro rok 2027!",
+      progress: "📈 2027: {n}/25 objednávek • +1% za každou zaplacenou (max. 25%)",
+      offline: "Offline režim — slevu ověříme po připojení",
+      loggedNoVip: "Přihlášeno • {n}/25 objednávek v 2027 (+1% za zaplacenou, max. 25%)",
+      logout: "Odhlásit",
+      offlineLogin: "Offline — přihlášení dočasně nedostupné"
+    },
+    sk: {
+      defaultTitle: "Stály zákazník VIP? Prihláste sa cez Google",
+      defaultSub: "Zbierajte +1% zľavu za každú zaplatenú objednávku v roku 2027 (max. 25%) — automaticky.",
+      checking: "Kontrolujem status VIP...",
+      activeBadge: "🎟️ Aktívna VIP zľava: {pct}",
+      maxReached: "🏆 Dosiahnutá maximálna VIP zľava 25% na rok 2027!",
+      progress: "📈 2027: {n}/25 objednávok • +1% za každú zaplatenú (max. 25%)",
+      offline: "Offline režim — zľavu overíme po pripojení",
+      loggedNoVip: "Prihlásené • {n}/25 objednávok v 2027 (+1% za zaplatenú, max. 25%)",
+      logout: "Odhlásiť",
+      offlineLogin: "Offline — prihlásenie dočasne nedostupné"
+    },
+    hu: {
+      defaultTitle: "Törzsvásárló (VIP)? Lépjen be Google-fiókkal",
+      defaultSub: "Gyűjtsön +1% kedvezményt minden 2027-ben kifizetett rendelés után (max. 25%) — automatikusan.",
+      checking: "VIP státusz ellenőrzése...",
+      activeBadge: "🎟️ Aktív VIP kedvezmény: {pct}",
+      maxReached: "🏆 Elérte a maximális 25%-os VIP kedvezményt 2027-re!",
+      progress: "📈 2027: {n}/25 rendelés • +1% fizetett rendelésenként (max. 25%)",
+      offline: "Offline mód — a kedvezményt kapcsolódás után ellenőrizzük",
+      loggedNoVip: "Bejelentkezve • {n}/25 rendelés 2027-ben (+1% fizetett után, max. 25%)",
+      logout: "Kijelentkezés",
+      offlineLogin: "Offline — a bejelentkezés jelenleg nem elérhető"
+    },
+    ro: {
+      defaultTitle: "Client fidel VIP? Conectează-te cu Google",
+      defaultSub: "Acumulezi +1% reducere la fiecare comandă plătită în 2027 (max. 25%) — automat.",
+      checking: "Verific statusul VIP...",
+      activeBadge: "🎟️ Reducere VIP activă: {pct}",
+      maxReached: "🏆 Ai atins reducerea VIP maximă de 25% pentru 2027!",
+      progress: "📈 2027: {n}/25 comenzi • +1% per comandă plătită (max. 25%)",
+      offline: "Mod offline — verificăm reducerea după conectare",
+      loggedNoVip: "Conectat • {n}/25 comenzi în 2027 (+1% per plătită, max. 25%)",
+      logout: "Deconectare",
+      offlineLogin: "Offline — conectarea este momentan indisponibilă"
+    },
+    bs: {
+      defaultTitle: "Stalni VIP klijent? Prijavite se putem Google-a",
+      defaultSub: "Skupljajte +1% popusta za svaku plaćenu narudžbu u 2027. (max. 25%) — automatski.",
+      checking: "Provjeravam VIP status...",
+      activeBadge: "🎟️ Aktivni VIP popust: {pct}",
+      maxReached: "🏆 Dostignut maksimalni VIP popust od 25% za 2027.!",
+      progress: "📈 2027: {n}/25 narudžbi • +1% po plaćenoj (max. 25%)",
+      offline: "Offline način — popust provjeravamo nakon povezivanja",
+      loggedNoVip: "Prijavljeni • {n}/25 narudžbi u 2027. (+1% po plaćenoj, max. 25%)",
+      logout: "Odjava",
+      offlineLogin: "Offline — prijava trenutno nije dostupna"
+    },
+    uk: {
+      defaultTitle: "Постійний клієнт VIP? Увійдіть через Google",
+      defaultSub: "Отримуйте +1% знижки за кожне оплачене замовлення у 2027 р. (макс. 25%) — автоматично.",
+      checking: "Перевіряю статус VIP...",
+      activeBadge: "🎟️ Активна VIP знижка: {pct}",
+      maxReached: "🏆 Досягнуто максимальної знижки VIP 25% на 2027 р.!",
+      progress: "📈 2027: {n}/25 замовлень • +1% за кожне оплачене (макс. 25%)",
+      offline: "Офлайн-режим — знижку перевіримо після підключення",
+      loggedNoVip: "Увійшли • {n}/25 замовлень у 2027 (+1% за оплачене, макс. 25%)",
+      logout: "Вийти",
+      offlineLogin: "Офлайн — вхід тимчасово недоступний"
+    },
+    bg: {
+      defaultTitle: "Редовен VIP клиент? Влезте с Google",
+      defaultSub: "Събирайте +1% отстъпка за всяка платена поръчка през 2027 г. (макс. 25%) — автоматично.",
+      checking: "Проверявам VIP статуса...",
+      activeBadge: "🎟️ Активна VIP отстъпка: {pct}",
+      maxReached: "🏆 Достигната максимална VIP отстъпка от 25% за 2027 г.!",
+      progress: "📈 2027: {n}/25 поръчки • +1% за всяка платена (макс. 25%)",
+      offline: "Офлайн режим — ще проверим отстъпката при връзка",
+      loggedNoVip: "Влезли • {n}/25 поръчки през 2027 (+1% за платена, макс. 25%)",
+      logout: "Изход",
+      offlineLogin: "Офлайн — входът е временно недостъпен"
+    },
+    tr: {
+      defaultTitle: "Daimi VIP müşteri misiniz? Google ile giriş yapın",
+      defaultSub: "2027'de ödenen her sipariş için +%1 indirim kazanın (maks. %25) — otomatik uygulanır.",
+      checking: "VIP durumu kontrol ediliyor...",
+      activeBadge: "🎟️ Aktif VIP indirimi: {pct}",
+      maxReached: "🏆 2027 için maksimum %25 VIP indirimine ulaşıldı!",
+      progress: "📈 2027: {n}/25 sipariş • ödenen her sipariş +%1 (maks. %25)",
+      offline: "Çevrimdışı mod — bağlantı sonrası kontrol edilecek",
+      loggedNoVip: "Giriş yapıldı • 2027'de {n}/25 sipariş (+%1 / sipariş, maks. %25)",
+      logout: "Çıkış",
+      offlineLogin: "Çevrimdışı — giriş geçici olarak kullanılamıyor"
+    }
+  };
+
+  function resolveVipLang(opts) {
+    if (opts && opts.lang && VIP_I18N[opts.lang]) return opts.lang;
+    try {
+      var saved = localStorage.getItem("dabu_app_lang");
+      if (saved && VIP_I18N[saved]) return saved;
+    } catch (e) {}
+    var langs = (Array.isArray(navigator.languages) && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage || "en"];
+    for (var i = 0; i < langs.length; i++) {
+      var c = String(langs[i] || "").toLowerCase().slice(0, 2);
+      if (VIP_I18N[c]) return c;
+      if (c === "hr" || c === "sr") return "bs";
+      if (c === "ru" || c === "be") return "uk";
+    }
+    return "en";
+  }
+
   function renderWidgetInto(host) {
     var el = host.el;
     var opts = host.opts || {};
     if (!el) return;
 
+    var lang = resolveVipLang(opts);
+    var T = VIP_I18N[lang] || VIP_I18N.en;
     var s = readSession();
     var d = getDiscount();
     var compact = Boolean(opts.compact);
@@ -261,10 +416,10 @@
           'background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.38);border-radius:12px;padding:' + (compact ? '10px 12px' : '14px') + ';">' +
           '<div style="flex:1;min-width:190px;">' +
             '<div style="font-size:' + (compact ? '13.5px' : '15px') + ';font-weight:800;color:#F8FAFC;">' +
-              esc(opts.title || "Stały klient VIP? Zaloguj się przez Google") +
+              esc(opts.title || T.defaultTitle) +
             '</div>' +
             '<div style="font-size:' + (compact ? '12px' : '13px') + ';color:#94A3B8;margin-top:2px;line-height:1.35;">' +
-              esc(opts.subtitle || "Zbieraj +1% rabatu za każde opłacone zamówienie w 2027 r. (max 25%) — rabat naliczy się automatycznie.") +
+              esc(opts.subtitle || T.defaultSub) +
             '</div>' +
           '</div>' +
           '<div class="dabu-gsi-slot" style="min-height:40px;display:flex;align-items:center;"></div>' +
@@ -281,10 +436,10 @@
           size: compact ? "medium" : "large",
           text: "signin_with",
           shape: "pill",
-          locale: "pl"
+          locale: lang
         });
       }).catch(function () {
-        if (slot) slot.innerHTML = '<span style="font-size:12px;color:#94A3B8;">Offline — logowanie chwilowo niedostępne</span>';
+        if (slot) slot.innerHTML = '<span style="font-size:12px;color:#94A3B8;">' + esc(T.offlineLogin) + '</span>';
       });
       return;
     }
@@ -293,19 +448,19 @@
     var orders2027 = (s.vip && typeof s.vip.ordersCount2027 === "number") ? s.vip.ordersCount2027 : 0;
     var badgeHtml = "";
     if (s.vip && s.vip.loading) {
-      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#38BDF8;">Sprawdzam status VIP...</span>';
+      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#38BDF8;">' + esc(T.checking) + '</span>';
     } else if (d) {
-      badgeHtml = '<span style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background:rgba(0,230,118,0.16);border:1px solid rgba(0,230,118,0.55);font-size:12px;font-weight:800;color:#00E676;">🎟️ Aktywny rabat VIP: ' + esc(formatDiscountLabel(d)) + '</span>';
+      badgeHtml = '<span style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background:rgba(0,230,118,0.16);border:1px solid rgba(0,230,118,0.55);font-size:12px;font-weight:800;color:#00E676;">' + esc(T.activeBadge.replace("{pct}", formatDiscountLabel(d))) + '</span>';
       if (d.type === "PROCENT") {
         var progressTxt = (d.value >= 25 || orders2027 >= 25)
-          ? "🏆 Osiągnięto maksymalny rabat VIP 25% na 2027 r.!"
-          : ("📈 2027: " + orders2027 + "/25 zamówień • +1% za każde opłacone (max 25%)");
+          ? T.maxReached
+          : T.progress.replace("{n}", String(orders2027));
         badgeHtml += '<div style="margin-top:4px;font-size:11.5px;color:#cbd5e1;">' + esc(progressTxt) + '</div>';
       }
     } else if (s.vip && s.vip.offline) {
-      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#F59E0B;">Tryb offline — rabat sprawdzimy po połączeniu</span>';
+      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#F59E0B;">' + esc(T.offline) + '</span>';
     } else {
-      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#94A3B8;">Zalogowano • ' + orders2027 + '/25 zamówień w 2027 r. (+1% za każde opłacone, max 25%)</span>';
+      badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#94A3B8;">' + esc(T.loggedNoVip.replace("{n}", String(orders2027))) + '</span>';
     }
 
     var avatarHtml = s.picture
@@ -321,7 +476,7 @@
           '<div style="font-size:12px;color:#94A3B8;word-break:break-all;">' + esc(s.email) + '</div>' +
           badgeHtml +
         '</div>' +
-        '<button type="button" class="dabu-vip-logout" style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.35);color:#E2E8F0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;">Wyloguj</button>' +
+        '<button type="button" class="dabu-vip-logout" style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.35);color:#E2E8F0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;">' + esc(T.logout) + '</button>' +
       '</div>';
 
     var btnOut = el.querySelector(".dabu-vip-logout");
