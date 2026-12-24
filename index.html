@@ -3146,23 +3146,34 @@
 
             function getApiItemsForWeek(w) {
                 if (!isApiLoaded || !availabilityMatrixAll || !w) return [];
-                var items = availabilityMatrixAll[w.id];
-                if (!Array.isArray(items)) {
-                    items = availabilityMatrixAll[w.weekKey || String(w.weekNum)];
-                }
+                var hasYearKey = Array.isArray(availabilityMatrixAll[w.id]);
+                var items = hasYearKey
+                    ? availabilityMatrixAll[w.id]
+                    : availabilityMatrixAll[w.weekKey || String(w.weekNum)];
                 if (!Array.isArray(items) || items.length === 0) return [];
-                var targetYearStr = String(w.year);
-                var hasYearMatch = items.some(function(item) {
-                    var dStr = (item && item.daty) ? String(item.daty) : (item && item.dates ? String(item.dates) : "");
-                    return dStr.indexOf(targetYearStr) !== -1;
+                if (hasYearKey) return items;
+
+                // Jeśli klucz w API nie ma roku (np. samo "52"), dopasuj wyłącznie pozycje z datą w [poniedziałek, niedziela] tego tygodnia
+                var monStart = w.mondayDate
+                    ? new Date(w.mondayDate.getFullYear(), w.mondayDate.getMonth(), w.mondayDate.getDate(), 0, 0, 0, 0)
+                    : null;
+                var sunEnd = monStart
+                    ? new Date(monStart.getFullYear(), monStart.getMonth(), monStart.getDate() + 6, 23, 59, 59, 999)
+                    : null;
+                if (!monStart || !sunEnd) return w.isPrimaryFour ? items : [];
+
+                return items.filter(function(item) {
+                    if (!item || typeof item !== "object") return false;
+                    var dStr = String(item.daty || item.dates || item["DATA (PN-SOB)"] || "");
+                    if (!dStr || dStr === "-") return false;
+                    var matches = dStr.match(/\d{4}-\d{2}-\d{2}/g);
+                    if (!matches) return false;
+                    return matches.some(function(isoStr) {
+                        var p = isoStr.split("-");
+                        var dObj = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12, 0, 0, 0);
+                        return dObj >= monStart && dObj <= sunEnd;
+                    });
                 });
-                if (hasYearMatch) return items;
-                var hasAnyYear = items.some(function(item) {
-                    var dStr = (item && item.daty) ? String(item.daty) : (item && item.dates ? String(item.dates) : "");
-                    return /\b20\d{2}\b/.test(dStr);
-                });
-                if (hasAnyYear) return [];
-                return w.isPrimaryFour ? items : [];
             }
 
             function weekHasOrderableDates(w, minOrderDate) {
