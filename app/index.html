@@ -805,11 +805,11 @@ async function renderSavedOrders() {
   const list = getSavedOrders();
   const metaMap = await cacheListMeta();
   if (!list.length) {
-    wrap.innerHTML = '<div style="font-size:14px;color:var(--muted);padding:0 4px;line-height:1.45;">Brak zapisanych zamówień. Otwarte kody PIN zapiszą się tutaj automatycznie.</div>';
+    wrap.innerHTML = `<div style="font-size:14px;color:var(--muted);padding:0 4px;line-height:1.45;">${escHtml(tr('noSavedOrders'))}</div>`;
     return;
   }
   const now = Date.now();
-  wrap.innerHTML = `<div style="font-size:16px;font-weight:800;margin-bottom:8px;">Zapisane zamówienia (${list.length})</div>` +
+  wrap.innerHTML = `<div style="font-size:16px;font-weight:800;margin-bottom:8px;">${escHtml(tr('savedOrdersTitle'))} (${list.length})</div>` +
     '<div style="display:flex;flex-direction:column;gap:8px;">' +
     list.map(o => {
       const m = metaMap[o.pin];
@@ -1453,40 +1453,259 @@ function setHolidayView(v) {
 function holidayCardHtml(h) {
   const today = new Date(); today.setHours(0,0,0,0);
   const diff = Math.round((h.d - today) / 86400000);
-  const badge = diff === 0 ? 'DZIŚ' : (diff === 1 ? 'JUTRO' : (diff > 1 ? `za ${diff} dni` : ''));
+  const badge = diff === 0 ? exTr('todayBadge') : (diff === 1 ? exTr('tomorrowBadge') : (diff > 1 ? exTr('inDays').replace('{n}', String(diff)) : ''));
   const kw = getISOWeek(h.d).week;
-  const dow = DOW_FULL[(h.d.getDay() + 6) % 7];
+  const dow = getLocalDowFull(h.d);
+  const mainTitle = (APP_LANG === 'pl') ? h.pl : (h.loc || h.pl);
+  const subExtra = (APP_LANG === 'pl') ? (h.loc && h.loc !== h.pl ? ' • ' + escHtml(h.loc) : '') : '';
   return `<div class="holiday-card ${h.reg ? 'reg' : ''}">
     <div class="hol-date">${fmtDM(h.d)}<span class="hol-kw">KW ${kw}</span></div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:15.5px;font-weight:700;">${escHtml(h.pl)}</div>
-      <div style="font-size:13.5px;color:var(--muted);margin-top:1px;">${dow}${h.loc && h.loc !== h.pl ? ' • ' + escHtml(h.loc) : ''}</div>
+      <div style="font-size:15.5px;font-weight:700;">${escHtml(mainTitle)}</div>
+      <div style="font-size:13.5px;color:var(--muted);margin-top:1px;">${escHtml(dow)}${subExtra}</div>
       <div style="margin-top:4px;">
-        <span class="pill ${h.reg ? 'pill-reg' : 'pill-nat'}">${h.reg ? 'Regionalne' : 'Narodowe'}</span>
+        <span class="pill ${h.reg ? 'pill-reg' : 'pill-nat'}">${escHtml(h.reg ? exTr('reg') : exTr('nat'))}</span>
         ${h.regions ? `<span style="font-size:12.5px;color:var(--text);">${escHtml(h.regions)}</span>` : ''}
-        ${badge ? `<span class="pill pill-green">${badge}</span>` : ''}
+        ${badge ? `<span class="pill pill-green">${escHtml(badge)}</span>` : ''}
       </div>
     </div>
   </div>`;
 }
+const EXTRA_I18N = {
+  pl: {
+    natSuffix:"narodowych", regSuffix:"regionalnych", all:"Wszystkie", nat:"Narodowe", reg:"Regionalne", today:"Dzisiaj",
+    todayBadge:"DZIŚ", tomorrowBadge:"JUTRO", inDays:"za {n} dni", noLimit:"bez limitu*",
+    noHolFilter:"Brak świąt dla wybranego filtra.", selDay:"Wybrany dzień", holInMonth:"Święta w miesiącu", noHolMonth:"Brak świąt ustawowych w",
+    eu112:"Numer ratunkowy UE", tapCall:"Dotknij, aby zadzwonić", localSvc:"Służby lokalne",
+    police:"Policja", ambulance:"Pogotowie", fire:"Straż", roadside:"Pomoc drogowa", tapDial:"Dotknij, aby wybrać numer",
+    speeds:"Prędkości (bus / auto ≤3,5 t)", city:"Miasto", rural:"Poza miastem", highway:"Autostrada",
+    tolls:"Opłaty / winiety (≤3,5 t)", equip:"Wyposażenie obowiązkowe", eco:"Strefy ekologiczne",
+    disclaimer:"* Dane orientacyjne — zawsze stosuj się do lokalnego oznakowania drogowego."
+  },
+  en: {
+    natSuffix:"national", regSuffix:"regional", all:"All", nat:"National", reg:"Regional", today:"Today",
+    todayBadge:"TODAY", tomorrowBadge:"TOMORROW", inDays:"in {n} days", noLimit:"no limit*",
+    noHolFilter:"No holidays for the selected filter.", selDay:"Selected day", holInMonth:"Holidays in", noHolMonth:"No public holidays in",
+    eu112:"EU emergency number", tapCall:"Tap to call", localSvc:"Local services",
+    police:"Police", ambulance:"Ambulance", fire:"Fire", roadside:"Roadside assistance", tapDial:"Tap to dial",
+    speeds:"Speed limits (van / car ≤3.5 t)", city:"City", rural:"Rural", highway:"Motorway",
+    tolls:"Tolls / vignettes (≤3.5 t)", equip:"Mandatory equipment", eco:"Low-emission zones",
+    disclaimer:"* Indicative data — always follow local road signs."
+  },
+  de: {
+    natSuffix:"bundesweit", regSuffix:"regional", all:"Alle", nat:"Bundesweit", reg:"Regional", today:"Heute",
+    todayBadge:"HEUTE", tomorrowBadge:"MORGEN", inDays:"in {n} Tagen", noLimit:"unbegrenzt*",
+    noHolFilter:"Keine Feiertage für den gewählten Filter.", selDay:"Ausgewählter Tag", holInMonth:"Feiertage im", noHolMonth:"Keine gesetzlichen Feiertage im",
+    eu112:"EU-Notrufnummer", tapCall:"Zum Anrufen tippen", localSvc:"Lokale Dienste",
+    police:"Polizei", ambulance:"Rettung", fire:"Feuerwehr", roadside:"Pannenhilfe", tapDial:"Zum Wählen tippen",
+    speeds:"Tempolimits (Transporter / PKW ≤3,5 t)", city:"Ort", rural:"Landstraße", highway:"Autobahn",
+    tolls:"Maut / Vignetten (≤3,5 t)", equip:"Mitführpflicht", eco:"Umweltzonen",
+    disclaimer:"* Richtwerte — beachten Sie stets die örtliche Beschilderung."
+  },
+  sk: {
+    natSuffix:"štátnych", regSuffix:"regionálnych", all:"Všetky", nat:"Štátne", reg:"Regionálne", today:"Dnes",
+    todayBadge:"DNES", tomorrowBadge:"ZAJTRA", inDays:"o {n} dní", noLimit:"bez limitu*",
+    noHolFilter:"Žiadne sviatky pre vybraný filter.", selDay:"Vybraný deň", holInMonth:"Sviatky v mesiaci", noHolMonth:"Žiadne štátne sviatky v",
+    eu112:"Tiesňové číslo EÚ", tapCall:"Klepnite pre volanie", localSvc:"Miestne zložky",
+    police:"Polícia", ambulance:"Záchranka", fire:"Hasiči", roadside:"Cestná pomoc", tapDial:"Klepnite pre vytočenie",
+    speeds:"Rýchlosti (dodávka / auto ≤3,5 t)", city:"Mesto", rural:"Mimo mesta", highway:"Diaľnica",
+    tolls:"Mýto / známky (≤3,5 t)", equip:"Povinná výbava", eco:"Ekologické zóny",
+    disclaimer:"* Orientačné údaje — vždy sa riaďte miestnym značením."
+  },
+  cs: {
+    natSuffix:"státních", regSuffix:"regionálních", all:"Všechny", nat:"Státní", reg:"Regionální", today:"Dnes",
+    todayBadge:"DNES", tomorrowBadge:"ZÍTRA", inDays:"za {n} dní", noLimit:"bez limitu*",
+    noHolFilter:"Žádné svátky pro vybraný filtr.", selDay:"Vybraný den", holInMonth:"Svátky v měsíci", noHolMonth:"Žádné státní svátky v",
+    eu112:"Tísňové číslo EU", tapCall:"Klepněte pro volání", localSvc:"Místní složky",
+    police:"Policie", ambulance:"Záchranka", fire:"Hasiči", roadside:"Silniční pomoc", tapDial:"Klepněte pro vytočení",
+    speeds:"Rychlosti (dodávka / auto ≤3,5 t)", city:"Město", rural:"Mimo město", highway:"Dálnice",
+    tolls:"Mýto / známky (≤3,5 t)", equip:"Povinná výbava", eco:"Ekologické zóny",
+    disclaimer:"* Orientační údaje — vždy se řiďte místním značením."
+  },
+  hu: {
+    natSuffix:"országos", regSuffix:"regionális", all:"Összes", nat:"Országos", reg:"Regionális", today:"Ma",
+    todayBadge:"MA", tomorrowBadge:"HOLNAP", inDays:"{n} nap múlva", noLimit:"korlátlan*",
+    noHolFilter:"Nincs ünnepnap a kiválasztott szűrőhöz.", selDay:"Kiválasztott nap", holInMonth:"Ünnepek ebben a hónapban", noHolMonth:"Nincs munkaszüneti nap:",
+    eu112:"EU segélyhívó szám", tapCall:"Koppintson a híváshoz", localSvc:"Helyi szolgálatok",
+    police:"Rendőrség", ambulance:"Mentők", fire:"Tűzoltók", roadside:"Autómentő", tapDial:"Koppintson a tárcsázáshoz",
+    speeds:"Sebességhatárok (kisteher / autó ≤3,5 t)", city:"Város", rural:"Országút", highway:"Autópálya",
+    tolls:"Útdíj / matricák (≤3,5 t)", equip:"Kötelező felszerelés", eco:"Környezetvédelmi zónák",
+    disclaimer:"* Tájékoztató adatok — mindig kövesse a helyi táblákat."
+  },
+  ro: {
+    natSuffix:"naționale", regSuffix:"regionale", all:"Toate", nat:"Naționale", reg:"Regionale", today:"Astăzi",
+    todayBadge:"AZI", tomorrowBadge:"MÂINE", inDays:"în {n} zile", noLimit:"fără limită*",
+    noHolFilter:"Nicio sărbătoare pentru filtrul selectat.", selDay:"Ziua selectată", holInMonth:"Sărbători în", noHolMonth:"Nicio sărbătoare legală în",
+    eu112:"Număr de urgență UE", tapCall:"Atingeți pentru apel", localSvc:"Servicii locale",
+    police:"Poliție", ambulance:"Ambulanță", fire:"Pompieri", roadside:"Asistență rutieră", tapDial:"Atingeți pentru a forma",
+    speeds:"Limite de viteză (dubă / auto ≤3,5 t)", city:"Oraș", rural:"Extraurban", highway:"Autostradă",
+    tolls:"Taxe / viniete (≤3,5 t)", equip:"Echipament obligatoriu", eco:"Zone ecologice",
+    disclaimer:"* Date orientative — respectați întotdeauna indicatoarele locale."
+  },
+  bs: {
+    natSuffix:"državnih", regSuffix:"regionalnih", all:"Svi", nat:"Državni", reg:"Regionalni", today:"Danas",
+    todayBadge:"DANAS", tomorrowBadge:"SUTRA", inDays:"za {n} dana", noLimit:"bez ograničenja*",
+    noHolFilter:"Nema praznika za odabrani filter.", selDay:"Odabrani dan", holInMonth:"Praznici u mjesecu", noHolMonth:"Nema državnih praznika u",
+    eu112:"EU broj za hitne slučajeve", tapCall:"Dodirnite za poziv", localSvc:"Lokalne službe",
+    police:"Policija", ambulance:"Hitna", fire:"Vatrogasci", roadside:"Pomoć na cesti", tapDial:"Dodirnite za biranje",
+    speeds:"Brzine (kombi / auto ≤3,5 t)", city:"Grad", rural:"Van grada", highway:"Autoput",
+    tolls:"Cestarine / vinjete (≤3,5 t)", equip:"Obavezna oprema", eco:"Eko zone",
+    disclaimer:"* Orijentacioni podaci — uvijek pratite lokalne saobraćajne znakove."
+  },
+  uk: {
+    natSuffix:"державних", regSuffix:"регіональних", all:"Усі", nat:"Державні", reg:"Регіональні", today:"Сьогодні",
+    todayBadge:"СЬОГОДНІ", tomorrowBadge:"ЗАВТРА", inDays:"за {n} дн.", noLimit:"без обмежень*",
+    noHolFilter:"Немає свят для вибраного фільтра.", selDay:"Вибраний день", holInMonth:"Свята в місяці", noHolMonth:"Немає державних свят у",
+    eu112:"Єдиний номер екстреної допомоги ЄС", tapCall:"Торкніться для дзвінка", localSvc:"Місцеві служби",
+    police:"Поліція", ambulance:"Швидка", fire:"Пожежні", roadside:"Допомога на дорозі", tapDial:"Торкніться для набору",
+    speeds:"Швидкість (бус / авто ≤3,5 т)", city:"Місто", rural:"За містом", highway:"Автобан",
+    tolls:"Оплата доріг / віньєтки (≤3,5 т)", equip:"Обов'язкове спорядження", eco:"Екологічні зони",
+    disclaimer:"* Орієнтовні дані — завжди дотримуйтесь місцевих дорожніх знаків."
+  },
+  bg: {
+    natSuffix:"национални", regSuffix:"регионални", all:"Всички", nat:"Национални", reg:"Регионални", today:"Днес",
+    todayBadge:"ДНЕС", tomorrowBadge:"УТРЕ", inDays:"след {n} дни", noLimit:"без лимит*",
+    noHolFilter:"Няма празници за избрания филтър.", selDay:"Избран ден", holInMonth:"Празници през", noHolMonth:"Няма официални празници през",
+    eu112:"Спешен номер на ЕС", tapCall:"Докоснете за обаждане", localSvc:"Местни служби",
+    police:"Полиция", ambulance:"Спешна помощ", fire:"Пожарна", roadside:"Пътна помощ", tapDial:"Докоснете за набиране",
+    speeds:"Скорости (бус / кола ≤3,5 т)", city:"Град", rural:"Извън града", highway:"Магистрала",
+    tolls:"Тол / винетки (≤3,5 т)", equip:"Задължително оборудване", eco:"Еко зони",
+    disclaimer:"* Ориентировъчни данни — винаги спазвайте местните пътни знаци."
+  },
+  tr: {
+    natSuffix:"ulusal", regSuffix:"bölgesel", all:"Tümü", nat:"Ulusal", reg:"Bölgesel", today:"Bugün",
+    todayBadge:"BUGÜN", tomorrowBadge:"YARIN", inDays:"{n} gün sonra", noLimit:"limitsiz*",
+    noHolFilter:"Seçilen filtre için tatil yok.", selDay:"Seçili gün", holInMonth:"Aydaki tatiller", noHolMonth:"Resmi tatil yok:",
+    eu112:"AB acil durum numarası", tapCall:"Aramak için dokunun", localSvc:"Yerel hizmetler",
+    police:"Polis", ambulance:"Ambulans", fire:"İtfaiye", roadside:"Yol yardımı", tapDial:"Aramak için dokunun",
+    speeds:"Hız sınırları (minibüs / araç ≤3,5 t)", city:"Şehir içi", rural:"Şehir dışı", highway:"Otoyol",
+    tolls:"Ücretler / vinyet (≤3,5 t)", equip:"Zorunlu ekipman", eco:"Çevre bölgeleri",
+    disclaimer:"* Bilgilendirme amaçlıdır — her zaman yerel trafik işaretlerine uyun."
+  }
+};
+function exTr(k) {
+  const b = EXTRA_I18N[APP_LANG] || EXTRA_I18N.en;
+  return b[k] || EXTRA_I18N.en[k] || k;
+}
+function getLocalCountryName(code, fallback) {
+  if (APP_LANG === 'pl') return fallback || code;
+  try {
+    const dn = new Intl.DisplayNames([APP_LANG], { type: 'region' });
+    return dn.of(code) || fallback || code;
+  } catch (e) {
+    return fallback || code;
+  }
+}
+function getLocalDowFull(d) {
+  try {
+    return new Intl.DateTimeFormat(APP_LANG, { weekday: 'long' }).format(d);
+  } catch (e) {
+    return DOW_FULL[(d.getDay() + 6) % 7];
+  }
+}
+const EMERGENCY_INFO_EN = {
+  DE:["No tolls for vans ≤3.5 t","Vest, warning triangle, first-aid kit (DIN 13164)","Umweltzone (green sticker) in many cities"],
+  PL:["Toll booths on selected motorways (≤3.5 t)","Warning triangle, extinguisher (vest & first-aid recommended)","Low-emission zones (Warsaw, Krakow)"],
+  AT:["Mandatory vignette ≤3.5 t + tunnel tolls","Vest, warning triangle, first-aid kit; winter tyres 1.11–15.04","Local IG-L emission zones"],
+  CH:["Mandatory annual vignette (≤3.5 t)","Warning triangle within reach; vest & first-aid recommended","Geneva: Stick'AIR sticker during smog"],
+  FR:["Booth / electronic motorway tolls (péage)","Warning vest, warning triangle","Crit'Air (ZFE) in major cities"],
+  NL:["No vignettes for ≤3.5 t","Vest, triangle & first-aid kit recommended","Zero-Emission zones for delivery vans"],
+  BE:["No tolls for ≤3.5 t (Liefkenshoek tunnel tolled)","Vest, triangle, first-aid kit, extinguisher","LEZ: Brussels, Antwerp, Ghent"],
+  LU:["Free roads for ≤3.5 t","Vest, triangle; winter tyres in snow/ice","No nationwide LEZ"],
+  CZ:["Mandatory e-vignette ≤3.5 t","Vest, triangle, first-aid kit; winter tyres 1.11–31.03","Low-emission zones in selected centres"],
+  SK:["Mandatory e-vignette ≤3.5 t","Vest, triangle, first-aid kit","No general LEZ"],
+  DK:["Toll bridges (Storebælt, Øresund)","Warning triangle; vest & first-aid recommended","Diesel LEZ in Copenhagen, Aarhus, Odense"],
+  SE:["Congestion charges: Stockholm, Gothenburg","Warning triangle; winter tyres 1.12–31.03","Emission zones in major cities"],
+  NO:["AutoPASS / cameras on roads and ferries","Vest, warning triangle; mandatory winter tyres","Higher city fees for diesels"],
+  FI:["No road tolls for ≤3.5 t","Warning triangle; winter tyres 1.11–31.03","No general LEZ"],
+  IT:["Toll motorways (booths / Telepass)","Vest, triangle; daytime lights outside city 24/7","ZTL zones in city centres (heavy fines!)"],
+  ES:["Selected motorways are tolled","Vest, warning triangle / V16 lamp","ZBE zones in cities >50k inhabitants"],
+  PT:["Toll booths & electronic motorways","Warning vest, warning triangle","ZER zone in Lisbon"],
+  GB:["Dartford, M6 Toll, selected bridges/tunnels","Vest, triangle & first-aid kit recommended","London ULEZ, CAZ in selected cities"],
+  IE:["E-flow M50 + selected toll booths","Vest, triangle & first-aid kit recommended","No permanent LEZ"],
+  HU:["E-vignette ≤3.5 t (cat. D1/D2)","Vest, triangle, first-aid kit","Smog restrictions in Budapest"],
+  RO:["Mandatory Rovinieta ≤3.5 t","2 triangles, vest, first-aid kit, extinguisher","No nationwide LEZ"],
+  SI:["Mandatory e-vignette ≤3.5 t","Vest, triangle, first-aid kit, spare bulbs","No nationwide LEZ"],
+  HR:["Toll motorways (booths / ENC)","Vest, triangle, first-aid kit, spare bulbs","No nationwide LEZ"],
+  LT:["Check tolls for category N1","Vest, triangle, first-aid kit, extinguisher","No general LEZ"],
+  LV:["No tolls ≤3.5 t (Jurmala seasonal fee)","Vest, triangle, first-aid kit, extinguisher","Seasonal entry fee for Jurmala"],
+  EE:["No road tolls for ≤3.5 t","Vest, triangle, first-aid kit, extinguisher, chocks","No nationwide LEZ"],
+  GR:["Toll booths on motorways","Warning triangle, first-aid kit, extinguisher","Daktilios ring in Athens"],
+  BG:["Mandatory e-vignette ≤3.5 t","Vest, triangle, first-aid kit, extinguisher","Low-emission zone in central Sofia"]
+};
+const EMERGENCY_INFO_DE = {
+  DE:["Keine Maut für Transporter ≤3,5 t","Warnweste, Warndreieck, Verbandkasten (DIN 13164)","Umweltzone (grüne Plakette) in vielen Städten"],
+  PL:["Mautstationen auf ausgewählten Autobahnen (≤3,5 t)","Warndreieck, Feuerlöscher (Weste & Verbandkasten empfohlen)","Umweltzonen (Warschau, Krakau)"],
+  AT:["Vignette Pflicht ≤3,5 t + Tunnelmaut","Weste, Warndreieck, Verbandkasten; Winterreifen 1.11–15.04","Lokale IG-L-Zonen"],
+  CH:["Jahresvignette (≤3,5 t) Pflicht","Warndreieck griffbereit; Weste & Verbandkasten empfohlen","Genf: Stick'AIR-Plakette bei Smog"],
+  FR:["Mautstationen / elektronische Maut (péage)","Warnweste, Warndreieck","Crit'Air (ZFE) in Großstädten"],
+  NL:["Keine Vignette für ≤3,5 t","Weste, Dreieck & Verbandkasten empfohlen","Zero-Emission-Zonen für Lieferfahrzeuge"],
+  BE:["Keine Maut für ≤3,5 t (Liefkenshoektunnel kostenpflichtig)","Weste, Dreieck, Verbandkasten, Feuerlöscher","LEZ: Brüssel, Antwerpen, Gent"],
+  LU:["Kostenlose Straßen für ≤3,5 t","Weste, Dreieck; Winterreifen bei Schnee/Eis","Keine landesweiten Umweltzonen"],
+  CZ:["E-Vignette Pflicht ≤3,5 t","Weste, Dreieck, Verbandkasten; Winterreifen 1.11–31.03","Umweltzonen in ausgewählten Zentren"],
+  SK:["E-Vignette Pflicht ≤3,5 t","Weste, Dreieck, Verbandkasten","Keine allgemeinen Umweltzonen"],
+  DK:["Mautpflichtige Brücken (Storebælt, Øresund)","Warndreieck; Weste & Verbandkasten empfohlen","Diesel-Umweltzonen in Kopenhagen, Aarhus, Odense"],
+  SE:["City-Maut: Stockholm, Göteborg","Warndreieck; Winterreifen 1.12–31.03","Umweltzonen in Großstädten"],
+  NO:["AutoPASS / Kameras auf Straßen und Fähren","Weste, Warndreieck; Winterreifenpflicht","Höhere City-Gebühren für Diesel"],
+  FI:["Keine Straßenmaut für ≤3,5 t","Warndreieck; Winterreifen 1.11–31.03","Keine allgemeinen Umweltzonen"],
+  IT:["Mautautobahnen (Stationen / Telepass)","Weste, Dreieck; Lichtpflicht außerorts 24/7","ZTL in Stadtzentren (hohe Bußgelder!)"],
+  ES:["Ausgewählte Autobahnen mautpflichtig","Weste, Warndreieck / V16-Warnleuchte","ZBE in Städten >50.000 Einw."],
+  PT:["Mautstationen & elektronische Autobahnen","Warnweste, Warndreieck","ZER-Zone in Lissabon"],
+  GB:["Dartford, M6 Toll, ausgewählte Brücken/Tunnel","Weste, Dreieck & Verbandkasten empfohlen","London ULEZ, CAZ in ausgewählten Städten"],
+  IE:["E-flow M50 + ausgewählte Mautstellen","Weste, Dreieck & Verbandkasten empfohlen","Keine dauerhaften Umweltzonen"],
+  HU:["E-Vignette ≤3,5 t (Kat. D1/D2)","Weste, Dreieck, Verbandkasten","Smog-Beschränkungen in Budapest"],
+  RO:["Rovinieta Pflicht ≤3,5 t","2 Dreiecke, Weste, Verbandkasten, Feuerlöscher","Keine landesweiten Umweltzonen"],
+  SI:["E-Vignette Pflicht ≤3,5 t","Weste, Dreieck, Verbandkasten, Ersatzlampen","Keine landesweiten Umweltzonen"],
+  HR:["Mautautobahnen (Stationen / ENC)","Weste, Dreieck, Verbandkasten, Ersatzlampen","Keine landesweiten Umweltzonen"],
+  LT:["Maut für Kategorie N1 prüfen","Weste, Dreieck, Verbandkasten, Feuerlöscher","Keine allgemeinen Umweltzonen"],
+  LV:["Keine Maut ≤3,5 t (Jurmala saisonal)","Weste, Dreieck, Verbandkasten, Feuerlöscher","Saisonale Einfahrtsgebühr Jurmala"],
+  EE:["Keine Straßenmaut für ≤3,5 t","Weste, Dreieck, Verbandkasten, Feuerlöscher, Keile","Keine landesweiten Umweltzonen"],
+  GR:["Mautstationen auf Autobahnen","Warndreieck, Verbandkasten, Feuerlöscher","Daktilios-Ring in Athen"],
+  BG:["E-Vignette Pflicht ≤3,5 t","Weste, Dreieck, Verbandkasten, Feuerlöscher","Umweltzone im Zentrum von Sofia"]
+};
+function getLocalMonths() {
+  try {
+    const fmt = new Intl.DateTimeFormat(APP_LANG, { month: 'long' });
+    return Array.from({ length: 12 }, (_, m) => {
+      const s = fmt.format(new Date(2026, m, 1));
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    });
+  } catch (e) {
+    return MONTHS_PL;
+  }
+}
+function getLocalDowShort() {
+  try {
+    const fmt = new Intl.DateTimeFormat(APP_LANG, { weekday: 'short' });
+    // 2026-01-05 is Monday
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 0, 5 + i)).replace('.', '').toUpperCase().slice(0, 3));
+  } catch (e) {
+    return DOW_SHORT;
+  }
+}
+
 function renderHolidays() {
   const c = findCountry(state.country);
-  document.getElementById('holCountryBtn').textContent = `${c.flag} ${c.name} ▾`;
+  const cLocalName = getLocalCountryName(c.code, c.name);
+  document.getElementById('holCountryBtn').textContent = `${c.flag} ${cLocalName} ▾`;
   renderQuickChips('holQuickChips');
   document.getElementById('holYearLabel').textContent = state.holYear;
+
+  const MONTHS_LOC = getLocalMonths();
+  const DOW_LOC = getLocalDowShort();
 
   const all = getHolidaysFor(state.country, state.holYear);
   const natCnt = all.filter(x => !x.reg).length;
   const regCnt = all.filter(x => x.reg).length;
-  document.getElementById('holSubtitle').textContent = `${natCnt} narodowych` + (regCnt ? ` • ${regCnt} regionalnych` : '');
+  document.getElementById('holSubtitle').textContent = `${natCnt} ${exTr('natSuffix')}` + (regCnt ? ` • ${regCnt} ${exTr('regSuffix')}` : '');
 
   const tf = document.getElementById('holTypeFilters');
   if (regCnt > 0) {
     tf.style.display = 'flex';
     tf.innerHTML = [
-      [0, `Wszystkie (${all.length})`, 'active-green'],
-      [1, `Narodowe (${natCnt})`, 'active-red'],
-      [2, `Regionalne (${regCnt})`, 'active-cyan']
+      [0, `${exTr('all')} (${all.length})`, 'active-green'],
+      [1, `${exTr('nat')} (${natCnt})`, 'active-red'],
+      [2, `${exTr('reg')} (${regCnt})`, 'active-cyan']
     ].map(([id, lbl, cls]) => `<button class="chip ${state.holFilter === id ? cls : ''}" onclick="state.holFilter=${id};renderHolidays()">${lbl}</button>`).join('');
   } else {
     tf.style.display = 'none';
@@ -1500,10 +1719,10 @@ function renderHolidays() {
     for (let m = 0; m < 12; m++) {
       const items = filtered.filter(x => x.d.getMonth() === m);
       if (!items.length) continue;
-      html += `<div style="font-size:15.5px;font-weight:800;color:var(--cyan);margin-top:6px;">${MONTHS_PL[m]} (${items.length})</div>`;
+      html += `<div style="font-size:15.5px;font-weight:800;color:var(--cyan);margin-top:6px;">${MONTHS_LOC[m]} (${items.length})</div>`;
       html += items.map(holidayCardHtml).join('');
     }
-    cont.innerHTML = html || '<div class="muted-lbl">Brak świąt dla wybranego filtra.</div>';
+    cont.innerHTML = html || `<div class="muted-lbl">${escHtml(exTr('noHolFilter'))}</div>`;
     return;
   }
 
@@ -1515,7 +1734,7 @@ function renderHolidays() {
   const weeks = Math.ceil((offset + daysInM) / 7);
   const todayK = ymd(new Date());
 
-  let grid = `<div class="cal-kw">KW</div>` + DOW_SHORT.map((d,i) => `<div class="cal-dow ${i>=5?'wk':''}">${d}</div>`).join('');
+  let grid = `<div class="cal-kw">KW</div>` + DOW_LOC.map((d,i) => `<div class="cal-dow ${i>=5?'wk':''}">${d}</div>`).join('');
   for (let w = 0; w < weeks; w++) {
     const mon = new Date(state.holYear, state.holMonth, 1 + w*7 - offset);
     grid += `<div class="cal-kw">${getISOWeek(mon).week}</div>`;
@@ -1536,71 +1755,77 @@ function renderHolidays() {
   cont.innerHTML = `<div class="cal-box">
       <div class="cal-head">
         <button class="cal-arrow" onclick="shiftHolidayMonth(-1)">‹</button>
-        <div class="cal-month-title">${MONTHS_PL[state.holMonth]} ${state.holYear}</div>
+        <div class="cal-month-title">${MONTHS_LOC[state.holMonth]} ${state.holYear}</div>
         <button class="cal-arrow" onclick="shiftHolidayMonth(1)">›</button>
       </div>
       <div class="cal-grid">${grid}</div>
       <div style="display:flex;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted);">
-        <span><b style="color:var(--danger);">●</b> Narodowe</span>
-        <span><b style="color:var(--cyan);">●</b> Regionalne</span>
-        <span><b style="color:var(--green);">●</b> Dzisiaj</span>
+        <span><b style="color:var(--danger);">●</b> ${escHtml(exTr('nat'))}</span>
+        <span><b style="color:var(--cyan);">●</b> ${escHtml(exTr('reg'))}</span>
+        <span><b style="color:var(--green);">●</b> ${escHtml(exTr('today'))}</span>
       </div>
     </div>` +
-    (selList.length ? `<div style="font-size:14px;font-weight:800;color:var(--green);">Wybrany dzień: ${state.holSel.split('-').reverse().join('.')}</div>` + selList.map(holidayCardHtml).join('') : '') +
-    `<div class="muted-lbl">${monthList.length ? `Święta w miesiącu: ${MONTHS_PL[state.holMonth]} (${monthList.length})` : `Brak świąt ustawowych w: ${MONTHS_PL[state.holMonth]} ${state.holYear}`}</div>` +
+    (selList.length ? `<div style="font-size:14px;font-weight:800;color:var(--green);">${escHtml(exTr('selDay'))}: ${state.holSel.split('-').reverse().join('.')}</div>` + selList.map(holidayCardHtml).join('') : '') +
+    `<div class="muted-lbl">${monthList.length ? `${escHtml(exTr('holInMonth'))}: ${MONTHS_LOC[state.holMonth]} (${monthList.length})` : `${escHtml(exTr('noHolMonth'))} ${MONTHS_LOC[state.holMonth]} ${state.holYear}`}</div>` +
     monthList.map(holidayCardHtml).join('');
 }
 
 // TAB 3: POMOC 112
 function renderEmergency() {
   const c = findCountry(state.country);
-  document.getElementById('emgCountryBtn').textContent = `${c.flag} ${c.name} ▾`;
+  const cLocalName = getLocalCountryName(c.code, c.name);
+  document.getElementById('emgCountryBtn').textContent = `${c.flag} ${cLocalName} ▾`;
   renderQuickChips('emgQuickChips');
-  const [pol, amb, fire, rName, rNum, vCity, vRur, vHwy, toll, equip, eco] = EMERGENCY_MAP[state.country] || EMERGENCY_MAP.DE;
+  const [pol, amb, fire, rName, rNum, vCity, vRur, vHwyRaw, tollRaw, equipRaw, ecoRaw] = EMERGENCY_MAP[state.country] || EMERGENCY_MAP.DE;
+  const vHwy = String(vHwyRaw).indexOf('bez limitu') !== -1 ? exTr('noLimit') : vHwyRaw;
+  const locInfo = (APP_LANG === 'pl')
+    ? [tollRaw, equipRaw, ecoRaw]
+    : (APP_LANG === 'de' ? (EMERGENCY_INFO_DE[state.country] || EMERGENCY_INFO_DE.DE) : (EMERGENCY_INFO_EN[state.country] || EMERGENCY_INFO_EN.DE));
+  const [toll, equip, eco] = locInfo;
   const telHref = (n) => 'tel:' + String(n).replace(/\s+/g, '');
   document.getElementById('emgContent').innerHTML = `
     <a class="emg-112" href="tel:112">
       <div>
-        <div style="font-size:16.5px;font-weight:800;">🆘 Numer ratunkowy UE</div>
-        <div style="font-size:13.5px;color:#FCA5A5;margin-top:2px;">Dotknij, aby zadzwonić</div>
+        <div style="font-size:16.5px;font-weight:800;">🆘 ${escHtml(exTr('eu112'))}</div>
+        <div style="font-size:13.5px;color:#FCA5A5;margin-top:2px;">${escHtml(exTr('tapCall'))}</div>
       </div>
       <div class="big">112</div>
     </a>
-    <div class="muted-lbl">Służby lokalne (${c.flag} ${c.name})</div>
+    <div class="muted-lbl">${escHtml(exTr('localSvc'))} (${c.flag} ${escHtml(cLocalName)})</div>
     <div class="grid-3">
       <a class="emg-tile" href="${telHref(pol)}" style="border-color:rgba(56,189,248,0.5);">
-        <div class="lbl">Policja</div><div class="num" style="color:var(--cyan);">${pol}</div>
+        <div class="lbl">${escHtml(exTr('police'))}</div><div class="num" style="color:var(--cyan);">${pol}</div>
       </a>
       <a class="emg-tile" href="${telHref(amb)}" style="border-color:rgba(239,68,68,0.5);">
-        <div class="lbl">Pogotowie</div><div class="num" style="color:var(--danger);">${amb}</div>
+        <div class="lbl">${escHtml(exTr('ambulance'))}</div><div class="num" style="color:var(--danger);">${amb}</div>
       </a>
       <a class="emg-tile" href="${telHref(fire)}" style="border-color:rgba(245,158,11,0.5);">
-        <div class="lbl">Straż</div><div class="num" style="color:var(--amber);">${fire}</div>
+        <div class="lbl">${escHtml(exTr('fire'))}</div><div class="num" style="color:var(--amber);">${fire}</div>
       </a>
     </div>
     <a class="card" href="${telHref(rNum)}" style="text-decoration:none;display:flex;align-items:center;border-color:rgba(245,158,11,0.55);color:var(--text);">
       <div style="flex:1;">
-        <div style="font-size:15.5px;font-weight:800;">🛠️ Pomoc drogowa: ${escHtml(rName)}</div>
-        <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Dotknij, aby wybrać numer</div>
+        <div style="font-size:15.5px;font-weight:800;">🛠️ ${escHtml(exTr('roadside'))}: ${escHtml(rName)}</div>
+        <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">${escHtml(exTr('tapDial'))}</div>
       </div>
       <div style="font-size:15.5px;font-weight:900;color:var(--amber);">${escHtml(rNum)}</div>
     </a>
-    <div class="muted-lbl">Prędkości (bus / auto ≤3,5 t)</div>
+    <div class="muted-lbl">${escHtml(exTr('speeds'))}</div>
     <div class="grid-3">
-      <div class="emg-tile"><div class="lbl">Miasto</div><div class="num" style="font-size:15.5px;">${vCity}</div></div>
-      <div class="emg-tile"><div class="lbl">Poza miastem</div><div class="num" style="font-size:15.5px;">${vRur}</div></div>
-      <div class="emg-tile"><div class="lbl">Autostrada</div><div class="num" style="font-size:15.5px;">${vHwy}</div></div>
+      <div class="emg-tile"><div class="lbl">${escHtml(exTr('city'))}</div><div class="num" style="font-size:15.5px;">${vCity}</div></div>
+      <div class="emg-tile"><div class="lbl">${escHtml(exTr('rural'))}</div><div class="num" style="font-size:15.5px;">${vRur}</div></div>
+      <div class="emg-tile"><div class="lbl">${escHtml(exTr('highway'))}</div><div class="num" style="font-size:15.5px;">${vHwy}</div></div>
     </div>
     <div class="info-card" style="border-color:rgba(56,189,248,0.4);">
-      <h4 style="color:var(--cyan);">🎫 Opłaty / winiety (≤3,5 t)</h4><p>${escHtml(toll)}</p>
+      <h4 style="color:var(--cyan);">🎫 ${escHtml(exTr('tolls'))}</h4><p>${escHtml(toll)}</p>
     </div>
     <div class="info-card" style="border-color:rgba(0,230,118,0.4);">
-      <h4 style="color:var(--green);">🦺 Wyposażenie obowiązkowe</h4><p>${escHtml(equip)}</p>
+      <h4 style="color:var(--green);">🦺 ${escHtml(exTr('equip'))}</h4><p>${escHtml(equip)}</p>
     </div>
     <div class="info-card" style="border-color:rgba(245,158,11,0.4);">
-      <h4 style="color:var(--amber);">🌿 Strefy ekologiczne</h4><p>${escHtml(eco)}</p>
+      <h4 style="color:var(--amber);">🌿 ${escHtml(exTr('eco'))}</h4><p>${escHtml(eco)}</p>
     </div>
-    <div style="font-size:12.5px;color:var(--muted);line-height:1.4;">* Dane orientacyjne — zawsze stosuj się do lokalnego oznakowania drogowego.</div>`;
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.4;">${escHtml(exTr('disclaimer'))}</div>`;
 }
 
 async function loadMyAssignedOrders(session) {
@@ -1652,6 +1877,8 @@ const I18N = {
     openArrow:"Otwórz ›",
     vipTitle:"Konto Google (Rabat VIP)",
     vipSub:"Zaloguj się przez Google, aby aktywować swój rabat i zobaczyć przypisane zamówienia bez wpisywania PIN-u.",
+    noSavedOrders:"Brak zapisanych zamówień. Otwarte kody PIN zapiszą się tutaj automatycznie.",
+    savedOrdersTitle:"Zapisane zamówienia",
     myOrdersTitle:"Moje aktywne zamówienia",
     myOrdersEmpty:"Brak aktywnych zamówień przypisanych do tego adresu Gmail. Nadal możesz otworzyć dowolne zamówienie kodem PIN poniżej.",
     validUntil:"Ważne do", active:"Aktywne", orderFallback:"Zamówienie",
@@ -1673,6 +1900,8 @@ const I18N = {
     openArrow:"Open ›",
     vipTitle:"Google Account (VIP Discount)",
     vipSub:"Sign in with Google to activate your discount and view assigned orders without typing a PIN.",
+    noSavedOrders:"No saved orders. Opened PIN codes will be saved here automatically.",
+    savedOrdersTitle:"Saved orders",
     myOrdersTitle:"My active orders",
     myOrdersEmpty:"No active orders are linked to this Gmail address. You can still open any order with a PIN below.",
     validUntil:"Valid until", active:"Active", orderFallback:"Order",
@@ -1694,6 +1923,8 @@ const I18N = {
     openArrow:"Öffnen ›",
     vipTitle:"Google-Konto (VIP-Rabatt)",
     vipSub:"Mit Google anmelden, um Ihren Rabatt zu aktivieren und zugewiesene Aufträge ohne PIN zu sehen.",
+    noSavedOrders:"Keine gespeicherten Aufträge. Geöffnete PIN-Codes werden hier automatisch gespeichert.",
+    savedOrdersTitle:"Gespeicherte Aufträge",
     myOrdersTitle:"Meine aktiven Aufträge",
     myOrdersEmpty:"Keine aktiven Aufträge für diese Gmail-Adresse gefunden. Sie können unten weiterhin per PIN öffnen.",
     validUntil:"Gültig bis", active:"Aktiv", orderFallback:"Auftrag",
@@ -1715,6 +1946,8 @@ const I18N = {
     openArrow:"Otvoriť ›",
     vipTitle:"Účet Google (VIP zľava)",
     vipSub:"Prihláste sa cez Google pre aktiváciu zľavy a zobrazenie priradených objednávok bez PIN-u.",
+    noSavedOrders:"Žiadne uložené objednávky. Otvorené PIN kódy sa tu uložia automaticky.",
+    savedOrdersTitle:"Uložené objednávky",
     myOrdersTitle:"Moje aktívne objednávky",
     myOrdersEmpty:"Pre tento Gmail nie sú priradené žiadne aktívne objednávky. Stále môžete použiť PIN nižšie.",
     validUntil:"Platné do", active:"Aktívne", orderFallback:"Objednávka",
@@ -1736,6 +1969,8 @@ const I18N = {
     openArrow:"Otevřít ›",
     vipTitle:"Účet Google (VIP sleva)",
     vipSub:"Přihlaste se přes Google pro aktivaci slevy a zobrazení přiřazených objednávek bez PINu.",
+    noSavedOrders:"Žádné uložené objednávky. Otevřené PIN kódy se zde uloží automaticky.",
+    savedOrdersTitle:"Uložené objednávky",
     myOrdersTitle:"Moje aktivní objednávky",
     myOrdersEmpty:"Pro tento Gmail nejsou přiřazeny žádné aktivní objednávky. Stále můžete zadat PIN níže.",
     validUntil:"Platné do", active:"Aktivní", orderFallback:"Objednávka",
@@ -1757,6 +1992,8 @@ const I18N = {
     openArrow:"Megnyitás ›",
     vipTitle:"Google-fiók (VIP kedvezmény)",
     vipSub:"Jelentkezzen be Google-lel a kedvezmény aktiválásához és a rendelések PIN nélküli eléréséhez.",
+    noSavedOrders:"Nincsenek mentett rendelések. A megnyitott PIN-kódok automatikusan ide kerülnek.",
+    savedOrdersTitle:"Mentett rendelések",
     myOrdersTitle:"Aktív rendeléseim",
     myOrdersEmpty:"Nincs aktív rendelés ehhez a Gmail-címhez. Lent PIN-nel továbbra is megnyithatja.",
     validUntil:"Érvényes eddig", active:"Aktív", orderFallback:"Rendelés",
@@ -1778,6 +2015,8 @@ const I18N = {
     openArrow:"Deschide ›",
     vipTitle:"Cont Google (Reducere VIP)",
     vipSub:"Conectează-te cu Google pentru a activa reducerea și a vedea comenzile fără PIN.",
+    noSavedOrders:"Nu există comenzi salvate. Codurile PIN deschise vor fi salvate aici automat.",
+    savedOrdersTitle:"Comenzi salvate",
     myOrdersTitle:"Comenzile mele active",
     myOrdersEmpty:"Nu există comenzi active pentru acest Gmail. Poți folosi codul PIN mai jos.",
     validUntil:"Valabil până la", active:"Activ", orderFallback:"Comandă",
@@ -1799,6 +2038,8 @@ const I18N = {
     openArrow:"Otvori ›",
     vipTitle:"Google nalog (VIP popust)",
     vipSub:"Prijavite se putem Googlea da aktivirate popust i vidite narudžbe bez PIN-a.",
+    noSavedOrders:"Nema spremljenih narudžbi. Otvoreni PIN kodovi će se ovdje spremiti automatski.",
+    savedOrdersTitle:"Spremljene narudžbe",
     myOrdersTitle:"Moje aktivne narudžbe",
     myOrdersEmpty:"Nema aktivnih narudžbi za ovaj Gmail. Ispod i dalje možete unijeti PIN.",
     validUntil:"Važi do", active:"Aktivno", orderFallback:"Narudžba",
@@ -1820,6 +2061,8 @@ const I18N = {
     openArrow:"Відкрити ›",
     vipTitle:"Акаунт Google (VIP знижка)",
     vipSub:"Увійдіть через Google, щоб активувати знижку та бачити замовлення без PIN.",
+    noSavedOrders:"Немає збережених замовлень. Відкриті PIN-коди зберігатимуться тут автоматично.",
+    savedOrdersTitle:"Збережені замовлення",
     myOrdersTitle:"Мої активні замовлення",
     myOrdersEmpty:"Немає активних замовлень для цього Gmail. Ви можете відкрити замовлення за PIN нижче.",
     validUntil:"Дійсне до", active:"Активне", orderFallback:"Замовлення",
@@ -1841,6 +2084,8 @@ const I18N = {
     openArrow:"Отвори ›",
     vipTitle:"Google акаунт (VIP отстъпка)",
     vipSub:"Влезте с Google, за да активирате отстъпката и да виждате поръчките си без PIN.",
+    noSavedOrders:"Няма запазени поръчки. Отворените PIN кодове ще се запазват тук автоматично.",
+    savedOrdersTitle:"Запазени поръчки",
     myOrdersTitle:"Моите активни поръчки",
     myOrdersEmpty:"Няма активни поръчки за този Gmail. Можете да използвате PIN по-долу.",
     validUntil:"Валидно до", active:"Активна", orderFallback:"Поръчка",
@@ -1862,6 +2107,8 @@ const I18N = {
     openArrow:"Aç ›",
     vipTitle:"Google Hesabı (VIP İndirim)",
     vipSub:"İndiriminizi etkinleştirmek ve PIN girmeden siparişlerinizi görmek için Google ile giriş yapın.",
+    noSavedOrders:"Kayıtlı sipariş yok. Açılan PIN kodları burada otomatik olarak kaydedilir.",
+    savedOrdersTitle:"Kayıtlı siparişler",
     myOrdersTitle:"Aktif siparişlerim",
     myOrdersEmpty:"Bu Gmail adresine atanmış aktif sipariş yok. Aşağıdan PIN ile açmaya devam edebilirsiniz.",
     validUntil:"Geçerlilik", active:"Aktif", orderFallback:"Sipariş",
@@ -1932,6 +2179,9 @@ function setAppLang(code) {
   APP_LANG = code;
   localStorage.setItem('dabu_app_lang', code);
   applyAppLang();
+  renderSavedOrders();
+  renderHolidays();
+  renderEmergency();
 }
 
 // Init
