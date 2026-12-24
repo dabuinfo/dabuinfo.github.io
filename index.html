@@ -3201,30 +3201,17 @@
                     var mon = new Date(baseMonday);
                     mon.setDate(baseMonday.getDate() + i * 7);
                     if (mon > endLimit) break;
-                    var fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4, 23, 59, 59);
                     var sun = new Date(mon);
                     sun.setDate(mon.getDate() + 6);
-                    if (sun < todayStart || fri < minOrderDate) continue;
                     var iso = getISOWeekInfo(mon);
                     var rangeStr = fmt(mon) + "–" + fmt(sun);
-                    var pos = list.length;
-                    var isPrimaryFour = (pos < 4);
-                    var weekCheck = {
-                        id: iso.year + "-" + String(iso.week),
-                        weekKey: String(iso.week),
-                        weekNum: iso.week,
-                        year: iso.year,
-                        isPrimaryFour: isPrimaryFour
-                    };
-                    if (isApiLoaded && !weekHasOrderableDates(weekCheck, minOrderDate)) {
-                        if (isPrimaryFour || hasApiDataForWeek(weekCheck) || mon <= todayStart) continue;
-                    }
+                    var isPrimaryFour = (i < 4);
                     var prefix = isPrimaryFour
-                        ? (pos === 0 ? "Ten tydzień" : (pos === 1 ? "Następny" : "+" + pos + " tyg."))
+                        ? (i === 0 ? "Ten tydzień" : (i === 1 ? "Następny" : "+" + i + " tyg."))
                         : ("KW " + iso.week);
                     var monthKey = mon.getFullYear() + "-" + String(mon.getMonth() + 1).padStart(2, "0");
                     var monthLabel = PL_MONTH_NAMES[mon.getMonth()] + " " + mon.getFullYear();
-                    list.push({
+                    var weekObj = {
                         id: iso.year + "-" + String(iso.week),
                         weekKey: String(iso.week),
                         weekNum: iso.week,
@@ -3235,9 +3222,19 @@
                         monthKey: monthKey,
                         monthLabel: monthLabel,
                         isPrimaryFour: isPrimaryFour,
+                        isEnded: false,
+                        isDisabled: false,
                         btnText: prefix + " (" + rangeStr + ")",
                         fullLabel: "KW " + iso.week + " (" + rangeStr + "." + sun.getFullYear() + ")"
-                    });
+                    };
+                    if (isApiLoaded) {
+                        var hasOrderable = weekHasOrderableDates(weekObj, minOrderDate);
+                        if (!hasOrderable) {
+                            weekObj.isDisabled = true;
+                            weekObj.isEnded = (weekObj.mondayDate <= todayStart || hasApiDataForWeek(weekObj));
+                        }
+                    }
+                    list.push(weekObj);
                 }
                 return list;
             }
@@ -3246,11 +3243,12 @@
                 if (!weeksOptions || weeksOptions.length === 0) {
                     weeksOptions = buildFourNearestWeeks();
                 }
-                var active = weeksOptions.filter(function(w) { return selectedWeekIds.has(w.id); });
+                var active = weeksOptions.filter(function(w) { return selectedWeekIds.has(w.id) && !w.isDisabled; });
                 if (active.length === 0 && weeksOptions.length > 0) {
+                    var firstAvail = weeksOptions.find(function(w) { return !w.isDisabled; }) || weeksOptions[0];
                     selectedWeekIds.clear();
-                    selectedWeekIds.add(weeksOptions[0].id);
-                    active = [weeksOptions[0]];
+                    selectedWeekIds.add(firstAvail.id);
+                    active = [firstAvail];
                 }
                 return active;
             }
@@ -3295,13 +3293,18 @@
 
                 var html = "";
                 primaryWeeks.forEach(function(w) {
-                    var isActive = activeIds.has(w.id);
-                    var mark = isActive ? "☑ " : "☐ ";
-                    html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + w.prefix + '</span><span class="qo-when-dates">(' + w.rangeStr + ')</span></button>';
+                    if (w.isDisabled) {
+                        var statusTxt = w.isEnded ? "zakończony" : "wkrótce";
+                        html += '<button type="button" class="qo-when-btn is-disabled" disabled aria-disabled="true"><span class="qo-when-title">' + w.prefix + '</span><span class="qo-when-dates">(' + w.rangeStr + ' • ' + statusTxt + ')</span></button>';
+                    } else {
+                        var isActive = activeIds.has(w.id);
+                        var mark = isActive ? "☑ " : "☐ ";
+                        html += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + w.prefix + '</span><span class="qo-when-dates">(' + w.rangeStr + ')</span></button>';
+                    }
                 });
                 weeksRow.innerHTML = html;
 
-                weeksRow.querySelectorAll(".qo-when-btn").forEach(function(btn) {
+                weeksRow.querySelectorAll(".qo-when-btn:not(.is-disabled)").forEach(function(btn) {
                     btn.addEventListener("click", function() {
                         handleWeekToggleClick(btn.getAttribute("data-week-id"));
                     });
@@ -3348,11 +3351,12 @@
                                 var isAvail = hasApiDataForWeek(w);
                                 var isActive = activeIds.has(w.id);
                                 var panelLabel = "KW " + w.weekNum;
-                                if (isAvail) {
+                                if (!w.isDisabled) {
                                     var mark = isActive ? "☑ " : "☐ ";
                                     panelHtml += '<button type="button" class="qo-when-btn' + (isActive ? ' active' : '') + '" data-week-id="' + w.id + '"><span class="qo-when-title">' + mark + panelLabel + '</span><span class="qo-when-dates">' + w.rangeStr + '</span></button>';
                                 } else {
-                                    panelHtml += '<button type="button" class="qo-when-btn is-disabled" disabled aria-disabled="true"><span class="qo-when-title">' + panelLabel + '</span><span class="qo-when-dates">' + w.rangeStr + ' • wkrótce</span></button>';
+                                    var pStatus = w.isEnded ? "zakończony" : "wkrótce";
+                                    panelHtml += '<button type="button" class="qo-when-btn is-disabled" disabled aria-disabled="true"><span class="qo-when-title">' + panelLabel + '</span><span class="qo-when-dates">' + w.rangeStr + ' • ' + pStatus + '</span></button>';
                                 }
                             });
                             panelHtml += '</div></div>';
