@@ -556,13 +556,6 @@
                 <button type="button" class="week-sheet-close" onclick="zamknijWyborTygodnia()">×</button>
             </div>
             <div class="week-sheet-list" id="customWeekList"></div>
-            <div class="week-sheet-footer">
-                <span id="uiOtherWeeksPrompt">🗓️ Inne tygodnie (poza najbliższymi 4):</span>
-                <div class="week-sheet-footer-btns">
-                    <a href="sms:+48600812820" id="btnMapAskSms" class="week-ask-btn" style="background: rgba(46, 204, 113, 0.16); border: 1px solid rgba(46, 204, 113, 0.45); color: #2ecc71;">📱 SMS</a>
-                    <a href="https://wa.me/48600812820" target="_blank" id="btnMapAskWa" class="week-ask-btn" style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8;">💬 WhatsApp</a>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -836,16 +829,6 @@
         document.getElementById('customWeekDisplay').textContent = T.loadingWeeks;
         document.getElementById('uiSummaryText').innerHTML = `${T.activePrefix}<strong id="activeCount" style="color:#2ecc71;">0</strong>`;
         document.getElementById('uiPickerTitle').textContent = T.pickerTitle || "Wybierz tydzień (4 najbliższe)";
-        const otherPromptEl = document.getElementById('uiOtherWeeksPrompt');
-        if (otherPromptEl) otherPromptEl.textContent = T.otherWeeksPrompt || "🗓️ Inne tygodnie (poza najbliższymi 4):";
-        const askMsgEnc = encodeURIComponent(LANG === 'pl'
-            ? "Dzień dobry, chciałbym zapytać o dostępność terminów zbiórek w innych tygodniach (poza najbliższymi 4 tygodniami)."
-            : "Hallo, ich möchte nach Terminen für andere Wochen (außerhalb der nächsten 4 Wochen) fragen.");
-        const isIOSInit = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        const btnMapSms = document.getElementById('btnMapAskSms');
-        const btnMapWa = document.getElementById('btnMapAskWa');
-        if (btnMapSms) btnMapSms.href = `sms:+48600812820${isIOSInit ? '&' : '?'}body=${askMsgEnc}`;
-        if (btnMapWa) btnMapWa.href = `https://wa.me/48600812820?text=${askMsgEnc}`;
         
         document.getElementById('uiRouteFloatTitle').textContent = T.yourRoute;
         document.getElementById('uiRouteFloatQuote').innerHTML = T.quoteBtn;
@@ -1250,13 +1233,36 @@
             });
         }
 
+        function czyTydzienMaAktywneTerminy(rawMatrix, monday) {
+            if (!rawMatrix) return true;
+            const weekInfo = getISOWeekInfo(monday);
+            const items = rawMatrix[weekInfo.week];
+            if (!items || !Array.isArray(items) || items.length === 0) return false;
+
+            const minOrderDate = getMinOrderDate();
+            const weekStart = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate(), 0, 0, 0, 0);
+            const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6, 23, 59, 59, 999);
+
+            return items.some(item => {
+                const datyStr = (typeof item === 'object' && (item.daty || item["DATA (PN-SOB)"])) ? (item.daty || item["DATA (PN-SOB)"]) : "";
+                if (!datyStr || datyStr === "-") return false;
+                const matches = datyStr.match(/\d{4}-\d{2}-\d{2}/g);
+                if (!matches) return false;
+                return matches.some(dStr => {
+                    const parts = dStr.split('-');
+                    const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0, 0);
+                    return dObj >= minOrderDate && dObj >= weekStart && dObj <= weekEnd;
+                });
+            });
+        }
+
         function pobierz4NajblizszeTygodnie(rawMatrix = ostatniRawMatrix) {
             const now = new Date();
             const day = now.getDay(); // 0 = Niedziela, 4 = Czwartek, 5 = Piątek, 6 = Sobota
             const hour = now.getHours();
 
-            // Zmiana tygodni na sztywno w czwartek o 18:00
-            const isAfterWeekSwitch = (day === 5 || day === 6 || day === 0 || (day === 4 && hour >= 18));
+            // Zmiana tygodni w czwartek o 18:00 lub wcześniej, jeśli w bieżącym tygodniu nie ma już dostępnych terminów
+            let isAfterWeekSwitch = (day === 5 || day === 6 || day === 0 || (day === 4 && hour >= 18));
 
             const diffToMonday = (day === 0 ? -6 : 1 - day);
             const baseMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
@@ -1264,6 +1270,9 @@
 
             if (isAfterWeekSwitch) {
                 baseMonday.setDate(baseMonday.getDate() + 7);
+            } else if (rawMatrix && !czyTydzienMaAktywneTerminy(rawMatrix, baseMonday)) {
+                baseMonday.setDate(baseMonday.getDate() + 7);
+                isAfterWeekSwitch = true;
             }
 
             const badges = T.weekBadges || ["Bieżący", "Najbliższy", "Następny", "+2 tyg.", "+3 tyg."];
