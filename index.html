@@ -3489,6 +3489,18 @@
 
                 var minOrderDate = getMinOrderDate();
 
+                function parseRegionInfoRaw(rawInfo) {
+                    if (!rawInfo || typeof rawInfo !== "string") return null;
+                    var str = rawInfo.trim();
+                    if (!str || str === "-") return null;
+                    var isAbruf = /telefon|abruf|zgłoszen|prijava|poziv|bejelent|повик|заявк|vyzv/i.test(str);
+                    var m = str.match(/\((.*?)\)/);
+                    var inside = m ? m[1].trim() : str;
+                    var freq = inside.indexOf("/") !== -1 ? inside.split("/")[0].trim() : inside;
+                    if (freq === "-") freq = "";
+                    return { isAbruf: isAbruf, freq: freq };
+                }
+
                 var regionsMap = new Map();
                 getActiveSelectedWeeks().forEach(function(w) {
                     var weekItems = getApiItemsForWeek(w);
@@ -3507,6 +3519,10 @@
                         var land = (typeof item === "object" && (item.land || item.Land))
                             ? String(item.land || item.Land).trim()
                             : "";
+                        var rawInfoD = (typeof item === "object" && item)
+                            ? String(item.info || item.Info || item["Info o rejonie"] || item.kolumnaD || item.opis || "").trim()
+                            : "";
+                        var parsedInfo = parseRegionInfoRaw(rawInfoD);
 
                         var itemDates = new Set();
                         var itemHasParsedDates = false;
@@ -3528,12 +3544,18 @@
 
                         if (!regionsMap.has(finalKey)) {
                             var subWords = REGION_SUB_AREAS_MAP[finalKey] ? REGION_SUB_AREAS_MAP[finalKey].join(" ") : "";
+                            var infoMeta = {
+                                hasCall: Boolean(parsedInfo && parsedInfo.isAbruf),
+                                hasFixed: Boolean(parsedInfo && !parsedInfo.isAbruf),
+                                freqs: new Set(parsedInfo && parsedInfo.freq ? [parsedInfo.freq] : [])
+                            };
                             regionsMap.set(finalKey, {
                                 key: finalKey,
                                 name: displayName,
                                 land: land,
                                 dates: itemDates,
                                 hasParsedDates: itemHasParsedDates,
+                                infoMeta: infoMeta,
                                 searchText: (displayName + " " + land + " " + rawName + " " + subWords).toLowerCase()
                             });
                         } else {
@@ -3541,6 +3563,11 @@
                             itemDates.forEach(function(dt) { ex.dates.add(dt); });
                             if (itemHasParsedDates) ex.hasParsedDates = true;
                             if (!ex.land && land) ex.land = land;
+                            if (parsedInfo) {
+                                if (parsedInfo.isAbruf) ex.infoMeta.hasCall = true;
+                                else ex.infoMeta.hasFixed = true;
+                                if (parsedInfo.freq) ex.infoMeta.freqs.add(parsedInfo.freq);
+                            }
                             if (parentKey && ex.searchText.indexOf(rawName.toLowerCase()) === -1) {
                                 ex.searchText += " " + rawName.toLowerCase();
                             }
@@ -5580,7 +5607,8 @@
 
             function renderStep3Recap(availableList) {
                 if (!step3RecapEl) return;
-                var est = getEstimateData(availableList);
+                var listForRecap = Array.isArray(availableList) ? availableList : getAvailableRegions();
+                var est = getEstimateData(listForRecap);
                 var serviceName = SERVICE_LABELS[selectedService] || SERVICE_LABELS.wystawki;
                 var rowsHtml = [];
                 rowsHtml.push('<div class="qo-recap-row"><strong>Usługa:</strong> ' + escapeHtml(serviceName) + "</div>");
@@ -5604,8 +5632,27 @@
 
                     if (selectedService !== "serwisy" && selectedRegions.size > 0) {
                         var regNames = [];
-                        selectedRegions.forEach(function(r) { regNames.push(wrapNoTranslateName(r.name)); });
-                        rowsHtml.push('<div class="qo-recap-row"><strong>Rejony (' + selectedRegions.size + '):</strong> ' + regNames.join(", ") + "</div>");
+                        var regInfoRows = [];
+                        var availByKey = new Map();
+                        listForRecap.forEach(function(entry) {
+                            if (entry && entry.key) availByKey.set(entry.key, entry);
+                        });
+                        selectedRegions.forEach(function(r, key) {
+                            regNames.push(wrapNoTranslateName(r.name));
+                            var entry = availByKey.get(key);
+                            var meta = entry && entry.infoMeta;
+                            if (!meta || (!meta.hasCall && !meta.hasFixed && (!meta.freqs || meta.freqs.size === 0))) return;
+                            var freqList = meta.freqs ? Array.from(meta.freqs).filter(Boolean) : [];
+                            var freqStr = freqList.length > 0 ? " • " + escapeHtml(freqList.join(", ")) : "";
+                            if (meta.hasCall && meta.hasFixed) {
+                                regInfoRows.push('<div style="color:#fbbf24; font-size:0.84em; line-height:1.35; margin-top:3px;">⚠️ <strong>' + wrapNoTranslateName(r.name) + '</strong>: system mieszany (Online + na zgłoszenie / auf Abruf)' + freqStr + '</div>');
+                            } else if (meta.hasCall) {
+                                regInfoRows.push('<div style="color:#fbbf24; font-size:0.84em; line-height:1.35; margin-top:3px;">⚠️ <strong>' + wrapNoTranslateName(r.name) + '</strong>: na zgłoszenie (auf Abruf)' + freqStr + '</div>');
+                            } else if (meta.hasFixed) {
+                                regInfoRows.push('<div style="color:#94a3b8; font-size:0.84em; line-height:1.35; margin-top:3px;">📅 <strong>' + wrapNoTranslateName(r.name) + '</strong>: Online' + freqStr + '</div>');
+                            }
+                        });
+                        rowsHtml.push('<div class="qo-recap-row"><strong>Rejony (' + selectedRegions.size + '):</strong> ' + regNames.join(", ") + (regInfoRows.length ? regInfoRows.join("") : "") + "</div>");
                     }
                     if (est.selectedDatesFlat && est.selectedDatesFlat.length > 0 && selectedService !== "serwisy") {
                         rowsHtml.push('<div class="qo-recap-row"><strong>Dni wystawek (' + est.daysNum + '):</strong> ' + escapeHtml(est.selectedDatesFlat.map(formatIsoDateShort).join(", ")) + "</div>");
