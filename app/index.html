@@ -568,6 +568,7 @@
 <div id="toast" class="toast"></div>
 
 <script src="../vip-auth.js?v=20261224b"></script>
+<script src="i18n-data.js"></script>
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxMppkJLz3yBZyquq-GDNjqBOz4JNw0g5VroIQEg61PdUqGpv8KjbqS31XljwNpx00S/exec";
 const DEFAULT_OFFLINE_TTL = 24 * 60 * 60 * 1000;
@@ -1456,8 +1457,16 @@ function holidayCardHtml(h) {
   const badge = diff === 0 ? exTr('todayBadge') : (diff === 1 ? exTr('tomorrowBadge') : (diff > 1 ? exTr('inDays').replace('{n}', String(diff)) : ''));
   const kw = getISOWeek(h.d).week;
   const dow = getLocalDowFull(h.d);
-  const mainTitle = (APP_LANG === 'pl') ? h.pl : (h.loc || h.pl);
-  const subExtra = (APP_LANG === 'pl') ? (h.loc && h.loc !== h.pl ? ' • ' + escHtml(h.loc) : '') : '';
+  const mainTitle = (APP_LANG === 'pl') ? h.pl : (function(){
+    const data = window.DABU_I18N_DATA;
+    const arr = data && data.holidays && data.holidays[h.pl];
+    if (arr) {
+      const idx = (data.langs || []).indexOf(APP_LANG);
+      return arr[idx >= 0 ? idx : 0] || arr[0] || h.pl;
+    }
+    return h.loc || h.pl;
+  })();
+  const subExtra = (h.loc && h.loc !== mainTitle) ? ' • ' + escHtml(h.loc) : '';
   return `<div class="holiday-card ${h.reg ? 'reg' : ''}">
     <div class="hol-date">${fmtDM(h.d)}<span class="hol-kw">KW ${kw}</span></div>
     <div style="flex:1;min-width:0;">
@@ -1780,7 +1789,15 @@ function renderEmergency() {
   const vHwy = String(vHwyRaw).indexOf('bez limitu') !== -1 ? exTr('noLimit') : vHwyRaw;
   const locInfo = (APP_LANG === 'pl')
     ? [tollRaw, equipRaw, ecoRaw]
-    : (APP_LANG === 'de' ? (EMERGENCY_INFO_DE[state.country] || EMERGENCY_INFO_DE.DE) : (EMERGENCY_INFO_EN[state.country] || EMERGENCY_INFO_EN.DE));
+    : (function(){
+        const d = window.DABU_I18N_DATA && window.DABU_I18N_DATA.emgNotes && window.DABU_I18N_DATA.emgNotes[c.code];
+        if (d) {
+          const idx = ((window.DABU_I18N_DATA.langs || []).indexOf(APP_LANG));
+          const i = idx >= 0 ? idx : 0;
+          return [d.toll[i] || d.toll[0] || tollRaw, d.equip[i] || d.equip[0] || equipRaw, d.eco[i] || d.eco[0] || ecoRaw];
+        }
+        return (APP_LANG === 'de' ? (EMERGENCY_INFO_DE[c.code] || EMERGENCY_INFO_DE.DE) : (EMERGENCY_INFO_EN[c.code] || EMERGENCY_INFO_EN.DE));
+      })();
   const [toll, equip, eco] = locInfo;
   const telHref = (n) => 'tel:' + String(n).replace(/\s+/g, '');
   document.getElementById('emgContent').innerHTML = `
