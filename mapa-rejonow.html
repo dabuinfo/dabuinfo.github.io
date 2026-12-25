@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mapa rejonów Niemiec – Panel prywatny dabu-info.com</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --border: #dce3ec;
+    --text: #141c27;
+    --muted: #5a6b80;
+    --accent: #2c3b4f;
+    --dabu: #2ecc71;
+    --dabu-dark: #1e8449;
+    --order: #0284c7;
+    --map-bg: #e9eff5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  /* --- EKRAN LOGOWANIA --- */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(145deg, #0b1017 0%, #141c27 60%, #1d2a3a 100%);
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 430px;
+    background: #141c27;
+    border: 1px solid #2c3b4f;
+    border-radius: 16px;
+    padding: 32px 28px;
+    text-align: center;
+    color: #e2e8f0;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .auth-brand {
+    display: inline-block;
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--dabu);
+    background: rgba(46, 204, 113, 0.12);
+    border: 1px solid rgba(46, 204, 113, 0.35);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 14px;
+  }
+  .auth-card h1 {
+    font-size: 1.4em;
+    color: #ffffff;
+    margin: 0 0 8px;
+  }
+  .auth-card p {
+    color: #9fb0c4;
+    font-size: 0.92em;
+    margin: 0 0 22px;
+  }
+  #google-btn {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+    margin: 8px 0 12px;
+  }
+  #auth-status {
+    font-size: 0.86em;
+    color: #9fb0c4;
+    min-height: 1.3em;
+    margin: 10px 0 0;
+  }
+  #auth-status.err { color: #f87171; }
+  #auth-status.ok { color: #6aeb95; }
+
+  /* --- APLIKACJA MAPY --- */
+  #app {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-size: 1.35em;
+    color: #141c27;
+    margin: 0;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.9em;
+    margin: 2px 0 0;
+  }
+  .sub a { color: var(--dabu-dark); font-weight: 600; text-decoration: none; }
+  .user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84em;
+    color: var(--muted);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 6px 4px 12px;
+  }
+  .btn-logout {
+    background: #f4f7fa;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.82em;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn-logout:hover { border-color: #c0392b; color: #c0392b; }
+  .map-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .map-stage {
+    position: relative;
+    width: 100%;
+    height: min(74vh, 690px);
+    background: var(--map-bg);
+    overflow: hidden;
+    user-select: none;
+  }
+  #offline-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #offline-svg.dragging { cursor: grabbing; }
+  #offline-svg a { outline: none; }
+  #offline-svg path.region {
+    stroke: #ffffff;
+    stroke-width: 0.7;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+    fill-rule: evenodd;
+    outline: none;
+  }
+  #offline-svg path.region.other { fill: rgba(44, 59, 79, 0.24); }
+  #offline-svg a:hover path.region.other,
+  #offline-svg path.region.other.active { fill: rgba(44, 59, 79, 0.52); stroke: #141c27; stroke-width: 1.4; }
+  #offline-svg path.region.offer { fill: rgba(46, 204, 113, 0.76); stroke: #ffffff; stroke-width: 0.8; }
+  #offline-svg a:hover path.region.offer,
+  #offline-svg path.region.offer.active { fill: rgba(46, 204, 113, 0.96); stroke: #1e8449; stroke-width: 1.6; }
+  #orte-karte {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .map-controls {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .map-controls button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #cfc8be;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #141c27;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .map-controls button:hover { border-color: var(--dabu-dark); color: var(--dabu-dark); }
+  .map-tooltip {
+    position: absolute;
+    z-index: 10;
+    pointer-events: none;
+    background: rgba(22, 27, 34, 0.95);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.83em;
+    max-width: 320px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  .selected-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    background: #f4f7fa;
+    border-top: 1px solid var(--border);
+    font-size: 0.88em;
+  }
+  .selected-bar.is-offer {
+    background: #eefbf3;
+    border-top-color: #bdeccf;
+  }
+  .selected-meta { display: flex; flex-direction: column; gap: 2px; }
+  .selected-sub { font-size: 0.8em; color: var(--dabu-dark); font-weight: 500; }
+  .selected-links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .selected-bar a { color: var(--accent); font-weight: 600; word-break: break-all; }
+  .selected-bar.is-offer a.main-sel { color: var(--dabu-dark); }
+  .selected-bar a.order-link { color: var(--order); }
+  .map-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88em;
+    color: var(--muted);
+  }
+  .legende { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 7px; }
+  .leg-item strong { color: var(--text); }
+  .swatch { display: inline-block; width: 16px; height: 13px; border-radius: 3px; vertical-align: middle; }
+  .sw-offer { background: rgba(46, 204, 113, 0.72); border: 1.5px solid #1e8449; }
+  .sw-other { background: rgba(44, 59, 79, 0.24); border: 1px solid rgba(44, 59, 79, 0.62); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 0.85em;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--dabu-dark); border-color: var(--dabu-dark); color: #fff; }
+  .btn-primary:hover { background: #186a3b; }
+  .panel {
+    margin-top: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .panel-head h2 { font-size: 1.05em; color: #141c27; margin: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .filter-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font: inherit;
+    font-size: 0.82em;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filter-btn.on { background: #2c3b4f; border-color: #2c3b4f; color: #fff; }
+  .filter-btn.on[data-f="offer"] { background: var(--dabu-dark); border-color: var(--dabu-dark); color: #fff; }
+  .search-input {
+    width: 100%;
+    max-width: 340px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  .search-input:focus { outline: 2px solid rgba(46, 204, 113, 0.28); border-color: var(--dabu-dark); }
+  #count-info { font-size: 0.85em; color: var(--muted); margin: 8px 0 10px; }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 6px 10px;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+  .grid li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .grid li.is-offer { background: #eefbf3; border-color: #a9e6c0; }
+  .grid li:hover { border-color: #2c3b4f; background: #edf2f7; }
+  .grid li.is-offer:hover { border-color: var(--dabu-dark); background: #dcf6e6; }
+  .item-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .item-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .grid a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.88em;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .grid li.is-offer a.main-link { color: var(--dabu-dark); }
+  .grid a.sub-link { font-size: 0.77em; font-weight: 600; color: var(--order); }
+  .grid a.muni-link { font-size: 0.77em; font-weight: 500; color: var(--muted); }
+  .grid a:hover { text-decoration: underline; }
+  .item-tag { font-size: 0.75em; color: var(--muted); }
+  .item-sub { font-size: 0.73em; color: var(--dabu-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-locate {
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.78em;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .btn-locate:hover { border-color: var(--dabu-dark); color: var(--dabu-dark); }
+  #osm-status { margin: 0; padding: 6px 14px; font-size: 0.84em; color: #9b2c1a; background: #fff5f2; border-top: 1px solid var(--border); }
+  [hidden] { display: none !important; }
+  footer { margin-top: 16px; font-size: 0.82em; color: var(--muted); text-align: center; }
+  footer a { color: var(--dabu-dark); }
+</style>
+</head>
+<body>
+
+<section id="auth-screen">
+  <div class="auth-card">
+    <span class="auth-brand">dabu-info.com · prywatny panel</span>
+    <h1>Mapa rejonów Niemiec</h1>
+    <p>Ta strona jest chroniona. Dane rejonów są pobierane z serwera dopiero po zweryfikowaniu konta Google właściciela.</p>
+    <div id="google-btn"></div>
+    <p id="auth-status">Zaloguj się swoim kontem Gmail, aby odblokować mapę.</p>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <header>
+    <div>
+      <h1>Mapa rejonów Niemiec – oferta <span style="color:#1e8449">dabu-info.com</span></h1>
+      <p class="sub" id="summary-sub"></p>
+    </div>
+    <div class="user-pill">
+      <span id="user-email"></span>
+      <button type="button" id="btn-logout" class="btn-logout">Wyloguj</button>
+    </div>
+  </header>
+
+  <section class="map-wrap" aria-label="Interaktywna mapa rejonów">
+    <div class="map-stage" id="map-stage">
+      <svg id="offline-svg" aria-label="Wektorowa mapa rejonów Niemiec"></svg>
+      <div id="orte-karte" hidden></div>
+      <div class="map-controls" id="offline-controls">
+        <button type="button" id="btn-zoom-in" title="Przybliż">+</button>
+        <button type="button" id="btn-zoom-out" title="Oddal">−</button>
+      </div>
+      <div class="map-tooltip" id="tooltip" hidden></div>
+    </div>
+    <div class="selected-bar" id="selected-bar">
+      <div class="selected-meta">
+        <span id="selected-label">Najedź lub kliknij dowolny rejon na mapie, aby zobaczyć oficjalny link źródłowy.</span>
+        <span id="selected-sub" class="selected-sub" hidden></span>
+      </div>
+      <div class="selected-links">
+        <a id="selected-link" class="main-sel" href="#" target="_blank" rel="noopener" hidden></a>
+        <a id="selected-order" class="order-link" href="#" target="_blank" rel="noopener" hidden></a>
+        <a id="selected-muni" class="order-link" href="#" target="_blank" rel="noopener" hidden></a>
+      </div>
+    </div>
+    <p id="osm-status" hidden></p>
+    <div class="map-bar">
+      <div class="legende">
+        <span class="leg-item"><i class="swatch sw-offer" aria-hidden="true"></i><strong id="leg-offer">W ofercie (dabu-info.com)</strong></span>
+        <span class="leg-item"><i class="swatch sw-other" aria-hidden="true"></i><span id="leg-other">Pozostałe rejony</span></span>
+      </div>
+      <div class="actions">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84em;color:var(--muted);">
+          Przezroczystość:
+          <input type="range" id="opacity-slider" min="5" max="80" value="28" style="width:90px;accent-color:#1e8449;cursor:pointer;">
+          <span id="opacity-val">28%</span>
+        </label>
+        <button type="button" id="btn-reset" class="btn">Pokaż całą mapę</button>
+        <button type="button" id="btn-osm" class="btn btn-primary">Wczytaj podkład OSM DE (numery domów)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Lista oficjalnych linków">
+    <div class="panel-head">
+      <h2>Oficjalne linki do operatorów Abfall / Sperrmüll</h2>
+      <input type="search" id="search" class="search-input" placeholder="Szukaj rejonu, miasta lub domeny..." aria-label="Szukaj rejonu">
+    </div>
+    <div class="filters">
+      <button type="button" class="filter-btn on" data-f="offer" id="f-offer">W ofercie</button>
+      <button type="button" class="filter-btn" data-f="all" id="f-all">Wszystkie</button>
+      <button type="button" class="filter-btn" data-f="other" id="f-other">Pozostałe</button>
+      <button type="button" class="filter-btn" data-f="order" id="f-order">Z formularzem online</button>
+    </div>
+    <p id="count-info"></p>
+    <ul id="region-list" class="grid"></ul>
+  </section>
+
+  <footer>
+    Prywatny panel: <a href="https://dabu-info.com" target="_blank" rel="noopener">dabu-info.com</a> · Podkład: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · openstreetmap.de
+  </footer>
+</main>
+
+<script>
+(function () {
+  var GOOGLE_CLIENT_ID = "562287858328-m7cjokacj46748v061iq13eblhlbcejf.apps.googleusercontent.com";
+  // Po wdrożeniu MapaRejonow_Code.gs jako Web App wklej tutaj wygenerowany adres .../exec:
+  var GAS_MAPA_URL = "https://script.google.com/macros/s/AKfycbzls9GMQmQOMlEz9rUReVBRuM_8fMtgUn3EKOUsQFjtsS8tnlJ48xCgaTVN1yXAnYZ_/exec";
+
+  var authScreen = document.getElementById('auth-screen');
+  var authStatus = document.getElementById('auth-status');
+  var appEl = document.getElementById('app');
+  var userEmailEl = document.getElementById('user-email');
+
+  function setStatus(msg, cls) {
+    authStatus.textContent = msg;
+    authStatus.className = cls || '';
+  }
+
+  function handleCredential(resp) {
+    if (!resp || !resp.credential) {
+      setStatus('Nie otrzymano tokenu Google.', 'err');
+      return;
+    }
+    if (!GAS_MAPA_URL) {
+      setStatus('Brak skonfigurowanego GAS_MAPA_URL.', 'err');
+      return;
+    }
+    setStatus('Weryfikacja konta Google na serwerze...', '');
+    fetch(GAS_MAPA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ id_token: resp.credential })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok || !Array.isArray(data.regions)) {
+          setStatus((data && data.error) || 'Brak dostępu.', 'err');
+          return;
+        }
+        setStatus('Zalogowano pomyślnie.', 'ok');
+        authScreen.hidden = true;
+        appEl.hidden = false;
+        userEmailEl.textContent = data.email || '';
+        initMapApp(data.regions);
+      })
+      .catch(function (err) {
+        setStatus('Błąd połączenia z serwerem Google Apps Script: ' + err.message, 'err');
+      });
+  }
+
+  function bootGoogleAuth() {
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      setTimeout(bootGoogleAuth, 150);
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleCredential,
+      auto_select: false
+    });
+    google.accounts.id.renderButton(document.getElementById('google-btn'), {
+      theme: 'filled_black',
+      size: 'large',
+      text: 'signin_with',
+      shape: 'pill',
+      width: 280
+    });
+  }
+
+  document.getElementById('btn-logout').addEventListener('click', function () {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+    location.reload();
+  });
+
+  bootGoogleAuth();
+
+  function initMapApp(regions) {
+    var offerCnt = regions.filter(function (x) { return x.o; }).length;
+    var otherCnt = regions.length - offerCnt;
+    var orderCnt = regions.filter(function (x) { return !!x.b; }).length;
+
+    document.getElementById('summary-sub').innerHTML =
+      'Na zielono (<code>#2ecc71</code>) zaznaczono <strong>' + offerCnt + '</strong> rejonów w ofercie. Pozostałe <strong>' + otherCnt + '</strong> w kolorze <code>#2c3b4f</code>.';
+    document.getElementById('leg-offer').textContent = 'W ofercie (dabu-info.com): ' + offerCnt;
+    document.getElementById('leg-other').textContent = 'Pozostałe rejony: ' + otherCnt;
+    document.getElementById('f-offer').textContent = 'W ofercie dabu-info.com (' + offerCnt + ')';
+    document.getElementById('f-all').textContent = 'Wszystkie (' + regions.length + ')';
+    document.getElementById('f-other').textContent = 'Pozostałe (' + otherCnt + ')';
+    document.getElementById('f-order').textContent = 'Z formularzem online (' + orderCnt + ')';
+
+    var svg = document.getElementById('offline-svg');
+    var osmDiv = document.getElementById('orte-karte');
+    var offlineControls = document.getElementById('offline-controls');
+    var osmBtn = document.getElementById('btn-osm');
+    var osmStatus = document.getElementById('osm-status');
+    var tooltip = document.getElementById('tooltip');
+    var stage = document.getElementById('map-stage');
+    var selectedBar = document.getElementById('selected-bar');
+    var selectedLabel = document.getElementById('selected-label');
+    var selectedSub = document.getElementById('selected-sub');
+    var selectedLink = document.getElementById('selected-link');
+    var selectedOrder = document.getElementById('selected-order');
+    var selectedMuni = document.getElementById('selected-muni');
+    var listEl = document.getElementById('region-list');
+    var searchEl = document.getElementById('search');
+    var countEl = document.getElementById('count-info');
+    var resetBtn = document.getElementById('btn-reset');
+    var zoomInBtn = document.getElementById('btn-zoom-in');
+    var zoomOutBtn = document.getElementById('btn-zoom-out');
+    var opacitySlider = document.getElementById('opacity-slider');
+    var opacityVal = document.getElementById('opacity-val');
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+
+    var mode = 'offline';
+    var activeIdx = -1;
+    var currentFilter = 'offer';
+    var userOpacity = 0.28;
+
+    function norm(s) {
+      return (s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').trim();
+    }
+
+    function showSelected(k) {
+      selectedBar.classList.toggle('is-offer', !!k.o);
+      selectedLabel.textContent = k.n + ' (' + k.d + ')' + (k.o ? ' — W OFERCIE dabu-info.com' : '');
+      if (k.s && k.s.length) {
+        selectedSub.textContent = 'Miejscowości / wpisy z listy: ' + k.s.join(', ');
+        selectedSub.hidden = false;
+      } else {
+        selectedSub.hidden = true;
+      }
+      selectedLink.href = k.u;
+      selectedLink.textContent = 'Strona Abfall / Sperrmüll ↗';
+      selectedLink.hidden = false;
+      if (k.b) {
+        selectedOrder.href = k.b;
+        selectedOrder.textContent = 'Formularz / zgłoszenie ↗';
+        selectedOrder.hidden = false;
+      } else {
+        selectedOrder.hidden = true;
+      }
+      if (k.m) {
+        selectedMuni.href = k.m;
+        selectedMuni.textContent = 'Strona gminy / powiatu ↗';
+        selectedMuni.hidden = false;
+      } else {
+        selectedMuni.hidden = true;
+      }
+    }
+
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    function project(lat, lon) {
+      var rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+      return [lon, -Math.log(Math.tan(Math.PI / 4 + rad / 2)) * 180 / Math.PI];
+    }
+
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    var boundsByIdx = [];
+    var pathsByIdx = [];
+
+    regions.forEach(function (k, idx) {
+      var bMinX = Infinity, bMaxX = -Infinity, bMinY = Infinity, bMaxY = -Infinity;
+      var dParts = [];
+      k.r.forEach(function (ring) {
+        for (var i = 0; i < ring.length; i++) {
+          var pt = project(ring[i][0], ring[i][1]);
+          var x = pt[0], y = pt[1];
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          if (x < bMinX) bMinX = x;
+          if (x > bMaxX) bMaxX = x;
+          if (y < bMinY) bMinY = y;
+          if (y > bMaxY) bMaxY = y;
+          dParts.push((i === 0 ? 'M' : 'L') + x.toFixed(4) + ',' + y.toFixed(4));
+        }
+        dParts.push('Z');
+      });
+      boundsByIdx[idx] = { minX: bMinX, maxX: bMaxX, minY: bMinY, maxY: bMaxY };
+
+      var link = document.createElementNS(SVG_NS, 'a');
+      link.setAttribute('href', k.u);
+      link.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', k.u);
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener noreferrer');
+      link.setAttribute('aria-label', k.n + ' — ' + k.d);
+
+      var path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', dParts.join(''));
+      path.setAttribute('class', 'region ' + (k.o ? 'offer' : 'other'));
+
+      link.addEventListener('mouseenter', function () {
+        tooltip.textContent = k.n + (k.o ? ' ✓ W ofercie' : '') + ' · ' + k.d;
+        tooltip.hidden = false;
+        showSelected(k);
+      });
+      link.addEventListener('mousemove', function (e) {
+        var rect = stage.getBoundingClientRect();
+        tooltip.style.left = (e.clientX - rect.left + 12) + 'px';
+        tooltip.style.top = (e.clientY - rect.top - 30) + 'px';
+      });
+      link.addEventListener('mouseleave', function () { tooltip.hidden = true; });
+      link.addEventListener('click', function (e) {
+        if (moved) { e.preventDefault(); return; }
+        setActive(idx);
+        showSelected(k);
+      });
+
+      link.appendChild(path);
+      svg.appendChild(link);
+      pathsByIdx[idx] = path;
+    });
+
+    var padX = (maxX - minX) * 0.04;
+    var padY = (maxY - minY) * 0.04;
+    var fullBox = { x: minX - padX, y: minY - padY, w: (maxX - minX) + padX * 2, h: (maxY - minY) + padY * 2 };
+    var viewBox = { x: fullBox.x, y: fullBox.y, w: fullBox.w, h: fullBox.h };
+
+    function applyViewBox() { svg.setAttribute('viewBox', viewBox.x + ' ' + viewBox.y + ' ' + viewBox.w + ' ' + viewBox.h); }
+    function resetOfflineView() { viewBox = { x: fullBox.x, y: fullBox.y, w: fullBox.w, h: fullBox.h }; applyViewBox(); }
+    function zoomAt(factor, clientX, clientY) {
+      var rect = svg.getBoundingClientRect();
+      var px = clientX !== undefined ? (clientX - rect.left) / rect.width : 0.5;
+      var py = clientY !== undefined ? (clientY - rect.top) / rect.height : 0.5;
+      var newW = Math.max(fullBox.w * 0.04, Math.min(fullBox.w * 2.5, viewBox.w * factor));
+      var newH = Math.max(fullBox.h * 0.04, Math.min(fullBox.h * 2.5, viewBox.h * factor));
+      viewBox.x = viewBox.x + (viewBox.w - newW) * px;
+      viewBox.y = viewBox.y + (viewBox.h - newH) * py;
+      viewBox.w = newW; viewBox.h = newH;
+      applyViewBox();
+    }
+    function focusRegionOffline(idx) {
+      var b = boundsByIdx[idx];
+      if (!b) return;
+      var bw = Math.max(b.maxX - b.minX, 0.22), bh = Math.max(b.maxY - b.minY, 0.22), p = 0.65;
+      viewBox = { x: b.minX - bw * p, y: b.minY - bh * p, w: bw * (1 + 2 * p), h: bh * (1 + 2 * p) };
+      applyViewBox();
+    }
+    function setActive(idx) {
+      if (activeIdx >= 0 && pathsByIdx[activeIdx]) pathsByIdx[activeIdx].classList.remove('active');
+      activeIdx = idx;
+      if (idx >= 0 && pathsByIdx[idx]) pathsByIdx[idx].classList.add('active');
+    }
+
+    var dragging = false, moved = false, startX = 0, startY = 0, startVB = null;
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
+      startVB = { x: viewBox.x, y: viewBox.y, w: viewBox.w, h: viewBox.h };
+      svg.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      var rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var scale = Math.max(startVB.w / rect.width, startVB.h / rect.height);
+      viewBox.x = startVB.x - dx * scale; viewBox.y = startVB.y - dy * scale;
+      applyViewBox();
+    });
+    window.addEventListener('pointerup', function () {
+      dragging = false; svg.classList.remove('dragging');
+      setTimeout(function () { moved = false; }, 0);
+    });
+    svg.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.2 : 0.83, e.clientX, e.clientY); }, { passive: false });
+    zoomInBtn.addEventListener('click', function () { zoomAt(0.75); });
+    zoomOutBtn.addEventListener('click', function () { zoomAt(1.33); });
+    resetOfflineView();
+
+    var leafletMap = null, leafletGroup = null, polygonsByIdx = [];
+    function styleFor(o, hot) {
+      var z = leafletMap ? leafletMap.getZoom() : 6;
+      var fade = z >= 16 ? 0.28 : (z >= 14 ? 0.55 : (z >= 12 ? 0.8 : 1.0));
+      if (o) {
+        var fo = hot ? Math.min(0.65, userOpacity + 0.28) : (userOpacity * fade);
+        return { color: '#1e8449', weight: hot ? 2.2 : (z >= 12 ? 1.4 : 0.9), fillColor: '#2ecc71', fillOpacity: fo };
+      }
+      var fo2 = hot ? Math.min(0.45, userOpacity * 0.6 + 0.18) : (userOpacity * 0.35 * fade);
+      return { color: hot ? '#141c27' : '#2c3b4f', weight: hot ? 1.8 : (z >= 12 ? 1.1 : 0.6), fillColor: '#2c3b4f', fillOpacity: fo2 };
+    }
+    function updatePolyStyles() {
+      if (!leafletMap) return;
+      regions.forEach(function (k, idx) {
+        if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false));
+      });
+    }
+    opacitySlider.addEventListener('input', function () {
+      userOpacity = Number(opacitySlider.value) / 100;
+      opacityVal.textContent = opacitySlider.value + '%';
+      if (mode === 'online') updatePolyStyles();
+      else pathsByIdx.forEach(function (p, idx) {
+        if (!p) return;
+        p.style.fillOpacity = regions[idx].o ? String(Math.min(1, userOpacity + 0.15)) : String(Math.min(1, userOpacity * 0.5 + 0.08));
+      });
+    });
+
+    function initLeaflet() {
+      mode = 'online';
+      svg.setAttribute('hidden', '');
+      offlineControls.hidden = true;
+      osmDiv.hidden = false;
+      osmBtn.hidden = true;
+      osmStatus.hidden = true;
+
+      leafletMap = L.map('orte-karte', { preferCanvas: true, zoomSnap: 0.5, maxZoom: 19 });
+      var osmDe = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · <a href="https://www.openstreetmap.de/" target="_blank" rel="noopener">openstreetmap.de</a>',
+        maxZoom: 19, maxNativeZoom: 19
+      }).addTo(leafletMap);
+      var osmStd = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        maxZoom: 19
+      });
+      L.control.layers({ 'OSM Deutschland (numery domów)': osmDe, 'OSM Standard': osmStd }, null, { position: 'topright' }).addTo(leafletMap);
+
+      var layers = regions.map(function (k, idx) {
+        var tip = document.createElement('span');
+        tip.textContent = k.n + (k.o ? ' ✓ W ofercie' : '') + ' · ' + k.d;
+        var poly = L.polygon(k.r, styleFor(k.o, false))
+          .bindTooltip(tip, { sticky: true })
+          .on('mouseover', function () { poly.setStyle(styleFor(k.o, true)); showSelected(k); })
+          .on('mouseout', function () { poly.setStyle(styleFor(k.o, false)); })
+          .on('click', function () { showSelected(k); window.open(k.u, '_blank', 'noopener'); })
+          .addTo(leafletMap);
+        polygonsByIdx[idx] = poly;
+        return poly;
+      });
+      leafletGroup = L.featureGroup(layers);
+      leafletMap.fitBounds(leafletGroup.getBounds(), { padding: [12, 12], maxZoom: 9 });
+      leafletMap.on('zoomend', updatePolyStyles);
+    }
+
+    osmBtn.addEventListener('click', function () {
+      osmStatus.hidden = true;
+      osmBtn.disabled = true;
+      osmBtn.textContent = 'Łączenie...';
+      if (window.L) { initLeaflet(); return; }
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      sc.onload = initLeaflet;
+      sc.onerror = function () {
+        osmBtn.disabled = false; osmBtn.textContent = 'Wczytaj podkład OSM DE (numery domów)';
+        osmStatus.textContent = 'Nie udało się załadować Leaflet.'; osmStatus.hidden = false;
+      };
+      document.body.appendChild(sc);
+    });
+
+    resetBtn.addEventListener('click', function () {
+      if (mode === 'online' && leafletMap && leafletGroup) leafletMap.fitBounds(leafletGroup.getBounds(), { padding: [12, 12], maxZoom: 9 });
+      else resetOfflineView();
+    });
+
+    var indexed = regions.map(function (k, idx) {
+      return { item: k, idx: idx, key: norm(k.n + ' ' + k.d + ' ' + ((k.s || []).join(' '))) };
+    });
+
+    function renderList() {
+      var q = norm(searchEl.value);
+      var filtered = indexed.filter(function (x) {
+        if (currentFilter === 'offer' && !x.item.o) return false;
+        if (currentFilter === 'other' && x.item.o) return false;
+        if (currentFilter === 'order' && !x.item.b) return false;
+        if (q && x.key.indexOf(q) < 0) return false;
+        return true;
+      });
+      var frag = document.createDocumentFragment();
+      filtered.forEach(function (x) {
+        var k = x.item, idx = x.idx;
+        var li = document.createElement('li');
+        li.className = k.o ? 'is-offer' : 'is-other';
+        var main = document.createElement('div'); main.className = 'item-main';
+        var links = document.createElement('div'); links.className = 'item-links';
+        var a = document.createElement('a'); a.className = 'main-link'; a.href = k.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = k.n; a.title = k.u; links.appendChild(a);
+        if (k.b) { var ab = document.createElement('a'); ab.className = 'sub-link'; ab.href = k.b; ab.target = '_blank'; ab.rel = 'noopener'; ab.textContent = '[formularz]'; ab.title = k.b; links.appendChild(ab); }
+        if (k.m) { var am = document.createElement('a'); am.className = 'muni-link'; am.href = k.m; am.target = '_blank'; am.rel = 'noopener'; am.textContent = '[gmina]'; am.title = k.m; links.appendChild(am); }
+        var tag = document.createElement('span'); tag.className = 'item-tag'; tag.textContent = (k.o ? 'W ofercie · ' : '') + k.d;
+        main.appendChild(links); main.appendChild(tag);
+        if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-locate'; btn.textContent = 'Pokaż';
+        btn.addEventListener('click', function () {
+          showSelected(k);
+          if (mode === 'online' && leafletMap && polygonsByIdx[idx]) {
+            var poly = polygonsByIdx[idx];
+            leafletMap.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 11 });
+            poly.setStyle(styleFor(k.o, true)); poly.openTooltip();
+            setTimeout(function () { poly.setStyle(styleFor(k.o, false)); }, 1800);
+          } else { setActive(idx); focusRegionOffline(idx); }
+          stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, true)); else setActive(idx); });
+        li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false)); else setActive(-1); });
+        li.appendChild(main); li.appendChild(btn); frag.appendChild(li);
+      });
+      listEl.textContent = ''; listEl.appendChild(frag);
+      countEl.textContent = 'Wyświetlono ' + filtered.length + ' z ' + regions.length + ' rejonów.';
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterBtns.forEach(function (b) { b.classList.remove('on'); });
+        btn.classList.add('on');
+        currentFilter = btn.getAttribute('data-f');
+        renderList();
+      });
+    });
+    searchEl.addEventListener('input', renderList);
+    renderList();
+  }
+})();
+</script>
+</body>
+</html>
