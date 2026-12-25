@@ -463,8 +463,8 @@
 <script>
 (function () {
   var GOOGLE_CLIENT_ID = "562287858328-m7cjokacj46748v061iq13eblhlbcejf.apps.googleusercontent.com";
-  // Po wdrożeniu MapaRejonow_Code.gs jako Web App wklej tutaj wygenerowany adres .../exec:
   var GAS_MAPA_URL = "https://script.google.com/macros/s/AKfycbzls9GMQmQOMlEz9rUReVBRuM_8fMtgUn3EKOUsQFjtsS8tnlJ48xCgaTVN1yXAnYZ_/exec";
+  var TOKEN_KEY = "dabu_mapa_rejonow_token_v1";
 
   var authScreen = document.getElementById('auth-screen');
   var authStatus = document.getElementById('auth-status');
@@ -476,27 +476,48 @@
     authStatus.className = cls || '';
   }
 
-  function handleCredential(resp) {
-    if (!resp || !resp.credential) {
-      setStatus('Nie otrzymano tokenu Google.', 'err');
-      return;
+  function decodeExp(jwt) {
+    try {
+      var parts = String(jwt || '').split('.');
+      if (parts.length !== 3) return 0;
+      var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var payload = JSON.parse(atob(b64));
+      return Number(payload.exp || 0);
+    } catch (e) {
+      return 0;
     }
+  }
+
+  function saveToken(token) {
+    try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+  }
+  function loadToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+  function clearToken() {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  }
+
+  function verifyAndLoadMap(idToken, isSilentRestore) {
     if (!GAS_MAPA_URL) {
       setStatus('Brak skonfigurowanego GAS_MAPA_URL.', 'err');
       return;
     }
-    setStatus('Weryfikacja konta Google na serwerze...', '');
+    setStatus(isSilentRestore ? 'Przywracanie sesji Google...' : 'Weryfikacja konta Google na serwerze...', '');
     fetch(GAS_MAPA_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ id_token: resp.credential })
+      body: JSON.stringify({ id_token: idToken })
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (!data || !data.ok || !Array.isArray(data.regions)) {
-          setStatus((data && data.error) || 'Brak dostępu.', 'err');
+          clearToken();
+          setStatus(isSilentRestore ? 'Sesja wygasła. Zaloguj się ponownie.' : ((data && data.error) || 'Brak dostępu.'), isSilentRestore ? '' : 'err');
           return;
         }
+        saveToken(idToken);
         setStatus('Zalogowano pomyślnie.', 'ok');
         authScreen.hidden = true;
         appEl.hidden = false;
@@ -508,6 +529,14 @@
       });
   }
 
+  function handleCredential(resp) {
+    if (!resp || !resp.credential) {
+      setStatus('Nie otrzymano tokenu Google.', 'err');
+      return;
+    }
+    verifyAndLoadMap(resp.credential, false);
+  }
+
   function bootGoogleAuth() {
     if (!window.google || !google.accounts || !google.accounts.id) {
       setTimeout(bootGoogleAuth, 150);
@@ -516,7 +545,7 @@
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: handleCredential,
-      auto_select: false
+      auto_select: true
     });
     google.accounts.id.renderButton(document.getElementById('google-btn'), {
       theme: 'filled_black',
@@ -528,11 +557,19 @@
   }
 
   document.getElementById('btn-logout').addEventListener('click', function () {
+    clearToken();
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.disableAutoSelect();
     }
     location.reload();
   });
+
+  var saved = loadToken();
+  if (saved && decodeExp(saved) > Math.floor(Date.now() / 1000) + 60) {
+    verifyAndLoadMap(saved, true);
+  } else if (saved) {
+    clearToken();
+  }
 
   bootGoogleAuth();
 
