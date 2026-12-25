@@ -138,6 +138,25 @@
     overflow: hidden;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
+  .map-wrap.is-fullscreen,
+  .map-wrap:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    border-radius: 0;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    width: 100vw;
+    height: 100vh;
+  }
+  .map-wrap.is-fullscreen .map-stage,
+  .map-wrap:fullscreen .map-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
   .map-stage {
     position: relative;
     width: 100%;
@@ -415,6 +434,7 @@
           <span id="opacity-val">28%</span>
         </label>
         <button type="button" id="btn-reset" class="btn">Pokaż całą mapę</button>
+        <button type="button" id="btn-fullscreen" class="btn" title="Powiększ mapę na cały ekran">⛶ Pełny ekran</button>
         <button type="button" id="btn-osm" class="btn btn-primary">Wczytaj podkład OSM DE (numery domów)</button>
       </div>
     </div>
@@ -792,6 +812,42 @@
     resetBtn.addEventListener('click', function () {
       if (mode === 'online' && leafletMap && leafletGroup) leafletMap.fitBounds(leafletGroup.getBounds(), { padding: [12, 12], maxZoom: 9 });
       else resetOfflineView();
+    });
+
+    var mapWrap = document.querySelector('.map-wrap');
+    var fsBtn = document.getElementById('btn-fullscreen');
+    function syncFsState() {
+      var isFs = (document.fullscreenElement === mapWrap) || mapWrap.classList.contains('is-fullscreen');
+      fsBtn.textContent = isFs ? '✕ Zamknij pełny ekran' : '⛶ Pełny ekran';
+      if (leafletMap) setTimeout(function () { leafletMap.invalidateSize(); }, 80);
+    }
+    fsBtn.addEventListener('click', function () {
+      var nativeFs = document.fullscreenElement === mapWrap;
+      var cssFs = mapWrap.classList.contains('is-fullscreen');
+      if (nativeFs) {
+        if (document.exitFullscreen) document.exitFullscreen();
+      } else if (cssFs) {
+        mapWrap.classList.remove('is-fullscreen');
+        syncFsState();
+      } else if (mapWrap.requestFullscreen) {
+        mapWrap.requestFullscreen().catch(function () {
+          mapWrap.classList.add('is-fullscreen');
+          syncFsState();
+        });
+      } else {
+        mapWrap.classList.add('is-fullscreen');
+        syncFsState();
+      }
+    });
+    document.addEventListener('fullscreenchange', function () {
+      if (document.fullscreenElement !== mapWrap) mapWrap.classList.remove('is-fullscreen');
+      syncFsState();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mapWrap.classList.contains('is-fullscreen')) {
+        mapWrap.classList.remove('is-fullscreen');
+        syncFsState();
+      }
     });
 
     var indexed = regions.map(function (k, idx) {
