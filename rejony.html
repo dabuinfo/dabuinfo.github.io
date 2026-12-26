@@ -899,23 +899,24 @@
       : 'Najbliższy dostępny tydzień';
     bTerms.appendChild(tTerms);
 
-    var anyTerms = false;
+    var mergedTerms = Object.create(null);
     matches.forEach(function (g) {
-      var tKeys = Object.keys(g.terms).sort();
-      if (!tKeys.length) return;
-      anyTerms = true;
-      var sec = document.createElement('div');
-      sec.className = 'muni-section';
-      if (matches.length > 1) {
-        var mt = document.createElement('p');
-        mt.className = 'muni-title';
-        mt.textContent = g.nazwa;
-        sec.appendChild(mt);
-      }
+      Object.keys(g.terms).forEach(function (iso) {
+        var src = g.terms[iso];
+        if (!mergedTerms[iso]) {
+          mergedTerms[iso] = { iso: iso, label: src.label, fracSet: Object.create(null) };
+        }
+        Object.keys(src.fracSet).forEach(function (f) { mergedTerms[iso].fracSet[f] = true; });
+      });
+    });
+
+    var tKeys = Object.keys(mergedTerms).sort();
+    var anyTerms = tKeys.length > 0;
+    if (anyTerms) {
       var ul = document.createElement('ul');
       ul.className = 'term-list';
       tKeys.forEach(function (iso) {
-        var item = g.terms[iso];
+        var item = mergedTerms[iso];
         var li = document.createElement('li');
         li.className = 'term-row';
         var spD = document.createElement('span');
@@ -928,9 +929,8 @@
         li.appendChild(spF);
         ul.appendChild(li);
       });
-      sec.appendChild(ul);
-      bTerms.appendChild(sec);
-    });
+      bTerms.appendChild(ul);
+    }
 
     if (!anyTerms) {
       var pNo = document.createElement('p');
@@ -1073,12 +1073,7 @@
   function showSelected(k) {
     selectedBar.classList.toggle('is-offer', !!k.o);
     selectedLabel.textContent = k.n + (k.o ? ' — dostępny w serwisie dabu-info.com' : ' — niedostępny jeszcze w serwisie');
-    if (k.s && k.s.length) {
-      selectedSub.textContent = 'Miejscowości: ' + k.s.join(', ');
-      selectedSub.hidden = false;
-    } else {
-      selectedSub.hidden = true;
-    }
+    selectedSub.hidden = true;
     if (k.o) {
       selectedGo.hidden = false;
       selectedGo.onclick = function () { openInfoModal(k); };
@@ -1377,14 +1372,6 @@
       tag.className = 'item-tag';
       tag.textContent = k.o ? 'Dostępny — kliknij, aby zobaczyć terminy' : 'Niedostępny — kliknij, aby zgłosić';
       main.appendChild(tag);
-
-      if (k.s && k.s.length) {
-        var sub = document.createElement('span');
-        sub.className = 'item-sub';
-        sub.textContent = k.s.join(', ');
-        sub.title = k.s.join(', ');
-        main.appendChild(sub);
-      }
 
       var btns = document.createElement('div'); btns.className = 'item-btns';
       var btn = document.createElement('button');
