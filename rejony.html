@@ -56,6 +56,20 @@
     font-size: 0.9em;
     margin: 2px 0 0;
   }
+
+  .hdr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lang-select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lang-select:focus { outline: 2px solid rgba(46, 204, 113, 0.28); border-color: var(--dabu-dark); }
   .home-btn {
     display: inline-flex;
     align-items: center;
@@ -687,7 +701,21 @@
       <h1>Dostępne rejony – <span style="color:#1e8449">dabu-info.com</span></h1>
       <p class="sub">Kliknij dostępny rejon, aby sprawdzić najbliższy dostępny tydzień, rodzaj i częstotliwość — lub zgłoś inny rejon do sprawdzenia.</p>
     </div>
-    <a class="home-btn" href="https://dabu-info.com/">← Strona główna</a>
+        <div class="hdr-actions">
+      <select id="lang-select" class="lang-select notranslate" translate="no" aria-label="Język / Language">
+        <option value="pl">🇵🇱 PL</option>
+        <option value="de">🇩🇪 DE</option>
+        <option value="sk">🇸🇰 SK</option>
+        <option value="cs">🇨🇿 CS</option>
+        <option value="hu">🇭🇺 HU</option>
+        <option value="ro">🇷🇴 RO</option>
+        <option value="bs">🇧🇦 BS</option>
+        <option value="uk">🇺🇦 UK</option>
+        <option value="bg">🇧🇬 BG</option>
+        <option value="tr">🇹🇷 TR</option>
+      </select>
+      <a class="home-btn" id="hdr-home-btn" href="https://dabu-info.com/">← Strona główna</a>
+    </div>
   </header>
 
   <section class="locator-panel" aria-label="Znajdź najbliższe wystawki">
@@ -818,6 +846,43 @@
 
 <script>
 (function () {
+
+  var I18N = {"pl":{"title":"Dostępne rejony w Niemczech – dabu-info.com","h1_prefix":"Dostępne rejony – ","sub":"Kliknij dostępny rejon, aby sprawdzić najbliższy dostępny tydzień, rodzaj i częstotliwość — lub zgłoś inny rejon do sprawdzenia.","home":"← Strona główna","loc_label":"📍 Gdzie mieszkasz?","loc_ph":"Wpisz kod pocztowy lub miasto (DE / PL / UE)...","loc_search":"Szukaj","loc_gps":"Moja lokalizacja","loc_clear":"Wyczyść","loc_searching":"Szukanie lokalizacji...","loc_empty":"Wpisz kod pocztowy lub nazwę miejscowości (DE / PL / UE).","loc_not_found":"Nie znaleziono lokalizacji „{q}”. Spróbuj wpisać sam kod pocztowy lub miasto.","loc_err":"Błąd wyszukiwania lokalizacji. Spróbuj ponownie lub użyj „Moja lokalizacja”.","loc_no_gps":"Twoja przeglądarka nie obsługuje lokalizacji GPS. Wpisz kod pocztowy lub miasto.","loc_gps_wait":"Pobieranie lokalizacji GPS...","loc_gps_err":"Nie udało się pobrać lokalizacji GPS. Sprawdź uprawnienia lub wpisz kod pocztowy.","loc_gps_label":"Twoja lokalizacja GPS","loc_at":"Lokalizacja: ","your_region":"Twój rejon","home_in_offer":"✓ Twój rejon to {n} — jest dostępny w serwisie!","home_not_offer":"Twój rejon to {n} — nie jest jeszcze dostępny w serwisie.","btn_see_terms":"Zobacz terminy","btn_report_home":"Zgłoś swój rejon","near_in_rad":"Najbliższe dostępne rejony w promieniu {r} km ({c})","near_out_rad":"Brak dostępnych rejonów w promieniu {r} km — najbliższe w okolicy:","near_week":"Najbliższy tydzień: od {d}","near_ask":"Kliknij, aby zapytać o terminy","near_checking":"Sprawdzanie terminów...","near_check":"Kliknij, aby sprawdzić terminy","sel_default":"Najedź lub kliknij dowolny rejon na mapie.","sel_in_offer":"{n} — dostępny w serwisie dabu-info.com","sel_not_offer":"{n} — niedostępny jeszcze w serwisie","btn_report":"Zgłoś rejon do sprawdzenia","leg_offer":"Dostępne w serwisie: {c}","leg_other":"Inne rejony (zgłoś do sprawdzenia): {c}","opacity":"Przezroczystość:","btn_reset":"Pokaż całą mapę","btn_fs":"⛶ Pełny ekran","btn_fs_exit":"✕ Zamknij pełny ekran","list_title":"Sprawdź dostępność rejonu","list_ph":"Szukaj rejonu lub miejscowości...","f_offer":"Dostępne w serwisie ({c})","f_all":"Wszystkie ({c})","f_other":"Zgłoś do sprawdzenia ({c})","count_info":"Wyświetlono {a} z {b} rejonów.","card_offer":"Dostępny — kliknij, aby zobaczyć terminy","card_other":"Niedostępny — kliknij, aby zgłosić","btn_show":"Pokaż","tip_offer":"{n} ✓ Dostępny — zobacz terminy","tip_other":"{n} — zgłoś do sprawdzenia","tip_offer_s":"{n} ✓ Dostępny","contact":"Kontakt","info_badge":"✓ Dostępny w serwisie dabu-info.com","order_notice":"Zamówić ten rejon możesz na <strong>stronie głównej przez formularz</strong>.","order_btn":"Przejdź do strony głównej →","load_title":"Pobieranie bazy terminów 2027...","tips":["💡 Łączę z pełnym harmonogramem na rok 2027 — to tylko chwila (przy kolejnej wizycie wczyta się błyskawicznie z pamięci przeglądarki).","📍 Wpisz swój kod pocztowy (PLZ) lub miasto w pasku nad mapą, aby sprawdzić najbliższe dostępne rejony w km.","⛶ Przycisk „Pełny ekran” powiększa mapę na cały ekran — wygodniej sprawdzisz ulice i numery domów.","🔎 Przy dużym przybliżeniu kolory rejonów automatycznie się rozjaśniają, aby ułatwić odczytanie mapy."],"api_err":"Nie udało się chwilowo pobrać terminów z API. Możesz zapytać nas bezpośrednio o najbliższe terminy.","api_empty":"Brak szczegółowych terminów w API dla tego rejonu.","api_no_terms":"Obecnie brak nadchodzących terminów w bazie dla tego rejonu.","btn_ask_dates":"Zapytaj o najbliższe terminy","land":"Land: ","freq_title":"Częstotliwość i rodzaj terminów","frac_title":"Rodzaj (frakcje)","terms_title":"Najbliższy dostępny tydzień","rep_title":"Zgłoś rejon do sprawdzenia","rep_desc":"Rejon <strong>{n}</strong> nie jest jeszcze dostępny w serwisie. Jeśli wiesz, że harmonogram tego rejonu jest dostępny w internecie, wyślij nam prośbę o jego sprawdzenie.","inq_title":"Zapytaj o najbliższe terminy","inq_desc":"Rejon <strong>{n}</strong> nie ma teraz widocznych terminów w bazie. Zostaw kontakt — sprawdzimy i odpiszemy z najbliższymi terminami.","lbl_url":"Link lub nazwa strony z internetu (opcjonalnie)","ph_url":"np. https://... lub nazwa urzędu / firmy","lbl_contact":"Twój e-mail lub telefon do odpowiedzi (opcjonalnie)","ph_contact":"np. jan@example.com","lbl_note":"Dodatkowe informacje (opcjonalnie)","ph_note_rep":"Np. konkretna gmina, dzielnica lub uwaga...","ph_note_inq":"Np. interesujący tydzień lub gmina...","btn_mailto":"Wyślij przez pocztę","btn_submit_rep":"Wyślij zgłoszenie","btn_submit_inq":"Wyślij zapytanie","btn_sending":"Wysyłanie...","btn_sent":"Wysłano ✓","btn_retry":"Spróbuj ponownie","rep_ok":"Dziękujemy! Zgłoszenie zostało wysłane do sprawdzenia.","rep_err":"Nie udało się wysłać automatycznie — kliknij „Wyślij przez pocztę”.","osm_err":"Nie udało się załadować podkładu OSM DE — wyświetlono mapę wektorową.","osm_de":"OSM Deutschland (numery domów)","days":["PON.","WT.","ŚR.","CZW.","PT.","SOB.","ND."]},"de":{"title":"Verfügbare Gebiete in Deutschland – dabu-info.com","h1_prefix":"Verfügbare Gebiete – ","sub":"Klicken Sie auf ein verfügbares Gebiet, um die nächste freie Woche, Art und Häufigkeit zu prüfen — oder melden Sie ein anderes Gebiet zur Prüfung.","home":"← Startseite","loc_label":"📍 Wo wohnen Sie?","loc_ph":"PLZ oder Ort eingeben (DE / PL / EU)...","loc_search":"Suchen","loc_gps":"Mein Standort","loc_clear":"Leeren","loc_searching":"Suche Standort...","loc_empty":"Bitte geben Sie eine PLZ oder einen Ortsnamen ein (DE / PL / EU).","loc_not_found":"Standort „{q}“ nicht gefunden. Versuchen Sie es mit einer PLZ oder Stadt.","loc_err":"Fehler bei der Standortsuche. Bitte erneut versuchen oder „Mein Standort“ nutzen.","loc_no_gps":"Ihr Browser unterstützt kein GPS. Bitte PLZ oder Stadt eingeben.","loc_gps_wait":"GPS-Standort wird ermittelt...","loc_gps_err":"GPS-Standort konnte nicht ermittelt werden. Prüfen Sie die Berechtigungen.","loc_gps_label":"Ihr GPS-Standort","loc_at":"Standort: ","your_region":"Ihr Gebiet","home_in_offer":"✓ Ihr Gebiet ist {n} — es ist im Service verfügbar!","home_not_offer":"Ihr Gebiet ist {n} — noch nicht im Service verfügbar.","btn_see_terms":"Termine ansehen","btn_report_home":"Gebiet melden","near_in_rad":"Nächste verfügbare Gebiete im Umkreis von {r} km ({c})","near_out_rad":"Keine verfügbaren Gebiete im Umkreis von {r} km — nächste in der Nähe:","near_week":"Nächste Woche: ab {d}","near_ask":"Klicken, um Termine anzufragen","near_checking":"Termine werden geprüft...","near_check":"Klicken, um Termine zu prüfen","sel_default":"Fahren Sie über ein Gebiet oder klicken Sie darauf.","sel_in_offer":"{n} — verfügbar bei dabu-info.com","sel_not_offer":"{n} — noch nicht im Service verfügbar","btn_report":"Gebiet zur Prüfung melden","leg_offer":"Im Service verfügbar: {c}","leg_other":"Andere Gebiete (melden): {c}","opacity":"Transparenz:","btn_reset":"Ganze Karte zeigen","btn_fs":"⛶ Vollbild","btn_fs_exit":"✕ Vollbild schließen","list_title":"Verfügbarkeit prüfen","list_ph":"Gebiet oder Ort suchen...","f_offer":"Verfügbar ({c})","f_all":"Alle ({c})","f_other":"Zur Prüfung melden ({c})","count_info":"{a} von {b} Gebieten angezeigt.","card_offer":"Verfügbar — klicken für Termine","card_other":"Nicht verfügbar — klicken zum Melden","btn_show":"Zeigen","tip_offer":"{n} ✓ Verfügbar — Termine ansehen","tip_other":"{n} — zur Prüfung melden","tip_offer_s":"{n} ✓ Verfügbar","contact":"Kontakt","info_badge":"✓ Verfügbar bei dabu-info.com","order_notice":"Dieses Gebiet können Sie auf der <strong>Startseite über das Formular</strong> bestellen.","order_btn":"Zur Startseite →","load_title":"Lade Termindatenbank 2027...","tips":["💡 Ich verbinde mit dem vollständigen Plan 2027 — beim nächsten Besuch lädt es sofort aus dem Browser-Cache.","📍 Geben Sie oben Ihre PLZ oder Stadt ein, um die nächsten verfügbaren Gebiete in km zu sehen.","⛶ Mit „Vollbild“ vergrößern Sie die Karte für bessere Übersicht über Straßen und Hausnummern.","🔎 Beim Hineinzoomen werden die Farben heller, damit die Karte gut lesbar bleibt."],"api_err":"Termine konnten vorübergehend nicht geladen werden. Fragen Sie uns direkt nach den nächsten Terminen.","api_empty":"Keine detaillierten Termine in der API für dieses Gebiet.","api_no_terms":"Derzeit keine anstehenden Termine in der Datenbank für dieses Gebiet.","btn_ask_dates":"Nach nächsten Terminen fragen","land":"Bundesland: ","freq_title":"Häufigkeit und Terminart","frac_title":"Art (Fraktionen)","terms_title":"Nächste verfügbare Woche","rep_title":"Gebiet zur Prüfung melden","rep_desc":"Das Gebiet <strong>{n}</strong> ist noch nicht verfügbar. Wenn der Abfuhrplan online verfügbar ist, senden Sie uns bitte einen Hinweis zur Prüfung.","inq_title":"Nach nächsten Terminen fragen","inq_desc":"Für <strong>{n}</strong> sind derzeit keine Termine sichtbar. Hinterlassen Sie Ihre Kontaktdaten — wir antworten mit den nächsten Terminen.","lbl_url":"Link oder Website aus dem Internet (optional)","ph_url":"z.B. https://... oder Name des Entsorgers","lbl_contact":"Ihre E-Mail oder Telefonnummer (optional)","ph_contact":"z.B. max@example.de","lbl_note":"Zusätzliche Hinweise (optional)","ph_note_rep":"z.B. Gemeinde, Stadtteil oder Hinweis...","ph_note_inq":"z.B. gewünschte Woche oder Gemeinde...","btn_mailto":"Per E-Mail senden","btn_submit_rep":"Meldung senden","btn_submit_inq":"Anfrage senden","btn_sending":"Wird gesendet...","btn_sent":"Gesendet ✓","btn_retry":"Erneut versuchen","rep_ok":"Vielen Dank! Ihre Meldung wurde zur Prüfung gesendet.","rep_err":"Automatisches Senden fehlgeschlagen — klicken Sie auf „Per E-Mail senden“.","osm_err":"OSM-DE-Karte konnte nicht geladen werden — Vektorkarte wird angezeigt.","osm_de":"OSM Deutschland (Hausnummern)","days":["MO.","DI.","MI.","DO.","FR.","SA.","SO."]},"sk":{"title":"Dostupné oblasti v Nemecku – dabu-info.com","h1_prefix":"Dostupné oblasti – ","sub":"Kliknite na dostupnú oblasť pre najbližší dostupný týždeň, druh a frekvenciu — alebo nahláste inú oblasť na kontrolu.","home":"← Domov","loc_label":"📍 Kde bývate?","loc_ph":"Zadajte PSČ alebo mesto (DE / SK / PL / EÚ)...","loc_search":"Hľadať","loc_gps":"Moja poloha","loc_clear":"Vymazať","loc_searching":"Hľadanie polohy...","loc_empty":"Zadajte PSČ alebo názov mesta (DE / PL / EÚ).","loc_not_found":"Lokalita „{q}“ sa nenašla. Skúste zadať samotné PSČ alebo mesto.","loc_err":"Chyba pri hľadaní polohy. Skúste znova alebo použite „Moja poloha“.","loc_no_gps":"Váš prehliadač nepodporuje GPS. Zadajte PSČ alebo mesto.","loc_gps_wait":"Získavanie GPS polohy...","loc_gps_err":"Nepodarilo sa získať GPS polohu. Skontrolujte povolenia.","loc_gps_label":"Vaša GPS poloha","loc_at":"Poloha: ","your_region":"Vaša oblasť","home_in_offer":"✓ Vaša oblasť je {n} — je dostupná v službe!","home_not_offer":"Vaša oblasť je {n} — ešte nie je dostupná v službe.","btn_see_terms":"Zobraziť termíny","btn_report_home":"Nahlásiť oblasť","near_in_rad":"Najbližšie dostupné oblasti do {r} km ({c})","near_out_rad":"Žiadne dostupné oblasti do {r} km — najbližšie v okolí:","near_week":"Najbližší týždeň: od {d}","near_ask":"Kliknite pre dopyt na termíny","near_checking":"Kontrolujem termíny...","near_check":"Kliknite pre kontrolu termínov","sel_default":"Prejdite myšou alebo kliknite na oblasť na mape.","sel_in_offer":"{n} — dostupná na dabu-info.com","sel_not_offer":"{n} — zatiaľ nedostupná v službe","btn_report":"Nahlásiť oblasť na kontrolu","leg_offer":"Dostupné v službe: {c}","leg_other":"Ostatné oblasti (nahlásiť): {c}","opacity":"Priehľadnosť:","btn_reset":"Zobraziť celú mapu","btn_fs":"⛶ Celá obrazovka","btn_fs_exit":"✕ Zavrieť celú obrazovku","list_title":"Overiť dostupnosť oblasti","list_ph":"Hľadať oblasť alebo obec...","f_offer":"Dostupné ({c})","f_all":"Všetky ({c})","f_other":"Nahlásiť ({c})","count_info":"Zobrazených {a} z {b} oblastí.","card_offer":"Dostupná — kliknite pre termíny","card_other":"Nedostupná — kliknite pre nahlásenie","btn_show":"Ukázať","tip_offer":"{n} ✓ Dostupná — zobraziť termíny","tip_other":"{n} — nahlásiť na kontrolu","tip_offer_s":"{n} ✓ Dostupná","contact":"Kontakt","info_badge":"✓ Dostupné na dabu-info.com","order_notice":"Túto oblasť si môžete objednať na <strong>hlavnej stránke cez formulár</strong>.","order_btn":"Prejsť na hlavnú stránku →","load_title":"Načítavam databázu termínov 2027...","tips":["💡 Pripájam sa k úplnému harmonogramu 2027 — pri ďalšej návšteve sa načíta okamžite.","📍 Zadajte PSČ alebo mesto hore pre výpočet vzdialenosti v km.","⛶ Tlačidlo „Celá obrazovka“ zväčší mapu pre lepší prehľad ulíc a čísel domov.","🔎 Pri priblížení sa farby zjemnia, aby bola mapa dobre čitateľná."],"api_err":"Termíny sa momentálne nepodarilo načítať. Opýtajte sa nás priamo.","api_empty":"Pre túto oblasť nie sú v API podrobné termíny.","api_no_terms":"Momentálne nie sú v databáze nadchádzajúce termíny.","btn_ask_dates":"Opýtať sa na najbližšie termíny","land":"Spolková krajina: ","freq_title":"Frekvencia a typ termínov","frac_title":"Druh (frakcie)","terms_title":"Najbližší dostupný týždeň","rep_title":"Nahlásiť oblasť na kontrolu","rep_desc":"Oblasť <strong>{n}</strong> ešte nie je dostupná. Ak je harmonogram dostupný na internete, pošlite nám prosbu o kontrolu.","inq_title":"Opýtať sa na najbližšie termíny","inq_desc":"Oblasť <strong>{n}</strong> teraz nemá viditeľné termíny. Zanechajte kontakt a odpovieme vám.","lbl_url":"Odkaz alebo názov stránky z internetu (voliteľné)","ph_url":"napr. https://... alebo názov úradu","lbl_contact":"Váš e-mail alebo telefón (voliteľné)","ph_contact":"napr. jan@example.sk","lbl_note":"Ďalšie informácie (voliteľné)","ph_note_rep":"Napr. konkrétna obec alebo poznámka...","ph_note_inq":"Napr. zaujímavý týždeň alebo obec...","btn_mailto":"Poslať e-mailom","btn_submit_rep":"Odoslať hlásenie","btn_submit_inq":"Odoslať dopyt","btn_sending":"Odosielam...","btn_sent":"Odoslané ✓","btn_retry":"Skúsiť znova","rep_ok":"Ďakujeme! Hlásenie bolo odoslané na kontrolu.","rep_err":"Automatické odoslanie zlyhalo — kliknite na „Poslať e-mailom“.","osm_err":"Podklad OSM DE sa nepodarilo načítať — zobrazuje sa vektorová mapa.","osm_de":"OSM Deutschland (čísla domov)","days":["PO.","UT.","ST.","ŠT.","PI.","SO.","NE."]},"cs":{"title":"Dostupné oblasti v Německu – dabu-info.com","h1_prefix":"Dostupné oblasti – ","sub":"Klikněte na dostupnou oblast pro nejbližší dostupný týden, druh a četnost — nebo nahlaste jinou oblast ke kontrole.","home":"← Úvodní stránka","loc_label":"📍 Kde bydlíte?","loc_ph":"Zadejte PSČ nebo město (DE / CZ / PL / EU)...","loc_search":"Hledat","loc_gps":"Moje poloha","loc_clear":"Vymazat","loc_searching":"Hledání polohy...","loc_empty":"Zadejte PSČ nebo název města (DE / PL / EU).","loc_not_found":"Lokalita „{q}“ nebyla nalezena. Zkuste samotné PSČ nebo město.","loc_err":"Chyba při hledání polohy. Zkuste znovu nebo použijte „Moje poloha“.","loc_no_gps":"Váš prohlížeč nepodporuje GPS. Zadejte PSČ nebo město.","loc_gps_wait":"Získávání GPS polohy...","loc_gps_err":"Nepodařilo se získat GPS polohu. Zkontrolujte oprávnění.","loc_gps_label":"Vaše GPS poloha","loc_at":"Poloha: ","your_region":"Vaše oblast","home_in_offer":"✓ Vaše oblast je {n} — je dostupná ve službě!","home_not_offer":"Vaše oblast je {n} — zatím není dostupná ve službě.","btn_see_terms":"Zobrazit termíny","btn_report_home":"Nahlásit oblast","near_in_rad":"Nejbližší dostupné oblasti do {r} km ({c})","near_out_rad":"Žádné dostupné oblasti do {r} km — nejbližší v okolí:","near_week":"Nejbližší týden: od {d}","near_ask":"Klikněte pro dotaz na termíny","near_checking":"Kontroluji termíny...","near_check":"Klikněte pro kontrolu termínů","sel_default":"Najeďte myší nebo klikněte na oblast na mapě.","sel_in_offer":"{n} — dostupná na dabu-info.com","sel_not_offer":"{n} — zatím nedostupná ve službě","btn_report":"Nahlásit oblast ke kontrole","leg_offer":"Dostupné ve službě: {c}","leg_other":"Ostatní oblasti (nahlásit): {c}","opacity":"Průhlednost:","btn_reset":"Zobrazit celou mapu","btn_fs":"⛶ Celá obrazovka","btn_fs_exit":"✕ Zavřít celou obrazovku","list_title":"Ověřit dostupnost oblasti","list_ph":"Hledat oblast nebo obec...","f_offer":"Dostupné ({c})","f_all":"Všechny ({c})","f_other":"Nahlásit ({c})","count_info":"Zobrazeno {a} z {b} oblastí.","card_offer":"Dostupná — klikněte pro termíny","card_other":"Nedostupná — klikněte pro nahlášení","btn_show":"Ukázat","tip_offer":"{n} ✓ Dostupná — zobrazit termíny","tip_other":"{n} — nahlásit ke kontrole","tip_offer_s":"{n} ✓ Dostupná","contact":"Kontakt","info_badge":"✓ Dostupné na dabu-info.com","order_notice":"Tuto oblast si můžete objednat na <strong>hlavní stránce přes formulář</strong>.","order_btn":"Přejít na hlavní stránku →","load_title":"Načítám databázi termínů 2027...","tips":["💡 Připojuji se k úplnému harmonogramu 2027 — příště se načte okamžitě.","📍 Zadejte PSČ nebo město nahoře pro výpočet vzdálenosti v km.","⛶ Tlačítko „Celá obrazovka“ zvětší mapu pro lepší přehled ulic a čísel domů.","🔎 Při přiblížení se barvy zesvětlí, aby byla mapa dobře čitelná."],"api_err":"Termíny se momentálně nepodařilo načíst. Zeptejte se nás přímo.","api_empty":"Pro tuto oblast nejsou v API podrobné termíny.","api_no_terms":"Momentálně nejsou v databázi nadcházející termíny.","btn_ask_dates":"Zeptat se na nejbližší termíny","land":"Spolková země: ","freq_title":"Četnost a typ termínů","frac_title":"Druh (frakce)","terms_title":"Nejbližší dostupný týden","rep_title":"Nahlásit oblast ke kontrole","rep_desc":"Oblast <strong>{n}</strong> ještě není dostupná. Pokud je harmonogram online, pošlete nám prosbu o kontrolu.","inq_title":"Zeptat se na nejbližší termíny","inq_desc":"Oblast <strong>{n}</strong> nyní nemá viditelné termíny. Zanechte kontakt a ozveme se.","lbl_url":"Odkaz nebo název stránky z internetu (volitelné)","ph_url":"např. https://... nebo název úřadu","lbl_contact":"Váš e-mail nebo telefon (volitelné)","ph_contact":"např. jan@example.cz","lbl_note":"Další informace (volitelné)","ph_note_rep":"Např. konkrétní obec nebo poznámka...","ph_note_inq":"Např. požadovaný týden nebo obec...","btn_mailto":"Poslat e-mailem","btn_submit_rep":"Odeslat hlášení","btn_submit_inq":"Odeslat dotaz","btn_sending":"Odesílám...","btn_sent":"Odesláno ✓","btn_retry":"Zkusit znovu","rep_ok":"Děkujeme! Hlášení bylo odesláno ke kontrole.","rep_err":"Automatické odeslání selhalo — klikněte na „Poslat e-mailem“.","osm_err":"Podklad OSM DE se nepodařilo načíst — zobrazuje se vektorová mapa.","osm_de":"OSM Deutschland (čísla domů)","days":["PO.","ÚT.","ST.","ČT.","PÁ.","SO.","NE."]},"hu":{"title":"Elérhető területek Németországban – dabu-info.com","h1_prefix":"Elérhető területek – ","sub":"Kattintson egy elérhető területre a legközelebbi szabad hét, típus és gyakoriság megtekintéséhez — vagy jelentsen be új területet ellenőrzésre.","home":"← Főoldal","loc_label":"📍 Hol lakik?","loc_ph":"Irányítószám vagy város (DE / HU / EU)...","loc_search":"Keresés","loc_gps":"Saját helyzet","loc_clear":"Törlés","loc_searching":"Helyzet keresése...","loc_empty":"Adjon meg egy irányítószámot vagy települést.","loc_not_found":"Nem található: „{q}”. Próbáljon irányítószámot vagy várost.","loc_err":"Hiba a keresés során. Próbálja újra vagy használja a GPS-t.","loc_no_gps":"A böngésző nem támogatja a GPS-t.","loc_gps_wait":"GPS helyzet lekérése...","loc_gps_err":"Nem sikerült lekérni a GPS helyzetet.","loc_gps_label":"Az Ön GPS helyzete","loc_at":"Helyzet: ","your_region":"Az Ön területe","home_in_offer":"✓ Az Ön területe: {n} — elérhető a szolgáltatásban!","home_not_offer":"Az Ön területe: {n} — még nem elérhető.","btn_see_terms":"Időpontok","btn_report_home":"Terület bejelentése","near_in_rad":"Legközelebbi elérhető területek {r} km-en belül ({c})","near_out_rad":"Nincs elérhető terület {r} km-en belül — legközelebbiek:","near_week":"Legközelebbi hét: {d}-tól","near_ask":"Kattintson időpont-érdeklődéshez","near_checking":"Időpontok ellenőrzése...","near_check":"Kattintson az ellenőrzéshez","sel_default":"Vigye az egeret egy területre vagy kattintson rá.","sel_in_offer":"{n} — elérhető a dabu-info.com oldalon","sel_not_offer":"{n} — még nem elérhető","btn_report":"Bejelentés ellenőrzésre","leg_offer":"Elérhető: {c}","leg_other":"Egyéb területek (bejelentés): {c}","opacity":"Átlátszóság:","btn_reset":"Teljes térkép","btn_fs":"⛶ Teljes képernyő","btn_fs_exit":"✕ Teljes képernyő bezárása","list_title":"Elérhetőség ellenőrzése","list_ph":"Terület vagy település keresése...","f_offer":"Elérhető ({c})","f_all":"Összes ({c})","f_other":"Bejelentés ({c})","count_info":"{a} / {b} terület megjelenítve.","card_offer":"Elérhető — kattintson az időpontokhoz","card_other":"Nem elérhető — kattintson a bejelentéshez","btn_show":"Mutat","tip_offer":"{n} ✓ Elérhető — időpontok","tip_other":"{n} — bejelentés","tip_offer_s":"{n} ✓ Elérhető","contact":"Kapcsolat","info_badge":"✓ Elérhető a dabu-info.com oldalon","order_notice":"Ezt a területet a <strong>főoldalon lévő űrlapon</strong> rendelheti meg.","order_btn":"Tovább a főoldalra →","load_title":"2027-es adatbázis betöltése...","tips":["💡 Csatlakozom a 2027-es ütemtervhez — legközelebb azonnal betöltődik.","📍 Írja be fent az irányítószámot vagy várost a km távolsághoz.","⛶ A „Teljes képernyő” gomb nagyítja a térképet.","🔎 Nagyításkor a színek halványulnak az olvashatóságért."],"api_err":"Az időpontokat jelenleg nem sikerült betölteni.","api_empty":"Nincsenek részletes időpontok az API-ban ehhez a területhez.","api_no_terms":"Jelenleg nincs közelgő időpont az adatbázisban.","btn_ask_dates":"Legközelebbi időpontok kérése","land":"Tartomány: ","freq_title":"Gyakoriság és típus","frac_title":"Típus (frakciók)","terms_title":"Legközelebbi elérhető hét","rep_title":"Terület bejelentése ellenőrzésre","rep_desc":"A(z) <strong>{n}</strong> terület még nem elérhető. Ha elérhető az interneten, küldje el ellenőrzésre.","inq_title":"Érdeklődés a legközelebbi időpontokról","inq_desc":"A(z) <strong>{n}</strong> területhez nincs látható időpont. Hagyjon elérhetőséget.","lbl_url":"Link vagy weboldal (opcionális)","ph_url":"pl. https://...","lbl_contact":"E-mail vagy telefon (opcionális)","ph_contact":"pl. nev@example.hu","lbl_note":"Megjegyzés (opcionális)","ph_note_rep":"Pl. település vagy megjegyzés...","ph_note_inq":"Pl. kívánt hét...","btn_mailto":"Küldés e-mailben","btn_submit_rep":"Bejelentés küldése","btn_submit_inq":"Érdeklődés küldése","btn_sending":"Küldés...","btn_sent":"Elküldve ✓","btn_retry":"Újra","rep_ok":"Köszönjük! A bejelentést elküldtük ellenőrzésre.","rep_err":"Automatikus küldés sikertelen — kattintson a „Küldés e-mailben” gombra.","osm_err":"Az OSM DE térkép nem töltődött be — vektortérkép látható.","osm_de":"OSM Deutschland (házszámok)","days":["H.","K.","SZE.","CS.","P.","SZO.","V."]},"ro":{"title":"Zone disponibile în Germania – dabu-info.com","h1_prefix":"Zone disponibile – ","sub":"Apasă pe o zonă disponibilă pentru a vedea cea mai apropiată săptămână, tipul și frecvența — sau raportează o altă zonă.","home":"← Acasă","loc_label":"📍 Unde locuiești?","loc_ph":"Introdu codul poștal sau orașul (DE / RO / UE)...","loc_search":"Caută","loc_gps":"Locația mea","loc_clear":"Șterge","loc_searching":"Se caută locația...","loc_empty":"Introdu un cod poștal sau numele orașului.","loc_not_found":"Locația „{q}” nu a fost găsită. Încearcă un cod poștal sau oraș.","loc_err":"Eroare la căutarea locației. Încearcă din nou sau folosește GPS.","loc_no_gps":"Browserul nu suportă GPS. Introdu un cod poștal sau oraș.","loc_gps_wait":"Se obține locația GPS...","loc_gps_err":"Nu s-a putut obține locația GPS.","loc_gps_label":"Locația ta GPS","loc_at":"Locație: ","your_region":"Zona ta","home_in_offer":"✓ Zona ta este {n} — este disponibilă în serviciu!","home_not_offer":"Zona ta este {n} — nu este încă disponibilă.","btn_see_terms":"Vezi datele","btn_report_home":"Raportează zona","near_in_rad":"Cele mai apropiate zone disponibile pe o rază de {r} km ({c})","near_out_rad":"Nicio zonă disponibilă pe o rază de {r} km — cele mai apropiate:","near_week":"Următoarea săptămână: de la {d}","near_ask":"Apasă pentru a întreba de date","near_checking":"Se verifică datele...","near_check":"Apasă pentru a verifica","sel_default":"Trece cu mouse-ul sau apasă pe o zonă de pe hartă.","sel_in_offer":"{n} — disponibilă pe dabu-info.com","sel_not_offer":"{n} — indisponibilă încă","btn_report":"Raportează zona","leg_offer":"Disponibile: {c}","leg_other":"Alte zone (raportează): {c}","opacity":"Transparență:","btn_reset":"Arată toată harta","btn_fs":"⛶ Ecran complet","btn_fs_exit":"✕ Închide ecran complet","list_title":"Verifică disponibilitatea zonei","list_ph":"Caută zonă sau localitate...","f_offer":"Disponibile ({c})","f_all":"Toate ({c})","f_other":"Raportează ({c})","count_info":"Afișate {a} din {b} zone.","card_offer":"Disponibilă — apasă pentru date","card_other":"Indisponibilă — apasă pentru a raporta","btn_show":"Arată","tip_offer":"{n} ✓ Disponibilă — vezi datele","tip_other":"{n} — raportează","tip_offer_s":"{n} ✓ Disponibilă","contact":"Contact","info_badge":"✓ Disponibil pe dabu-info.com","order_notice":"Poți comanda această zonă de pe <strong>pagina principală prin formular</strong>.","order_btn":"Mergi la pagina principală →","load_title":"Se încarcă baza de date 2027...","tips":["💡 Se conectează la calendarul complet 2027 — data viitoare se încarcă instant.","📍 Introdu sus codul poștal sau orașul pentru distanța în km.","⛶ Butonul „Ecran complet” mărește harta pentru străzi și numere.","🔎 La zoom mare culorile se estompează pentru lizibilitate."],"api_err":"Nu s-au putut încărca datele momentan.","api_empty":"Nu există date detaliate în API pentru această zonă.","api_no_terms":"Momentan nu sunt date viitoare în baza de date.","btn_ask_dates":"Întreabă de cele mai apropiate date","land":"Land: ","freq_title":"Frecvență și tip","frac_title":"Tip (fracții)","terms_title":"Cea mai apropiată săptămână disponibilă","rep_title":"Raportează zona pentru verificare","rep_desc":"Zona <strong>{n}</strong> nu este încă disponibilă. Dacă calendarul există online, trimite-ne o cerere de verificare.","inq_title":"Întreabă de cele mai apropiate date","inq_desc":"Zona <strong>{n}</strong> nu are date vizibile acum. Lasă un contact și revenim.","lbl_url":"Link sau nume site (opțional)","ph_url":"ex. https://...","lbl_contact":"E-mail sau telefon (opțional)","ph_contact":"ex. nume@example.ro","lbl_note":"Detalii suplimentare (opțional)","ph_note_rep":"Ex. localitate sau observație...","ph_note_inq":"Ex. săptămâna dorită...","btn_mailto":"Trimite prin e-mail","btn_submit_rep":"Trimite raportul","btn_submit_inq":"Trimite cererea","btn_sending":"Se trimite...","btn_sent":"Trimis ✓","btn_retry":"Încearcă din nou","rep_ok":"Mulțumim! Raportul a fost trimis spre verificare.","rep_err":"Trimiterea automată a eșuat — apasă „Trimite prin e-mail”.","osm_err":"Harta OSM DE nu a putut fi încărcată — se afișează harta vectorială.","osm_de":"OSM Deutschland (numere de casă)","days":["LU.","MA.","MI.","JO.","VI.","SÂ.","DU."]},"bs":{"title":"Dostupna područja u Njemačkoj – dabu-info.com","h1_prefix":"Dostupna područja – ","sub":"Kliknite na dostupno područje da vidite najbližu dostupnu sedmicu, vrstu i učestalost — ili prijavite drugo područje.","home":"← Početna","loc_label":"📍 Gdje živite?","loc_ph":"Unesite poštanski broj ili grad (DE / EU)...","loc_search":"Traži","loc_gps":"Moja lokacija","loc_clear":"Očisti","loc_searching":"Traženje lokacije...","loc_empty":"Unesite poštanski broj ili naziv grada.","loc_not_found":"Lokacija „{q}“ nije pronađena.","loc_err":"Greška pri pretrazi lokacije.","loc_no_gps":"Vaš pretraživač ne podržava GPS.","loc_gps_wait":"Preuzimanje GPS lokacije...","loc_gps_err":"Nije moguće preuzeti GPS lokaciju.","loc_gps_label":"Vaša GPS lokacija","loc_at":"Lokacija: ","your_region":"Vaše područje","home_in_offer":"✓ Vaše područje je {n} — dostupno je u servisu!","home_not_offer":"Vaše područje je {n} — još nije dostupno.","btn_see_terms":"Pogledaj termine","btn_report_home":"Prijavi područje","near_in_rad":"Najbliža dostupna područja u krugu {r} km ({c})","near_out_rad":"Nema dostupnih područja u krugu {r} km — najbliža:","near_week":"Najbliža sedmica: od {d}","near_ask":"Kliknite za upit o terminima","near_checking":"Provjeravam termine...","near_check":"Kliknite za provjeru","sel_default":"Pređite mišem ili kliknite na područje na mapi.","sel_in_offer":"{n} — dostupno na dabu-info.com","sel_not_offer":"{n} — još nije dostupno","btn_report":"Prijavi za provjeru","leg_offer":"Dostupno: {c}","leg_other":"Ostala područja (prijavi): {c}","opacity":"Prozirnost:","btn_reset":"Prikaži cijelu mapu","btn_fs":"⛶ Cijeli ekran","btn_fs_exit":"✕ Zatvori cijeli ekran","list_title":"Provjerite dostupnost područja","list_ph":"Pretraži područje ili mjesto...","f_offer":"Dostupno ({c})","f_all":"Sva ({c})","f_other":"Prijavi ({c})","count_info":"Prikazano {a} od {b} područja.","card_offer":"Dostupno — kliknite za termine","card_other":"Nedostupno — kliknite za prijavu","btn_show":"Prikaži","tip_offer":"{n} ✓ Dostupno — termini","tip_other":"{n} — prijavi","tip_offer_s":"{n} ✓ Dostupno","contact":"Kontakt","info_badge":"✓ Dostupno na dabu-info.com","order_notice":"Ovo područje možete naručiti na <strong>početnoj stranici putem obrasca</strong>.","order_btn":"Idi na početnu stranicu →","load_title":"Učitavanje baze termina 2027...","tips":["💡 Povezujem se sa rasporedom za 2027 — sljedeći put se učitava odmah.","📍 Unesite poštanski broj ili grad iznad za udaljenost u km.","⛶ „Cijeli ekran“ povećava mapu za bolji pregled ulica.","🔎 Pri zumiranju boje postaju svjetlije radi čitljivosti."],"api_err":"Trenutno nije moguće učitati termine.","api_empty":"Nema detaljnih termina u API-ju za ovo područje.","api_no_terms":"Trenutno nema nadolazećih termina u bazi.","btn_ask_dates":"Pitaj za najbliže termine","land":"Pokrajina: ","freq_title":"Učestalost i vrsta","frac_title":"Vrsta (frakcije)","terms_title":"Najbliža dostupna sedmica","rep_title":"Prijavi područje za provjeru","rep_desc":"Područje <strong>{n}</strong> još nije dostupno. Ako raspored postoji na internetu, pošaljite nam zahtjev za provjeru.","inq_title":"Pitaj za najbliže termine","inq_desc":"Područje <strong>{n}</strong> trenutno nema vidljivih termina. Ostavite kontakt.","lbl_url":"Link ili naziv stranice (opcionalno)","ph_url":"npr. https://...","lbl_contact":"E-mail ili telefon (opcionalno)","ph_contact":"npr. ime@example.com","lbl_note":"Dodatne informacije (opcionalno)","ph_note_rep":"Npr. općina ili napomena...","ph_note_inq":"Npr. željena sedmica...","btn_mailto":"Pošalji e-mailom","btn_submit_rep":"Pošalji prijavu","btn_submit_inq":"Pošalji upit","btn_sending":"Slanje...","btn_sent":"Poslano ✓","btn_retry":"Pokušaj ponovo","rep_ok":"Hvala! Prijava je poslana na provjeru.","rep_err":"Automatsko slanje nije uspjelo — kliknite „Pošalji e-mailom“.","osm_err":"OSM DE mapa se nije učitala — prikazana je vektorska mapa.","osm_de":"OSM Deutschland (kućni brojevi)","days":["PON.","UTO.","SRI.","ČET.","PET.","SUB.","NED."]},"uk":{"title":"Доступні райони в Німеччині – dabu-info.com","h1_prefix":"Доступні райони – ","sub":"Натисніть на доступний район, щоб побачити найближчий доступний тиждень, тип і частоту — або повідомте про інший район.","home":"← Головна","loc_label":"📍 Де ви живете?","loc_ph":"Введіть індекс або місто (DE / PL / UA / ЄС)...","loc_search":"Пошук","loc_gps":"Моя локація","loc_clear":"Очистити","loc_searching":"Пошук локації...","loc_empty":"Введіть поштовий індекс або назву міста.","loc_not_found":"Локацію «{q}» не знайдено.","loc_err":"Помилка пошуку локації.","loc_no_gps":"Ваш браузер не підтримує GPS.","loc_gps_wait":"Отримання GPS-локації...","loc_gps_err":"Не вдалося отримати GPS-локацію.","loc_gps_label":"Ваша GPS-локація","loc_at":"Локація: ","your_region":"Ваш район","home_in_offer":"✓ Ваш район — {n}, він доступний у сервісі!","home_not_offer":"Ваш район — {n}, він ще недоступний.","btn_see_terms":"Дивитись дати","btn_report_home":"Повідомити про район","near_in_rad":"Найближчі доступні райони в радіусі {r} км ({c})","near_out_rad":"Немає доступних районів у радіусі {r} км — найближчі:","near_week":"Найближчий тиждень: з {d}","near_ask":"Натисніть, щоб запитати про дати","near_checking":"Перевірка дат...","near_check":"Натисніть для перевірки","sel_default":"Наведіть або натисніть на будь-який район на карті.","sel_in_offer":"{n} — доступний на dabu-info.com","sel_not_offer":"{n} — ще недоступний","btn_report":"Повідомити на перевірку","leg_offer":"Доступні: {c}","leg_other":"Інші райони (повідомити): {c}","opacity":"Прозорість:","btn_reset":"Показати всю карту","btn_fs":"⛶ На весь екран","btn_fs_exit":"✕ Закрити повний екран","list_title":"Перевірити доступність району","list_ph":"Пошук району або міста...","f_offer":"Доступні ({c})","f_all":"Усі ({c})","f_other":"Повідомити ({c})","count_info":"Показано {a} з {b} районів.","card_offer":"Доступний — натисніть для дат","card_other":"Недоступний — натисніть, щоб повідомити","btn_show":"Показати","tip_offer":"{n} ✓ Доступний — дати","tip_other":"{n} — повідомити","tip_offer_s":"{n} ✓ Доступний","contact":"Контакт","info_badge":"✓ Доступно на dabu-info.com","order_notice":"Замовити цей район можна на <strong>головній сторінці через форму</strong>.","order_btn":"Перейти на головну →","load_title":"Завантаження бази дат 2027...","tips":["💡 Підключаюсь до розкладу на 2027 рік — наступного разу завантажиться миттєво.","📍 Введіть індекс або місто зверху, щоб дізнатися відстань у км.","⛶ Кнопка «На весь екран» збільшує карту для перегляду вулиць.","🔎 При наближенні кольори світлішають для кращої читабельності."],"api_err":"Не вдалося завантажити дати. Запитайте нас напряму.","api_empty":"Немає детальних дат в API для цього району.","api_no_terms":"Наразі немає найближчих дат у базі.","btn_ask_dates":"Запитати про найближчі дати","land":"Федеральна земля: ","freq_title":"Частота і тип дат","frac_title":"Тип (фракції)","terms_title":"Найближчий доступний тиждень","rep_title":"Повідомити про район на перевірку","rep_desc":"Район <strong>{n}</strong> ще недоступний. Якщо графік є в інтернеті, надішліть запит на перевірку.","inq_title":"Запитати про найближчі дати","inq_desc":"Для району <strong>{n}</strong> зараз немає видимих дат. Залиште контакт.","lbl_url":"Посилання або назва сайту (необов’язково)","ph_url":"напр. https://...","lbl_contact":"Ваш e-mail або телефон (необов’язково)","ph_contact":"напр. name@example.com","lbl_note":"Додаткова інформація (необов’язково)","ph_note_rep":"Напр. громада або примітка...","ph_note_inq":"Напр. бажаний тиждень...","btn_mailto":"Надіслати поштою","btn_submit_rep":"Надіслати повідомлення","btn_submit_inq":"Надіслати запит","btn_sending":"Надсилання...","btn_sent":"Надіслано ✓","btn_retry":"Спробувати ще","rep_ok":"Дякуємо! Повідомлення надіслано на перевірку.","rep_err":"Автоматичне надсилання не вдалося — натисніть «Надіслати поштою».","osm_err":"Не вдалося завантажити карту OSM DE — показано векторну карту.","osm_de":"OSM Deutschland (номери будинків)","days":["ПН.","ВТ.","СР.","ЧТ.","ПТ.","СБ.","НД."]},"bg":{"title":"Налични райони в Германия – dabu-info.com","h1_prefix":"Налични райони – ","sub":"Кликнете върху наличен район, за да видите най-близката налична седмица, вид и честота — или съобщете за друг район.","home":"← Начало","loc_label":"📍 Къде живеете?","loc_ph":"Въведете пощенски код или град (DE / BG / ЕС)...","loc_search":"Търси","loc_gps":"Моето местоположение","loc_clear":"Изчисти","loc_searching":"Търсене...","loc_empty":"Въведете пощенски код или име на град.","loc_not_found":"Местоположението „{q}“ не е намерено.","loc_err":"Грешка при търсенето.","loc_no_gps":"Браузърът ви не поддържа GPS.","loc_gps_wait":"Получаване на GPS...","loc_gps_err":"Неуспешно получаване на GPS.","loc_gps_label":"Вашето GPS местоположение","loc_at":"Местоположение: ","your_region":"Вашият район","home_in_offer":"✓ Вашият район е {n} — наличен е в услугата!","home_not_offer":"Вашият район е {n} — все още не е наличен.","btn_see_terms":"Виж датите","btn_report_home":"Съобщи за район","near_in_rad":"Най-близки налични райони в радиус {r} km ({c})","near_out_rad":"Няма налични райони в радиус {r} km — най-близки:","near_week":"Най-близка седмица: от {d}","near_ask":"Кликнете за запитване","near_checking":"Проверка...","near_check":"Кликнете за проверка","sel_default":"Посочете или кликнете върху район на картата.","sel_in_offer":"{n} — наличен в dabu-info.com","sel_not_offer":"{n} — все още не е наличен","btn_report":"Съобщи за проверка","leg_offer":"Налични: {c}","leg_other":"Други райони (съобщи): {c}","opacity":"Прозрачност:","btn_reset":"Покажи цялата карта","btn_fs":"⛶ Цял екран","btn_fs_exit":"✕ Затвори цял екран","list_title":"Провери наличността на район","list_ph":"Търси район или град...","f_offer":"Налични ({c})","f_all":"Всички ({c})","f_other":"Съобщи ({c})","count_info":"Показани {a} от {b} района.","card_offer":"Наличен — кликнете за дати","card_other":"Неналичен — кликнете за съобщение","btn_show":"Покажи","tip_offer":"{n} ✓ Наличен — дати","tip_other":"{n} — съобщи","tip_offer_s":"{n} ✓ Наличен","contact":"Контакт","info_badge":"✓ Налично в dabu-info.com","order_notice":"Можете да поръчате този район на <strong>началната страница чрез формуляра</strong>.","order_btn":"Към началната страница →","load_title":"Зареждане на базата 2027...","tips":["💡 Свързвам се с графика за 2027 — следващия път зарежда мигновено.","📍 Въведете пощенски код или град горе за разстояние в km.","⛶ „Цял екран“ увеличава картата за по-добър преглед.","🔎 При увеличение цветовете избледняват за четливост."],"api_err":"Временно неуспешно зареждане на датите.","api_empty":"Няма подробни дати в API за този район.","api_no_terms":"В момента няма предстоящи дати в базата.","btn_ask_dates":"Попитай за най-близките дати","land":"Провинция: ","freq_title":"Честота и вид","frac_title":"Вид (фракции)","terms_title":"Най-близка налична седмица","rep_title":"Съобщи за район за проверка","rep_desc":"Район <strong>{n}</strong> все още не е наличен. Ако графикът е онлайн, изпратете ни заявка.","inq_title":"Попитай за най-близките дати","inq_desc":"За <strong>{n}</strong> няма видими дати. Оставете контакт.","lbl_url":"Линк или сайт (по избор)","ph_url":"напр. https://...","lbl_contact":"Имейл или телефон (по избор)","ph_contact":"напр. name@example.bg","lbl_note":"Допълнителна информация (по избор)","ph_note_rep":"Напр. община или бележка...","ph_note_inq":"Напр. желана седмица...","btn_mailto":"Изпрати по имейл","btn_submit_rep":"Изпрати сигнал","btn_submit_inq":"Изпрати запитване","btn_sending":"Изпращане...","btn_sent":"Изпратено ✓","btn_retry":"Опитай отново","rep_ok":"Благодарим! Сигналът беше изпратен.","rep_err":"Автоматичното изпращане се провали — кликнете „Изпрати по имейл“.","osm_err":"Картата OSM DE не се зареди — показана е векторна карта.","osm_de":"OSM Deutschland (номера на сгради)","days":["ПН.","ВТ.","СР.","ЧТ.","ПТ.","СБ.","НД."]},"tr":{"title":"Almanya'daki mevcut bölgeler – dabu-info.com","h1_prefix":"Mevcut bölgeler – ","sub":"En yakın uygun haftayı, türü ve sıklığı görmek için mevcut bir bölgeye tıklayın — veya başka bir bölgeyi bildirin.","home":"← Ana sayfa","loc_label":"📍 Nerede yaşıyorsunuz?","loc_ph":"Posta kodu veya şehir girin (DE / AB)...","loc_search":"Ara","loc_gps":"Konumum","loc_clear":"Temizle","loc_searching":"Konum aranıyor...","loc_empty":"Lütfen bir posta kodu veya şehir girin.","loc_not_found":"“{q}” konumu bulunamadı.","loc_err":"Konum arama hatası.","loc_no_gps":"Tarayıcınız GPS desteklemiyor.","loc_gps_wait":"GPS konumu alınıyor...","loc_gps_err":"GPS konumu alınamadı.","loc_gps_label":"GPS konumunuz","loc_at":"Konum: ","your_region":"Bölgeniz","home_in_offer":"✓ Bölgeniz {n} — hizmette mevcut!","home_not_offer":"Bölgeniz {n} — henüz mevcut değil.","btn_see_terms":"Tarihleri gör","btn_report_home":"Bölgeyi bildir","near_in_rad":"{r} km içinde en yakın mevcut bölgeler ({c})","near_out_rad":"{r} km içinde mevcut bölge yok — en yakınlar:","near_week":"En yakın hafta: {d}","near_ask":"Tarih sormak için tıklayın","near_checking":"Kontrol ediliyor...","near_check":"Kontrol etmek için tıklayın","sel_default":"Haritada bir bölgenin üzerine gelin veya tıklayın.","sel_in_offer":"{n} — dabu-info.com'da mevcut","sel_not_offer":"{n} — henüz mevcut değil","btn_report":"Kontrol için bildir","leg_offer":"Mevcut: {c}","leg_other":"Diğer bölgeler (bildir): {c}","opacity":"Saydamlık:","btn_reset":"Tüm haritayı göster","btn_fs":"⛶ Tam ekran","btn_fs_exit":"✕ Tam ekranı kapat","list_title":"Bölge uygunluğunu kontrol et","list_ph":"Bölge veya şehir ara...","f_offer":"Mevcut ({c})","f_all":"Tümü ({c})","f_other":"Bildir ({c})","count_info":"{b} bölgeden {a} tanesi gösteriliyor.","card_offer":"Mevcut — tarihler için tıklayın","card_other":"Mevcut değil — bildirmek için tıklayın","btn_show":"Göster","tip_offer":"{n} ✓ Mevcut — tarihler","tip_other":"{n} — bildir","tip_offer_s":"{n} ✓ Mevcut","contact":"İletişim","info_badge":"✓ dabu-info.com'da mevcut","order_notice":"Bu bölgeyi <strong>ana sayfadaki formdan</strong> sipariş edebilirsiniz.","order_btn":"Ana sayfaya git →","load_title":"2027 veritabanı yükleniyor...","tips":["💡 2027 programına bağlanılıyor — bir dahaki sefere anında yüklenir.","📍 km mesafesi için yukarıya posta kodu veya şehir girin.","⛶ “Tam ekran” düğmesi haritayı büyütür.","🔎 Yakınlaştırırken renkler okunabilirlik için açılır."],"api_err":"Tarihler şu anda yüklenemedi.","api_empty":"Bu bölge için API'de ayrıntılı tarih yok.","api_no_terms":"Veritabanında şu anda yaklaşan tarih yok.","btn_ask_dates":"En yakın tarihleri sor","land":"Eyalet: ","freq_title":"Sıklık ve tür","frac_title":"Tür (gruplar)","terms_title":"En yakın uygun hafta","rep_title":"Bölgeyi kontrol için bildir","rep_desc":"<strong>{n}</strong> bölgesi henüz mevcut değil. Takvim internette varsa lütfen kontrol talebi gönderin.","inq_title":"En yakın tarihleri sor","inq_desc":"<strong>{n}</strong> için görünür tarih yok. İletişim bilgilerinizi bırakın.","lbl_url":"İnternet linki veya site adı (isteğe bağlı)","ph_url":"örn. https://...","lbl_contact":"E-posta veya telefon (isteğe bağlı)","ph_contact":"örn. ad@example.com","lbl_note":"Ek bilgiler (isteğe bağlı)","ph_note_rep":"Örn. ilçe veya not...","ph_note_inq":"Örn. istenen hafta...","btn_mailto":"E-posta ile gönder","btn_submit_rep":"Bildirimi gönder","btn_submit_inq":"Talebi gönder","btn_sending":"Gönderiliyor...","btn_sent":"Gönderildi ✓","btn_retry":"Tekrar dene","rep_ok":"Teşekkürler! Bildiriminiz kontrol için gönderildi.","rep_err":"Otomatik gönderim başarısız — “E-posta ile gönder”e tıklayın.","osm_err":"OSM DE haritası yüklenemedi — vektör harita gösteriliyor.","osm_de":"OSM Deutschland (kapı numaraları)","days":["PZT.","SAL.","ÇAR.","PER.","CUM.","CMT.","PAZ."]}};
+  var LANG_KEY = 'dabu_rejony_lang_v1';
+  var SUPPORTED_LANGS = ['pl', 'de', 'sk', 'cs', 'hu', 'ro', 'bs', 'uk', 'bg', 'tr'];
+  function detectInitialLang() {
+    try {
+      var savedL = localStorage.getItem(LANG_KEY);
+      if (savedL && SUPPORTED_LANGS.indexOf(savedL) !== -1) return savedL;
+    } catch (e) {}
+    var navs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'pl'];
+    for (var i = 0; i < navs.length; i++) {
+      var code = String(navs[i] || '').toLowerCase().slice(0, 2);
+      if (SUPPORTED_LANGS.indexOf(code) !== -1) return code;
+    }
+    return 'pl';
+  }
+  var currentLang = detectInitialLang();
+  function t(key, vars) {
+    var dict = I18N[currentLang] || I18N.pl;
+    var s = dict[key];
+    if (s === undefined) s = I18N.pl[key] || key;
+    if (vars && typeof s === 'string') {
+      Object.keys(vars).forEach(function (k) {
+        s = s.split('{' + k + '}').join(String(vars[k]));
+      });
+    }
+    return s;
+  }
+  function localizeDateLabel(label) {
+    var src = String(label || '');
+    var plDays = ['PON.', 'WT.', 'ŚR.', 'CZW.', 'PT.', 'SOB.', 'ND.'];
+    var tgt = (I18N[currentLang] && I18N[currentLang].days) || plDays;
+    for (var i = 0; i < plDays.length; i++) {
+      src = src.replace('(' + plDays[i] + ')', '(' + tgt[i] + ')');
+    }
+    return src;
+  }
   var HOME_URL = "https://dabu-info.com/";
   var AVAILABILITY_API_URL = "https://script.google.com/macros/s/AKfycbzPgIdADbokUR4ww2B6AytMt4B3JNQgmxamU5-VW5asuDk8TDMDWV5yzIT34XemPKf0HA/exec";
   var CONTACT_EMAIL = "wystawki@gmail.com";
@@ -1051,7 +1116,7 @@
       spin.className = 'api-spinner';
       var title = document.createElement('p');
       title.className = 'api-loader-title';
-      title.textContent = 'Pobieranie bazy terminów 2027...';
+      title.textContent = t('load_title');
       var track = document.createElement('div');
       track.className = 'api-progress-track';
       var bar = document.createElement('div');
@@ -1059,7 +1124,8 @@
       track.appendChild(bar);
       var tip = document.createElement('p');
       tip.className = 'api-tip';
-      tip.textContent = LOADING_TIPS[tipIdx % LOADING_TIPS.length];
+      var curTips = (I18N[currentLang] && I18N[currentLang].tips) || LOADING_TIPS;
+      tip.textContent = curTips[tipIdx % curTips.length];
       box.appendChild(spin);
       box.appendChild(title);
       box.appendChild(track);
@@ -1068,7 +1134,8 @@
       stopLoadingTips();
       loadingTipTimer = setInterval(function () {
         tipIdx = (tipIdx + 1) % LOADING_TIPS.length;
-        if (tip.isConnected) tip.textContent = LOADING_TIPS[tipIdx];
+        var curTips2 = (I18N[currentLang] && I18N[currentLang].tips) || LOADING_TIPS;
+        if (tip.isConnected) tip.textContent = curTips2[tipIdx % curTips2.length];
         else stopLoadingTips();
       }, 2800);
       return;
@@ -1077,12 +1144,12 @@
     if (apiState === 'error' || !apiRawMatrix) {
       var pErr = document.createElement('p');
       pErr.className = 'modal-desc';
-      pErr.textContent = 'Nie udało się chwilowo pobrać terminów z API. Możesz zapytać nas bezpośrednio o najbliższe terminy.';
+      pErr.textContent = t('api_err');
       infoModalBody.appendChild(pErr);
       var bAskErr = document.createElement('button');
       bAskErr.type = 'button';
       bAskErr.className = 'cta-report';
-      bAskErr.textContent = 'Zapytaj o najbliższe terminy';
+      bAskErr.textContent = t('btn_ask_dates');
       bAskErr.addEventListener('click', function () { openInquiryModal(regionObj.n); });
       infoModalBody.appendChild(bAskErr);
       return;
@@ -1094,12 +1161,12 @@
     if (!matches.length) {
       var pEmpty = document.createElement('p');
       pEmpty.className = 'modal-desc';
-      pEmpty.textContent = 'Brak szczegółowych terminów w API dla tego rejonu.';
+      pEmpty.textContent = t('api_empty');
       infoModalBody.appendChild(pEmpty);
       var bAskEmpty = document.createElement('button');
       bAskEmpty.type = 'button';
       bAskEmpty.className = 'cta-report';
-      bAskEmpty.textContent = 'Zapytaj o najbliższe terminy';
+      bAskEmpty.textContent = t('btn_ask_dates');
       bAskEmpty.addEventListener('click', function () { openInquiryModal(regionObj.n); });
       infoModalBody.appendChild(bAskEmpty);
       return;
@@ -1118,7 +1185,7 @@
       var pLand = document.createElement('p');
       pLand.className = 'modal-desc';
       pLand.style.marginBottom = '10px';
-      pLand.textContent = 'Land: ' + lands.join(', ');
+      pLand.textContent = t('land') + lands.join(', ');
       infoModalBody.appendChild(pLand);
     }
 
@@ -1127,7 +1194,7 @@
       bFreq.className = 'info-block';
       var tFreq = document.createElement('p');
       tFreq.className = 'info-block-title';
-      tFreq.textContent = 'Częstotliwość i rodzaj terminów';
+      tFreq.textContent = t('freq_title');
       bFreq.appendChild(tFreq);
       allInfos.forEach(function (inf) {
         var pf = document.createElement('p');
@@ -1144,7 +1211,7 @@
       bFrac.className = 'info-block';
       var tFrac = document.createElement('p');
       tFrac.className = 'info-block-title';
-      tFrac.textContent = 'Rodzaj (frakcje)';
+      tFrac.textContent = t('frac_title');
       var fw = document.createElement('div');
       fw.className = 'frac-wrap';
       fracKeys.forEach(function (fk) {
@@ -1163,8 +1230,8 @@
     var tTerms = document.createElement('p');
     tTerms.className = 'info-block-title';
     tTerms.textContent = weekRange
-      ? ('Najbliższy dostępny tydzień (' + weekRange.start + ' – ' + weekRange.end + ')')
-      : 'Najbliższy dostępny tydzień';
+      ? (t('terms_title') + ' (' + weekRange.start + ' – ' + weekRange.end + ')')
+      : t('terms_title');
     bTerms.appendChild(tTerms);
 
     var mergedTerms = Object.create(null);
@@ -1189,7 +1256,7 @@
         li.className = 'term-row';
         var spD = document.createElement('span');
         spD.className = 'term-date';
-        spD.textContent = item.label;
+        spD.textContent = localizeDateLabel(item.label);
         var spF = document.createElement('span');
         spF.className = 'term-frac';
         spF.textContent = Object.keys(item.fracSet).sort().join(' + ');
@@ -1204,12 +1271,12 @@
       var pNo = document.createElement('p');
       pNo.className = 'info-freq';
       pNo.style.marginBottom = '10px';
-      pNo.textContent = 'Obecnie brak nadchodzących terminów w bazie dla tego rejonu.';
+      pNo.textContent = t('api_no_terms');
       bTerms.appendChild(pNo);
       var bAskNo = document.createElement('button');
       bAskNo.type = 'button';
       bAskNo.className = 'cta-report';
-      bAskNo.textContent = 'Zapytaj o najbliższe terminy';
+      bAskNo.textContent = t('btn_ask_dates');
       bAskNo.addEventListener('click', function () { openInquiryModal(regionObj.n); });
       bTerms.appendChild(bAskNo);
     }
@@ -1254,25 +1321,21 @@
   function openInquiryModal(regionName) {
     closeInfoModal();
     openReportModal(regionName);
-    document.getElementById('modal-title').textContent = 'Zapytaj o najbliższe terminy';
+    document.getElementById('modal-title').textContent = t('inq_title');
     document.querySelector('#report-modal .modal-desc').innerHTML =
-      'Rejon <strong>' + regionName.replace(/[&<>"']/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      }) + '</strong> nie ma teraz widocznych terminów w bazie. Zostaw kontakt — sprawdzimy i odpiszemy z najbliższymi terminami.';
+      t('inq_desc', { n: regionName.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }) });
     repUrl.closest('.field').hidden = true;
-    repNote.placeholder = 'Np. interesujący tydzień lub gmina...';
-    repSubmit.textContent = 'Wyślij zapytanie';
+    repNote.placeholder = t('ph_note_inq');
+    repSubmit.textContent = t('btn_submit_inq');
   }
 
   function openReportModal(regionName) {
     currentReportRegion = regionName;
-    document.getElementById('modal-title').textContent = 'Zgłoś rejon do sprawdzenia';
+    document.getElementById('modal-title').textContent = t('rep_title');
     document.querySelector('#report-modal .modal-desc').innerHTML =
-      'Rejon <strong>' + regionName.replace(/[&<>"']/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      }) + '</strong> nie jest jeszcze dostępny w serwisie. Jeśli wiesz, że harmonogram tego rejonu jest dostępny w internecie, wyślij nam prośbę o jego sprawdzenie.';
+      t('rep_desc', { n: regionName.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }) });
     repUrl.closest('.field').hidden = false;
-    repNote.placeholder = 'Np. konkretna gmina, dzielnica lub uwaga...';
+    repNote.placeholder = t('ph_note_rep');
     modalRegionName.textContent = regionName;
     repUrl.value = '';
     repContact.value = '';
@@ -1280,7 +1343,7 @@
     reportStatus.textContent = '';
     reportStatus.className = '';
     repSubmit.disabled = false;
-    repSubmit.textContent = 'Wyślij zgłoszenie';
+    repSubmit.textContent = t('btn_submit_rep');
     updateMailto();
     modal.hidden = false;
     setTimeout(function () { (repUrl.closest('.field').hidden ? repContact : repUrl).focus(); }, 50);
@@ -1302,8 +1365,8 @@
     e.preventDefault();
     updateMailto();
     repSubmit.disabled = true;
-    repSubmit.textContent = 'Wysyłanie...';
-    reportStatus.textContent = 'Wysyłanie zgłoszenia...';
+    repSubmit.textContent = t('btn_sending');
+    reportStatus.textContent = t('btn_sending');
     reportStatus.className = '';
 
     fetch(REPORT_ENDPOINT, {
@@ -1320,27 +1383,27 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.ok) {
-          reportStatus.textContent = 'Dziękujemy! Zgłoszenie zostało wysłane do sprawdzenia.';
+          reportStatus.textContent = t('rep_ok');
           reportStatus.className = 'ok';
-          repSubmit.textContent = 'Wysłano ✓';
+          repSubmit.textContent = t('btn_sent');
         } else {
           reportStatus.textContent = (data && data.error) || 'Nie udało się wysłać automatycznie — kliknij „Wyślij przez pocztę”.';
           reportStatus.className = 'err';
           repSubmit.disabled = false;
-          repSubmit.textContent = 'Spróbuj ponownie';
+          repSubmit.textContent = t('btn_retry');
         }
       })
       .catch(function () {
-        reportStatus.textContent = 'Nie udało się wysłać automatycznie — kliknij „Wyślij przez pocztę”.';
+        reportStatus.textContent = t('rep_err');
         reportStatus.className = 'err';
         repSubmit.disabled = false;
-        repSubmit.textContent = 'Spróbuj ponownie';
+        repSubmit.textContent = t('btn_retry');
       });
   });
 
   function showSelected(k) {
     selectedBar.classList.toggle('is-offer', !!k.o);
-    selectedLabel.textContent = k.n + (k.o ? ' — dostępny w serwisie dabu-info.com' : ' — niedostępny jeszcze w serwisie');
+    selectedLabel.textContent = t(k.o ? 'sel_in_offer' : 'sel_not_offer', { n: k.n });
     selectedSub.hidden = true;
     if (k.o) {
       selectedGo.hidden = false;
@@ -1390,7 +1453,7 @@
     path.setAttribute('class', 'region ' + (k.o ? 'offer' : 'other'));
 
     function onEnter() {
-      tooltip.textContent = k.n + (k.o ? ' ✓ Dostępny — zobacz terminy' : ' — zgłoś do sprawdzenia');
+      tooltip.textContent = t(k.o ? 'tip_offer' : 'tip_other', { n: k.n });
       tooltip.hidden = false;
       showSelected(k);
     }
@@ -1522,7 +1585,7 @@
 
     var layers = regions.map(function (k, idx) {
       var tip = document.createElement('span');
-      tip.textContent = k.n + (k.o ? ' ✓ Dostępny' : ' — zgłoś do sprawdzenia');
+      tip.textContent = k.o ? t('tip_offer_s', { n: k.n }) : t('tip_other', { n: k.n });
       var poly = L.polygon(k.r, styleFor(k.o, false))
         .bindTooltip(tip, { sticky: true })
         .on('mouseover', function () { poly.setStyle(styleFor(k.o, true)); showSelected(k); })
@@ -1554,7 +1617,7 @@
     sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     sc.onload = initLeaflet;
     sc.onerror = function () {
-      osmStatus.textContent = 'Nie udało się załadować podkładu OSM DE — wyświetlono mapę wektorową.';
+      osmStatus.textContent = t('osm_err');
       osmStatus.hidden = false;
     };
     document.body.appendChild(sc);
@@ -1570,7 +1633,7 @@
   var fsBtn = document.getElementById('btn-fullscreen');
   function syncFsState() {
     var isFs = (document.fullscreenElement === mapWrap) || mapWrap.classList.contains('is-fullscreen');
-    fsBtn.textContent = isFs ? '✕ Zamknij pełny ekran' : '⛶ Pełny ekran';
+    fsBtn.textContent = t(isFs ? 'btn_fs_exit' : 'btn_fs');
     if (leafletMap) setTimeout(function () { leafletMap.invalidateSize(); }, 80);
   }
   fsBtn.addEventListener('click', function () {
@@ -1633,7 +1696,7 @@
 
       var tag = document.createElement('span');
       tag.className = 'item-tag';
-      tag.textContent = k.o ? 'Dostępny — kliknij, aby zobaczyć terminy' : 'Niedostępny — kliknij, aby zgłosić';
+      tag.textContent = t(k.o ? 'card_offer' : 'card_other');
       main.appendChild(tag);
 
       li.setAttribute('role', 'button');
@@ -1656,7 +1719,7 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-locate';
-      btn.textContent = 'Pokaż';
+      btn.textContent = t('btn_show');
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         showSelected(k);
@@ -1678,7 +1741,7 @@
       li.appendChild(main); li.appendChild(btns); frag.appendChild(li);
     });
     listEl.textContent = ''; listEl.appendChild(frag);
-    countEl.textContent = 'Wyświetlono ' + filtered.length + ' z ' + regions.length + ' rejonów.';
+    countEl.textContent = t('count_info', { a: filtered.length, b: regions.length });
   }
 
   filterBtns.forEach(function (btn) {
@@ -1878,14 +1941,14 @@
       banner.className = 'home-region-banner ' + (homeRegion.o ? 'in-offer' : 'not-offer');
       var bText = document.createElement('span');
       if (homeRegion.o) {
-        bText.textContent = '✓ Twój rejon to ' + homeRegion.n + ' — jest dostępny w serwisie!';
+        bText.textContent = t('home_in_offer', { n: homeRegion.n });
       } else {
-        bText.textContent = 'Twój rejon to ' + homeRegion.n + ' — nie jest jeszcze dostępny w serwisie.';
+        bText.textContent = t('home_not_offer', { n: homeRegion.n });
       }
       var bBtn = document.createElement('button');
       bBtn.type = 'button';
       bBtn.className = homeRegion.o ? 'cta-go' : 'cta-report';
-      bBtn.textContent = homeRegion.o ? 'Zobacz terminy' : 'Zgłoś swój rejon';
+      bBtn.textContent = t(homeRegion.o ? 'btn_see_terms' : 'btn_report_home');
       bBtn.addEventListener('click', function () {
         if (homeRegion.o) openInfoModal(homeRegion);
         else openReportModal(homeRegion.n);
@@ -1898,8 +1961,8 @@
     var title = document.createElement('p');
     title.className = 'near-title';
     title.textContent = inRadius.length
-      ? ('Najbliższe dostępne rejony w promieniu ' + radiusKm + ' km (' + inRadius.length + ')')
-      : ('Brak dostępnych rejonów w promieniu ' + radiusKm + ' km — najbliższe w okolicy:');
+      ? t('near_in_rad', { r: radiusKm, c: inRadius.length })
+      : t('near_out_rad', { r: radiusKm });
     locatorResults.appendChild(title);
 
     var ul = document.createElement('ul');
@@ -1917,17 +1980,17 @@
       dt.className = 'near-date';
       if (apiState === 'ready' && apiRawMatrix) {
         var res = collectRegionMatches(k);
-        dt.textContent = res.weekRange ? ('Najbliższy tydzień: od ' + res.weekRange.start) : 'Kliknij, aby zapytać o terminy';
+        dt.textContent = res.weekRange ? t('near_week', { d: res.weekRange.start }) : t('near_ask');
       } else if (apiState === 'loading') {
-        dt.textContent = 'Sprawdzanie terminów...';
+        dt.textContent = t('near_checking');
       } else {
-        dt.textContent = 'Kliknij, aby sprawdzić terminy';
+        dt.textContent = t('near_check');
       }
       meta.appendChild(nm);
       meta.appendChild(dt);
       var distSpan = document.createElement('span');
       distSpan.className = 'near-dist';
-      distSpan.textContent = entry.isHome ? 'Twój rejon' : (entry.dist + ' km');
+      distSpan.textContent = entry.isHome ? t('your_region') : (entry.dist + ' km');
       li.appendChild(meta);
       li.appendChild(distSpan);
       li.addEventListener('click', function () {
@@ -1948,7 +2011,7 @@
 
   function applyUserLocation(lat, lon, label) {
     userPin = { lat: lat, lon: lon, label: label };
-    setLocatorStatus('Lokalizacja: ' + label, false);
+    setLocatorStatus(t('loc_at') + label, false);
     renderLocatorResults();
   }
 
@@ -1956,17 +2019,17 @@
     e.preventDefault();
     var q = locatorInput.value.trim();
     if (!q) {
-      setLocatorStatus('Wpisz kod pocztowy lub nazwę miejscowości (DE / PL / UE).', true);
+      setLocatorStatus(t('loc_empty'), true);
       return;
     }
     locatorSearchBtn.disabled = true;
-    setLocatorStatus('Szukanie lokalizacji...', false);
+    setLocatorStatus(t('loc_searching'), false);
     fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
       .then(function (r) { return r.json(); })
       .then(function (arr) {
         locatorSearchBtn.disabled = false;
         if (!Array.isArray(arr) || !arr.length) {
-          setLocatorStatus('Nie znaleziono lokalizacji „' + q + '”. Spróbuj wpisać sam kod pocztowy lub miasto.', true);
+          setLocatorStatus(t('loc_not_found', { q: q }), true);
           return;
         }
         var first = arr[0];
@@ -1975,25 +2038,25 @@
       })
       .catch(function () {
         locatorSearchBtn.disabled = false;
-        setLocatorStatus('Błąd wyszukiwania lokalizacji. Spróbuj ponownie lub użyj „Moja lokalizacja”.', true);
+        setLocatorStatus(t('loc_err'), true);
       });
   });
 
   locatorGpsBtn.addEventListener('click', function () {
     if (!navigator.geolocation) {
-      setLocatorStatus('Twoja przeglądarka nie obsługuje lokalizacji GPS. Wpisz kod pocztowy lub miasto.', true);
+      setLocatorStatus(t('loc_no_gps'), true);
       return;
     }
     locatorGpsBtn.disabled = true;
-    setLocatorStatus('Pobieranie lokalizacji GPS...', false);
+    setLocatorStatus(t('loc_gps_wait'), false);
     navigator.geolocation.getCurrentPosition(
       function (pos) {
         locatorGpsBtn.disabled = false;
-        applyUserLocation(pos.coords.latitude, pos.coords.longitude, 'Twoja lokalizacja GPS');
+        applyUserLocation(pos.coords.latitude, pos.coords.longitude, t('loc_gps_label'));
       },
       function () {
         locatorGpsBtn.disabled = false;
-        setLocatorStatus('Nie udało się pobrać lokalizacji GPS. Sprawdź uprawnienia lub wpisz kod pocztowy.', true);
+        setLocatorStatus(t('loc_gps_err'), true);
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
@@ -2016,6 +2079,92 @@
       leafletMap.fitBounds(leafletGroup.getBounds(), { padding: [12, 12], maxZoom: 9 });
     }
   });
+
+  // --- OBSŁUGA 10 JĘZYKÓW ---
+  var langSelectEl = document.getElementById('lang-select');
+  function applyLanguage(lang) {
+    if (SUPPORTED_LANGS.indexOf(lang) === -1) lang = 'pl';
+    currentLang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    if (langSelectEl) langSelectEl.value = lang;
+
+    var h1 = document.querySelector('header h1');
+    if (h1) h1.innerHTML = t('h1_prefix') + '<span style="color:#1e8449">dabu-info.com</span>';
+    var sub = document.querySelector('header .sub');
+    if (sub) sub.textContent = t('sub');
+    var homeBtn = document.getElementById('hdr-home-btn');
+    if (homeBtn) homeBtn.textContent = t('home');
+
+    var locLbl = document.querySelector('.locator-label');
+    if (locLbl) locLbl.textContent = t('loc_label');
+    locatorInput.placeholder = t('loc_ph');
+    locatorSearchBtn.textContent = t('loc_search');
+    locatorGpsBtn.textContent = t('loc_gps');
+    locatorClearBtn.textContent = t('loc_clear');
+
+    var offerCnt = regions.filter(function (x) { return x.o; }).length;
+    var otherCnt = regions.length - offerCnt;
+    var legOffer = document.querySelector('.legende .leg-item strong');
+    if (legOffer) legOffer.textContent = t('leg_offer', { c: offerCnt });
+    var legItems = document.querySelectorAll('.legende .leg-item');
+    if (legItems.length > 1) {
+      var sw = legItems[1].querySelector('i');
+      legItems[1].textContent = '';
+      if (sw) legItems[1].appendChild(sw);
+      legItems[1].appendChild(document.createTextNode(t('leg_other', { c: otherCnt })));
+    }
+
+    var opLbl = opacitySlider.parentElement;
+    if (opLbl && opLbl.firstChild) opLbl.firstChild.textContent = t('opacity') + ' ';
+    resetBtn.textContent = t('btn_reset');
+    syncFsState();
+
+    var listH2 = document.querySelector('.panel-head h2');
+    if (listH2) listH2.textContent = t('list_title');
+    searchEl.placeholder = t('list_ph');
+    filterBtns.forEach(function (b) {
+      var f = b.getAttribute('data-f');
+      if (f === 'offer') b.textContent = t('f_offer', { c: offerCnt });
+      else if (f === 'all') b.textContent = t('f_all', { c: regions.length });
+      else if (f === 'other') b.textContent = t('f_other', { c: otherCnt });
+    });
+
+    var fContact = document.querySelector('footer a[href*="kontakt"]');
+    if (fContact) fContact.textContent = t('contact');
+
+    var badge = document.querySelector('#info-modal .info-badge');
+    if (badge) badge.textContent = t('info_badge');
+    var orderSpan = document.querySelector('#info-modal .order-box span');
+    if (orderSpan) orderSpan.innerHTML = t('order_notice');
+    var orderBtn = document.querySelector('#info-modal .order-box a');
+    if (orderBtn) orderBtn.textContent = t('order_btn');
+
+    var lblUrl = document.querySelector('label[for="rep-url"]');
+    if (lblUrl) lblUrl.textContent = t('lbl_url');
+    repUrl.placeholder = t('ph_url');
+    var lblContact = document.querySelector('label[for="rep-contact"]');
+    if (lblContact) lblContact.textContent = t('lbl_contact');
+    repContact.placeholder = t('ph_contact');
+    var lblNote = document.querySelector('label[for="rep-note"]');
+    if (lblNote) lblNote.textContent = t('lbl_note');
+    repMailto.textContent = t('btn_mailto');
+
+    selectedLabel.textContent = t('sel_default');
+    selectedGo.textContent = t('btn_see_terms');
+    selectedReport.textContent = t('btn_report');
+
+    renderList();
+    if (userPin) renderLocatorResults();
+    if (!infoModal.hidden && pendingInfoRegion) renderInfoModal(pendingInfoRegion);
+  }
+  if (langSelectEl) {
+    langSelectEl.addEventListener('change', function () {
+      applyLanguage(langSelectEl.value);
+    });
+  }
+  applyLanguage(currentLang);
 })();
 </script>
 </body>
