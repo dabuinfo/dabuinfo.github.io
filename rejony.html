@@ -496,6 +496,132 @@
     color: #141c27;
   }
 
+  /* --- PASEK „GDZIE MIESZKASZ?” / NAJBLIŻEJ MNIE --- */
+  .locator-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .locator-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .locator-label {
+    font-weight: 700;
+    font-size: 0.9em;
+    color: #141c27;
+    margin-right: 4px;
+  }
+  .locator-input {
+    flex: 1 1 210px;
+    min-width: 170px;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9em;
+    color: var(--text);
+    background: #fff;
+  }
+  .locator-input:focus {
+    outline: 2px solid rgba(46, 204, 113, 0.28);
+    border-color: var(--dabu-dark);
+  }
+  .locator-select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.88em;
+    color: var(--text);
+    background: #fff;
+    cursor: pointer;
+  }
+  .locator-status {
+    margin: 8px 0 0;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  .locator-status.err { color: #b91c1c; }
+  .locator-results {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .home-region-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 0.88em;
+    margin-bottom: 10px;
+  }
+  .home-region-banner.in-offer {
+    background: #eefbf3;
+    border: 1px solid #a9e6c0;
+    color: #141c27;
+  }
+  .home-region-banner.not-offer {
+    background: #f4f7fa;
+    border: 1px solid #cbd5e1;
+    color: #141c27;
+  }
+  .near-title {
+    margin: 0 0 8px;
+    font-size: 0.82em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+  .near-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 6px 8px;
+  }
+  .near-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #eefbf3;
+    border: 1px solid #a9e6c0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  .near-item:hover { background: #dcf6e6; border-color: var(--dabu-dark); }
+  .near-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .near-name {
+    font-size: 0.87em;
+    font-weight: 700;
+    color: var(--dabu-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .near-date { font-size: 0.76em; color: var(--muted); }
+  .near-dist {
+    flex-shrink: 0;
+    font-size: 0.8em;
+    font-weight: 700;
+    color: #fff;
+    background: var(--dabu-dark);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
   [hidden] { display: none !important; }
   footer { margin-top: 16px; font-size: 0.82em; color: var(--muted); text-align: center; }
   footer a { color: var(--dabu-dark); }
@@ -510,6 +636,24 @@
     </div>
     <a class="home-btn" href="https://dabu-info.com/">← Strona główna</a>
   </header>
+
+  <section class="locator-panel" aria-label="Znajdź najbliższe wystawki">
+    <form id="locator-form" class="locator-row">
+      <span class="locator-label">📍 Gdzie mieszkasz?</span>
+      <input type="text" id="locator-input" class="locator-input" placeholder="Wpisz kod pocztowy (PLZ) lub miasto w Niemczech..." aria-label="Kod pocztowy lub miasto">
+      <select id="locator-radius" class="locator-select" aria-label="Promień wyszukiwania">
+        <option value="30">30 km</option>
+        <option value="50" selected>50 km</option>
+        <option value="100">100 km</option>
+        <option value="150">150 km</option>
+      </select>
+      <button type="submit" id="locator-search-btn" class="btn btn-primary">Szukaj</button>
+      <button type="button" id="locator-gps-btn" class="btn">Moja lokalizacja</button>
+      <button type="button" id="locator-clear-btn" class="btn" hidden>Wyczyść</button>
+    </form>
+    <p id="locator-status" class="locator-status" hidden></p>
+    <div id="locator-results" class="locator-results" hidden></div>
+  </section>
 
   <section class="map-wrap" aria-label="Mapa dostępnych rejonów">
     <div class="map-stage" id="map-stage">
@@ -684,12 +828,14 @@
         if (!infoModal.hidden && pendingInfoRegion) {
           renderInfoModal(pendingInfoRegion);
         }
+        if (userPin) renderLocatorResults();
       })
       .catch(function () {
         apiState = 'error';
         if (!infoModal.hidden && pendingInfoRegion) {
           renderInfoModal(pendingInfoRegion);
         }
+        if (userPin) renderLocatorResults();
       });
   }
   loadAvailabilityApi();
@@ -1408,6 +1554,280 @@
   });
   searchEl.addEventListener('input', renderList);
   renderList();
+
+  // --- „GDZIE MIESZKASZ?” / NAJBLIŻEJ MNIE (PLZ / MIASTO / GPS + PROMIEŃ) ---
+  var locatorForm = document.getElementById('locator-form');
+  var locatorInput = document.getElementById('locator-input');
+  var locatorRadius = document.getElementById('locator-radius');
+  var locatorSearchBtn = document.getElementById('locator-search-btn');
+  var locatorGpsBtn = document.getElementById('locator-gps-btn');
+  var locatorClearBtn = document.getElementById('locator-clear-btn');
+  var locatorStatus = document.getElementById('locator-status');
+  var locatorResults = document.getElementById('locator-results');
+
+  var userPin = null; // { lat, lon, label }
+  var userMarker = null;
+  var userCircle = null;
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    var R = 6371;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLon = (lon2 - lon1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function pointInRing(lat, lon, ring) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][1], yi = ring[i][0];
+      var xj = ring[j][1], yj = ring[j][0];
+      var intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pointInRegion(lat, lon, regionObj) {
+    var hits = 0;
+    for (var i = 0; i < regionObj.r.length; i++) {
+      if (pointInRing(lat, lon, regionObj.r[i])) hits++;
+    }
+    return (hits % 2) === 1;
+  }
+
+  function computeCentroid(regionObj) {
+    var sumLat = 0, sumLon = 0, cnt = 0;
+    var ring = regionObj.r[0] || [];
+    for (var i = 0; i < ring.length; i++) {
+      sumLat += ring[i][0];
+      sumLon += ring[i][1];
+      cnt++;
+    }
+    return cnt ? { lat: sumLat / cnt, lon: sumLon / cnt } : { lat: 51.16, lon: 10.45 };
+  }
+
+  var regionCentroids = regions.map(computeCentroid);
+
+  function setLocatorStatus(msg, isErr) {
+    if (!msg) { locatorStatus.hidden = true; return; }
+    locatorStatus.textContent = msg;
+    locatorStatus.className = 'locator-status' + (isErr ? ' err' : '');
+    locatorStatus.hidden = false;
+  }
+
+  function clearUserOverlay() {
+    if (leafletMap) {
+      if (userMarker) { leafletMap.removeLayer(userMarker); userMarker = null; }
+      if (userCircle) { leafletMap.removeLayer(userCircle); userCircle = null; }
+    }
+  }
+
+  function drawUserOverlay() {
+    if (!userPin || !leafletMap) return;
+    clearUserOverlay();
+    var radiusKm = Number(locatorRadius.value) || 50;
+    userCircle = L.circle([userPin.lat, userPin.lon], {
+      radius: radiusKm * 1000,
+      color: '#1e8449',
+      weight: 1.5,
+      dashArray: '6 5',
+      fillColor: '#2ecc71',
+      fillOpacity: 0.08,
+      interactive: false
+    }).addTo(leafletMap);
+    userMarker = L.circleMarker([userPin.lat, userPin.lon], {
+      radius: 7,
+      color: '#ffffff',
+      weight: 2.5,
+      fillColor: '#1e8449',
+      fillOpacity: 1
+    }).bindTooltip('Twoja lokalizacja: ' + userPin.label, { direction: 'top' }).addTo(leafletMap);
+    leafletMap.fitBounds(userCircle.getBounds(), { padding: [20, 20], maxZoom: 11 });
+  }
+
+  function renderLocatorResults() {
+    if (!userPin) {
+      locatorResults.hidden = true;
+      locatorClearBtn.hidden = true;
+      return;
+    }
+    locatorClearBtn.hidden = false;
+    var radiusKm = Number(locatorRadius.value) || 50;
+
+    // 1. Wykrycie powiatu klienta (point-in-polygon)
+    var homeRegion = null;
+    for (var i = 0; i < regions.length; i++) {
+      if (pointInRegion(userPin.lat, userPin.lon, regions[i])) {
+        homeRegion = regions[i];
+        break;
+      }
+    }
+
+    // 2. Dystans do wszystkich dostępnych rejonów
+    var offerList = [];
+    for (var j = 0; j < regions.length; j++) {
+      if (!regions[j].o) continue;
+      var isHome = homeRegion && homeRegion.n === regions[j].n;
+      var c = regionCentroids[j];
+      var dist = isHome ? 0 : Math.round(haversineKm(userPin.lat, userPin.lon, c.lat, c.lon));
+      offerList.push({ region: regions[j], idx: j, dist: dist, isHome: isHome });
+    }
+    offerList.sort(function (a, b) { return a.dist - b.dist; });
+
+    var inRadius = offerList.filter(function (x) { return x.dist <= radiusKm; });
+    var shown = (inRadius.length ? inRadius : offerList).slice(0, 10);
+
+    locatorResults.textContent = '';
+
+    // Baner powiatu klienta
+    if (homeRegion) {
+      var banner = document.createElement('div');
+      banner.className = 'home-region-banner ' + (homeRegion.o ? 'in-offer' : 'not-offer');
+      var bText = document.createElement('span');
+      if (homeRegion.o) {
+        bText.textContent = '✓ Twój rejon to ' + homeRegion.n + ' — jest dostępny w serwisie!';
+      } else {
+        bText.textContent = 'Twój rejon to ' + homeRegion.n + ' — nie jest jeszcze dostępny w serwisie.';
+      }
+      var bBtn = document.createElement('button');
+      bBtn.type = 'button';
+      bBtn.className = homeRegion.o ? 'cta-go' : 'cta-report';
+      bBtn.textContent = homeRegion.o ? 'Zobacz terminy' : 'Zgłoś swój rejon';
+      bBtn.addEventListener('click', function () {
+        if (homeRegion.o) openInfoModal(homeRegion);
+        else openReportModal(homeRegion.n);
+      });
+      banner.appendChild(bText);
+      banner.appendChild(bBtn);
+      locatorResults.appendChild(banner);
+    }
+
+    var title = document.createElement('p');
+    title.className = 'near-title';
+    title.textContent = inRadius.length
+      ? ('Najbliższe dostępne rejony w promieniu ' + radiusKm + ' km (' + inRadius.length + ')')
+      : ('Brak dostępnych rejonów w promieniu ' + radiusKm + ' km — najbliższe w okolicy:');
+    locatorResults.appendChild(title);
+
+    var ul = document.createElement('ul');
+    ul.className = 'near-grid';
+    shown.forEach(function (entry) {
+      var k = entry.region;
+      var li = document.createElement('li');
+      li.className = 'near-item';
+      var meta = document.createElement('div');
+      meta.className = 'near-meta';
+      var nm = document.createElement('span');
+      nm.className = 'near-name';
+      nm.textContent = k.n;
+      var dt = document.createElement('span');
+      dt.className = 'near-date';
+      if (apiState === 'ready' && apiRawMatrix) {
+        var res = collectRegionMatches(k);
+        dt.textContent = res.weekRange ? ('Najbliższy tydzień: od ' + res.weekRange.start) : 'Kliknij, aby zapytać o terminy';
+      } else if (apiState === 'loading') {
+        dt.textContent = 'Sprawdzanie terminów...';
+      } else {
+        dt.textContent = 'Kliknij, aby sprawdzić terminy';
+      }
+      meta.appendChild(nm);
+      meta.appendChild(dt);
+      var distSpan = document.createElement('span');
+      distSpan.className = 'near-dist';
+      distSpan.textContent = entry.isHome ? 'Twój rejon' : (entry.dist + ' km');
+      li.appendChild(meta);
+      li.appendChild(distSpan);
+      li.addEventListener('click', function () {
+        showSelected(k);
+        if (mode === 'online' && leafletMap && polygonsByIdx[entry.idx]) {
+          var poly = polygonsByIdx[entry.idx];
+          leafletMap.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 11 });
+          poly.setStyle(styleFor(k.o, true));
+          setTimeout(function () { poly.setStyle(styleFor(k.o, false)); }, 1800);
+        }
+        openInfoModal(k);
+      });
+      ul.appendChild(li);
+    });
+    locatorResults.appendChild(ul);
+    locatorResults.hidden = false;
+  }
+
+  function applyUserLocation(lat, lon, label) {
+    userPin = { lat: lat, lon: lon, label: label };
+    setLocatorStatus('Lokalizacja: ' + label, false);
+    drawUserOverlay();
+    renderLocatorResults();
+  }
+
+  locatorForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = locatorInput.value.trim();
+    if (!q) {
+      setLocatorStatus('Wpisz kod pocztowy (PLZ) lub nazwę miejscowości w Niemczech.', true);
+      return;
+    }
+    locatorSearchBtn.disabled = true;
+    setLocatorStatus('Szukanie lokalizacji...', false);
+    fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=de&limit=1&q=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (arr) {
+        locatorSearchBtn.disabled = false;
+        if (!Array.isArray(arr) || !arr.length) {
+          setLocatorStatus('Nie znaleziono lokalizacji „' + q + '” w Niemczech. Spróbuj wpisać sam kod pocztowy (PLZ) lub miasto.', true);
+          return;
+        }
+        var first = arr[0];
+        var shortLabel = (first.display_name || q).split(',').slice(0, 2).join(',').trim();
+        applyUserLocation(Number(first.lat), Number(first.lon), shortLabel);
+      })
+      .catch(function () {
+        locatorSearchBtn.disabled = false;
+        setLocatorStatus('Błąd wyszukiwania lokalizacji. Spróbuj ponownie lub użyj „Moja lokalizacja”.', true);
+      });
+  });
+
+  locatorGpsBtn.addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      setLocatorStatus('Twoja przeglądarka nie obsługuje lokalizacji GPS. Wpisz kod pocztowy lub miasto.', true);
+      return;
+    }
+    locatorGpsBtn.disabled = true;
+    setLocatorStatus('Pobieranie lokalizacji GPS...', false);
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        locatorGpsBtn.disabled = false;
+        applyUserLocation(pos.coords.latitude, pos.coords.longitude, 'Twoja lokalizacja GPS');
+      },
+      function () {
+        locatorGpsBtn.disabled = false;
+        setLocatorStatus('Nie udało się pobrać lokalizacji GPS. Sprawdź uprawnienia lub wpisz kod pocztowy.', true);
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  });
+
+  locatorRadius.addEventListener('change', function () {
+    if (userPin) {
+      drawUserOverlay();
+      renderLocatorResults();
+    }
+  });
+
+  locatorClearBtn.addEventListener('click', function () {
+    userPin = null;
+    locatorInput.value = '';
+    clearUserOverlay();
+    setLocatorStatus('', false);
+    locatorResults.hidden = true;
+    locatorClearBtn.hidden = true;
+    if (mode === 'online' && leafletMap && leafletGroup) {
+      leafletMap.fitBounds(leafletGroup.getBounds(), { padding: [12, 12], maxZoom: 9 });
+    }
+  });
 })();
 </script>
 </body>
