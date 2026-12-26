@@ -471,7 +471,6 @@
         </label>
         <button type="button" id="btn-reset" class="btn">Pokaż całą mapę</button>
         <button type="button" id="btn-fullscreen" class="btn" title="Powiększ mapę na cały ekran">⛶ Pełny ekran</button>
-        <button type="button" id="btn-osm" class="btn btn-primary">Wczytaj podkład OSM DE (numery domów)</button>
       </div>
     </div>
   </section>
@@ -535,7 +534,6 @@
   var svg = document.getElementById('offline-svg');
   var osmDiv = document.getElementById('orte-karte');
   var offlineControls = document.getElementById('offline-controls');
-  var osmBtn = document.getElementById('btn-osm');
   var osmStatus = document.getElementById('osm-status');
   var tooltip = document.getElementById('tooltip');
   var stage = document.getElementById('map-stage');
@@ -843,7 +841,6 @@
     svg.setAttribute('hidden', '');
     offlineControls.hidden = true;
     osmDiv.hidden = false;
-    osmBtn.hidden = true;
     osmStatus.hidden = true;
 
     leafletMap = L.map('orte-karte', { preferCanvas: true, zoomSnap: 0.5, maxZoom: 19 });
@@ -881,20 +878,22 @@
     leafletMap.on('zoomend', updatePolyStyles);
   }
 
-  osmBtn.addEventListener('click', function () {
-    osmStatus.hidden = true;
-    osmBtn.disabled = true;
-    osmBtn.textContent = 'Łączenie...';
+  function loadLeafletAuto() {
     if (window.L) { initLeaflet(); return; }
-    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
-    var sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    var sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     sc.onload = initLeaflet;
     sc.onerror = function () {
-      osmBtn.disabled = false; osmBtn.textContent = 'Wczytaj podkład OSM DE (numery domów)';
-      osmStatus.textContent = 'Nie udało się załadować Leaflet.'; osmStatus.hidden = false;
+      osmStatus.textContent = 'Nie udało się załadować podkładu OSM DE — wyświetlono mapę wektorową.';
+      osmStatus.hidden = false;
     };
     document.body.appendChild(sc);
-  });
+  }
+  loadLeafletAuto();
 
   resetBtn.addEventListener('click', function () {
     if (mode === 'online' && leafletMap && leafletGroup) leafletMap.fitBounds(leafletGroup.getBounds(), { padding: [12, 12], maxZoom: 9 });
