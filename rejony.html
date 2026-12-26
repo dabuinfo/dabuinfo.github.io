@@ -293,10 +293,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 10px;
+    padding: 9px 11px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg);
+    cursor: pointer;
+    touch-action: manipulation;
   }
   .grid li.is-offer { background: #eefbf3; border-color: #a9e6c0; }
   .grid li:hover { border-color: #2c3b4f; background: #edf2f7; }
@@ -1624,27 +1626,39 @@
       li.className = k.o ? 'is-offer' : 'is-other';
       var main = document.createElement('div'); main.className = 'item-main';
 
-      var nameBtn = document.createElement('button');
-      nameBtn.type = 'button';
-      nameBtn.className = 'item-name';
-      nameBtn.textContent = k.n;
-      nameBtn.addEventListener('click', function () {
-        if (k.o) openInfoModal(k);
-        else openReportModal(k.n);
-      });
-      main.appendChild(nameBtn);
+      var nameEl = document.createElement('span');
+      nameEl.className = 'item-name';
+      nameEl.textContent = k.n;
+      main.appendChild(nameEl);
 
       var tag = document.createElement('span');
       tag.className = 'item-tag';
       tag.textContent = k.o ? 'Dostępny — kliknij, aby zobaczyć terminy' : 'Niedostępny — kliknij, aby zgłosić';
       main.appendChild(tag);
 
+      li.setAttribute('role', 'button');
+      li.setAttribute('tabindex', '0');
+      li.addEventListener('click', function () {
+        showSelected(k);
+        if (k.o) openInfoModal(k);
+        else openReportModal(k.n);
+      });
+      li.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showSelected(k);
+          if (k.o) openInfoModal(k);
+          else openReportModal(k.n);
+        }
+      });
+
       var btns = document.createElement('div'); btns.className = 'item-btns';
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-locate';
       btn.textContent = 'Pokaż';
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
         showSelected(k);
         if (mode === 'online' && leafletMap && polygonsByIdx[idx]) {
           var poly = polygonsByIdx[idx];
@@ -1656,8 +1670,11 @@
       });
       btns.appendChild(btn);
 
-      li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, true)); else setActive(idx); });
-      li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false)); else setActive(-1); });
+      var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canHover) {
+        li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, true)); else setActive(idx); });
+        li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false)); else setActive(-1); });
+      }
       li.appendChild(main); li.appendChild(btns); frag.appendChild(li);
     });
     listEl.textContent = ''; listEl.appendChild(frag);
