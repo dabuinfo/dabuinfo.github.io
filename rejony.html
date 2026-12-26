@@ -698,13 +698,21 @@
     return (s || '')
       .toLowerCase()
       .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .replace(/\bi\.d\.\s*opf\.?\b/g, 'in der oberpfalz')
+      .replace(/\ba\.d\.\b/g, 'an der')
+      .replace(/\b(an|in) der oberpfalz\b/g, 'oberpfalz')
       .replace(/\b(landkreis|kreis|kreisfreie stadt|stadtkreis|stadt|region|regionalverband)\b/g, ' ')
       .replace(/[^a-z0-9]+/g, ' ')
       .trim();
   }
 
+  var REGION_ALIASES = {
+    'weiden i.d. opf.': ['Weiden in der Oberpfalz', 'Weiden an der Oberpfalz']
+  };
+
   function collectRegionMatches(regionObj) {
-    var candidates = [regionObj.n].concat(regionObj.s || []);
+    var extra = REGION_ALIASES[(regionObj.n || '').toLowerCase()] || [];
+    var candidates = [regionObj.n].concat(regionObj.s || []).concat(extra);
     var candKeys = candidates.map(cleanKey).filter(Boolean);
     var candNorms = candidates.map(norm).filter(Boolean);
 
