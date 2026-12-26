@@ -640,12 +640,15 @@
   <section class="locator-panel" aria-label="Znajdź najbliższe wystawki">
     <form id="locator-form" class="locator-row">
       <span class="locator-label">📍 Gdzie mieszkasz?</span>
-      <input type="text" id="locator-input" class="locator-input" placeholder="Wpisz kod pocztowy (PLZ) lub miasto w Niemczech..." aria-label="Kod pocztowy lub miasto">
+      <input type="text" id="locator-input" class="locator-input" placeholder="Wpisz kod pocztowy lub miasto (DE / PL / UE)..." aria-label="Kod pocztowy lub miasto">
       <select id="locator-radius" class="locator-select" aria-label="Promień wyszukiwania">
         <option value="30">30 km</option>
         <option value="50" selected>50 km</option>
         <option value="100">100 km</option>
         <option value="150">150 km</option>
+        <option value="250">250 km</option>
+        <option value="400">400 km</option>
+        <option value="600">600 km</option>
       </select>
       <button type="submit" id="locator-search-btn" class="btn btn-primary">Szukaj</button>
       <button type="button" id="locator-gps-btn" class="btn">Moja lokalizacja</button>
@@ -1568,6 +1571,23 @@
   var userPin = null; // { lat, lon, label }
   var userMarker = null;
   var userCircle = null;
+  var userLinesGroup = null;
+
+  function nearestPointOnRegion(lat, lon, regionObj) {
+    var bestDist = Infinity;
+    var bestPt = null;
+    for (var i = 0; i < regionObj.r.length; i++) {
+      var ring = regionObj.r[i];
+      for (var k = 0; k < ring.length; k++) {
+        var d = haversineKm(lat, lon, ring[k][0], ring[k][1]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestPt = { lat: ring[k][0], lon: ring[k][1] };
+        }
+      }
+    }
+    return { dist: bestDist, pt: bestPt || { lat: 51.16, lon: 10.45 } };
+  }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
     var R = 6371;
@@ -1622,10 +1642,11 @@
     if (leafletMap) {
       if (userMarker) { leafletMap.removeLayer(userMarker); userMarker = null; }
       if (userCircle) { leafletMap.removeLayer(userCircle); userCircle = null; }
+      if (userLinesGroup) { leafletMap.removeLayer(userLinesGroup); userLinesGroup = null; }
     }
   }
 
-  function drawUserOverlay() {
+  function drawUserOverlay(nearestEntries, hasInRadius) {
     if (!userPin || !leafletMap) return;
     clearUserOverlay();
     var radiusKm = Number(locatorRadius.value) || 50;
@@ -1635,7 +1656,7 @@
       weight: 1.5,
       dashArray: '6 5',
       fillColor: '#2ecc71',
-      fillOpacity: 0.08,
+      fillOpacity: 0.06,
       interactive: false
     }).addTo(leafletMap);
     userMarker = L.circleMarker([userPin.lat, userPin.lon], {
@@ -1645,7 +1666,39 @@
       fillColor: '#1e8449',
       fillOpacity: 1
     }).bindTooltip('Twoja lokalizacja: ' + userPin.label, { direction: 'top' }).addTo(leafletMap);
-    leafletMap.fitBounds(userCircle.getBounds(), { padding: [20, 20], maxZoom: 11 });
+
+    var fitBounds = userCircle.getBounds();
+
+    // Gdy klient jest dalej (np. Polska / inny kraj UE), pokaż linie i dystans do 3 najbliższych rejonów
+    if (!hasInRadius && nearestEntries && nearestEntries.length) {
+      userLinesGroup = L.layerGroup().addTo(leafletMap);
+      var lineTargets = nearestEntries.slice(0, 3);
+      lineTargets.forEach(function (entry, i) {
+        var pt = entry.targetPt;
+        if (!pt) return;
+        var line = L.polyline([[userPin.lat, userPin.lon], [pt.lat, pt.lon]], {
+          color: i === 0 ? '#1e8449' : '#2c3b4f',
+          weight: i === 0 ? 2.5 : 1.5,
+          dashArray: '7 6',
+          opacity: i === 0 ? 0.92 : 0.6,
+          interactive: false
+        }).addTo(userLinesGroup);
+        var midLat = (userPin.lat + pt.lat) / 2;
+        var midLon = (userPin.lon + pt.lon) / 2;
+        L.marker([midLat, midLon], {
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            html: '<div style="background:' + (i === 0 ? '#1e8449' : '#2c3b4f') + ';color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,0.25);transform:translate(-50%,-50%);">' + entry.dist + ' km</div>',
+            iconSize: [0, 0]
+          })
+        }).addTo(userLinesGroup);
+        fitBounds = fitBounds.extend([pt.lat, pt.lon]);
+      });
+      leafletMap.fitBounds(fitBounds, { padding: [36, 36], maxZoom: 10 });
+    } else {
+      leafletMap.fitBounds(fitBounds, { padding: [20, 20], maxZoom: 11 });
+    }
   }
 
   function renderLocatorResults() {
@@ -1666,19 +1719,22 @@
       }
     }
 
-    // 2. Dystans do wszystkich dostępnych rejonów
+    // 2. Dokładny dystans do najbliższej granicy każdego dostępnego rejonu
     var offerList = [];
     for (var j = 0; j < regions.length; j++) {
       if (!regions[j].o) continue;
       var isHome = homeRegion && homeRegion.n === regions[j].n;
-      var c = regionCentroids[j];
-      var dist = isHome ? 0 : Math.round(haversineKm(userPin.lat, userPin.lon, c.lat, c.lon));
-      offerList.push({ region: regions[j], idx: j, dist: dist, isHome: isHome });
+      var np = isHome ? { dist: 0, pt: { lat: userPin.lat, lon: userPin.lon } } : nearestPointOnRegion(userPin.lat, userPin.lon, regions[j]);
+      var dist = isHome ? 0 : Math.round(np.dist);
+      offerList.push({ region: regions[j], idx: j, dist: dist, isHome: isHome, targetPt: np.pt });
     }
     offerList.sort(function (a, b) { return a.dist - b.dist; });
 
     var inRadius = offerList.filter(function (x) { return x.dist <= radiusKm; });
     var shown = (inRadius.length ? inRadius : offerList).slice(0, 10);
+
+    // Rysuj nakładkę na mapie (z liniami do najbliższych rejonów, gdy brak w promieniu)
+    drawUserOverlay(shown, inRadius.length > 0);
 
     locatorResults.textContent = '';
 
@@ -1759,7 +1815,6 @@
   function applyUserLocation(lat, lon, label) {
     userPin = { lat: lat, lon: lon, label: label };
     setLocatorStatus('Lokalizacja: ' + label, false);
-    drawUserOverlay();
     renderLocatorResults();
   }
 
@@ -1767,17 +1822,17 @@
     e.preventDefault();
     var q = locatorInput.value.trim();
     if (!q) {
-      setLocatorStatus('Wpisz kod pocztowy (PLZ) lub nazwę miejscowości w Niemczech.', true);
+      setLocatorStatus('Wpisz kod pocztowy lub nazwę miejscowości (DE / PL / UE).', true);
       return;
     }
     locatorSearchBtn.disabled = true;
     setLocatorStatus('Szukanie lokalizacji...', false);
-    fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=de&limit=1&q=' + encodeURIComponent(q))
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
       .then(function (r) { return r.json(); })
       .then(function (arr) {
         locatorSearchBtn.disabled = false;
         if (!Array.isArray(arr) || !arr.length) {
-          setLocatorStatus('Nie znaleziono lokalizacji „' + q + '” w Niemczech. Spróbuj wpisać sam kod pocztowy (PLZ) lub miasto.', true);
+          setLocatorStatus('Nie znaleziono lokalizacji „' + q + '”. Spróbuj wpisać sam kod pocztowy lub miasto.', true);
           return;
         }
         var first = arr[0];
@@ -1812,7 +1867,6 @@
 
   locatorRadius.addEventListener('change', function () {
     if (userPin) {
-      drawUserOverlay();
       renderLocatorResults();
     }
   });
