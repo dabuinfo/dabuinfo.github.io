@@ -422,7 +422,7 @@
   #report-status.ok { color: var(--dabu-dark); font-weight: 600; }
   #report-status.err { color: #b91c1c; }
 
-  /* --- MODAL SZCZEGÓŁÓW I TERMINÓW (4 TYGODNIE) --- */
+  /* --- MODAL SZCZEGÓŁÓW I TERMINÓW (OBECNY I NAJBLIŻSZY TYDZIEŃ) --- */
   .info-card { max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; }
   .info-body { overflow-y: auto; padding-right: 2px; }
   .info-badge {
@@ -506,7 +506,7 @@
   <header>
     <div>
       <h1>Dostępne rejony – <span style="color:#1e8449">dabu-info.com</span></h1>
-      <p class="sub">Kliknij dostępny rejon, aby sprawdzić najbliższe terminy (4 tygodnie), rodzaj i częstotliwość — lub zgłoś inny rejon do sprawdzenia.</p>
+      <p class="sub">Kliknij dostępny rejon, aby sprawdzić terminy na obecny i najbliższy tydzień, rodzaj i częstotliwość — lub zgłoś inny rejon do sprawdzenia.</p>
     </div>
     <a class="home-btn" href="https://dabu-info.com/">← Strona główna</a>
   </header>
@@ -527,7 +527,7 @@
         <span id="selected-sub" class="selected-sub" hidden></span>
       </div>
       <div class="selected-actions">
-        <button type="button" id="selected-go" class="cta-go" hidden>Zobacz terminy (4 tyg.)</button>
+        <button type="button" id="selected-go" class="cta-go" hidden>Zobacz terminy</button>
         <button type="button" id="selected-report" class="cta-report" hidden>Zgłoś rejon do sprawdzenia</button>
       </div>
     </div>
@@ -568,7 +568,7 @@
   </footer>
 </main>
 
-<!-- Modal szczegółów dostępnego rejonu (terminy z najbliższych 4 tygodni) -->
+<!-- Modal szczegółów dostępnego rejonu (obecny i najbliższy tydzień) -->
 <div id="info-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
   <div class="modal-card info-card">
     <div class="modal-head">
@@ -657,7 +657,7 @@
   var repMailto = document.getElementById('rep-mailto');
   var reportStatus = document.getElementById('report-status');
 
-  // Modal szczegółów i terminów (4 tygodnie)
+  // Modal szczegółów i terminów (obecny i najbliższy tydzień)
   var infoModal = document.getElementById('info-modal');
   var infoModalClose = document.getElementById('info-modal-close');
   var infoModalTitle = document.getElementById('info-modal-title');
@@ -709,9 +709,15 @@
     var candNorms = candidates.map(norm).filter(Boolean);
 
     var now = new Date();
-    var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    var endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 28);
-    var endIso = endDate.getFullYear() + '-' + String(endDate.getMonth() + 1).padStart(2, '0') + '-' + String(endDate.getDate()).padStart(2, '0');
+    var dayOfWeek = now.getDay(); // 0 = niedziela, 1 = poniedziałek
+    var diffToMonday = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
+    var mondayCurrent = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+    var sundayNext = new Date(mondayCurrent.getFullYear(), mondayCurrent.getMonth(), mondayCurrent.getDate() + 13);
+    function toIso(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    var startIso = toIso(mondayCurrent);
+    var endIso = toIso(sundayNext);
 
     var grouped = Object.create(null);
 
@@ -746,7 +752,7 @@
           var dm = dl.match(/(\d{4}-\d{2}-\d{2})/);
           if (!dm) return;
           var iso = dm[1];
-          if (iso < todayIso || iso > endIso) return;
+          if (iso < startIso || iso > endIso) return;
           var fr = fLines[i] || fLines[0] || 'Sperrmüll';
           if (!g.terms[iso]) {
             g.terms[iso] = { iso: iso, label: dl, fracSet: Object.create(null) };
@@ -769,7 +775,7 @@
     if (apiState === 'loading') {
       var pLoad = document.createElement('p');
       pLoad.className = 'modal-desc';
-      pLoad.textContent = 'Pobieranie aktualnych terminów na najbliższe 4 tygodnie...';
+      pLoad.textContent = 'Pobieranie aktualnych terminów na obecny i najbliższy tydzień...';
       infoModalBody.appendChild(pLoad);
       return;
     }
@@ -785,7 +791,7 @@
     if (!matches.length) {
       var pEmpty = document.createElement('p');
       pEmpty.className = 'modal-desc';
-      pEmpty.textContent = 'Brak szczegółowych terminów w API na najbliższe 4 tygodnie dla tego rejonu. Sprawdź dostępność na stronie głównej.';
+      pEmpty.textContent = 'Brak szczegółowych terminów w API na obecny i najbliższy tydzień dla tego rejonu. Sprawdź dostępność na stronie głównej.';
       infoModalBody.appendChild(pEmpty);
       return;
     }
@@ -847,7 +853,7 @@
     bTerms.className = 'info-block';
     var tTerms = document.createElement('p');
     tTerms.className = 'info-block-title';
-    tTerms.textContent = 'Dostępne terminy w najbliższych 4 tygodniach';
+    tTerms.textContent = 'Dostępne terminy (obecny i najbliższy tydzień)';
     bTerms.appendChild(tTerms);
 
     var anyTerms = false;
@@ -886,7 +892,7 @@
     if (!anyTerms) {
       var pNo = document.createElement('p');
       pNo.className = 'info-freq';
-      pNo.textContent = 'Brak zaplanowanych terminów w najbliższych 28 dniach.';
+      pNo.textContent = 'Brak zaplanowanych terminów w obecnym i najbliższym tygodniu.';
       bTerms.appendChild(pNo);
     }
     infoModalBody.appendChild(bTerms);
@@ -1051,7 +1057,7 @@
     path.setAttribute('class', 'region ' + (k.o ? 'offer' : 'other'));
 
     function onEnter() {
-      tooltip.textContent = k.n + (k.o ? ' ✓ Dostępny — zobacz terminy (4 tyg.)' : ' — zgłoś do sprawdzenia');
+      tooltip.textContent = k.n + (k.o ? ' ✓ Dostępny — zobacz terminy' : ' — zgłoś do sprawdzenia');
       tooltip.hidden = false;
       showSelected(k);
     }
@@ -1299,7 +1305,7 @@
 
       var tag = document.createElement('span');
       tag.className = 'item-tag';
-      tag.textContent = k.o ? 'Dostępny — kliknij, aby zobaczyć terminy (4 tyg.)' : 'Niedostępny — kliknij, aby zgłosić';
+      tag.textContent = k.o ? 'Dostępny — kliknij, aby zobaczyć terminy' : 'Niedostępny — kliknij, aby zgłosić';
       main.appendChild(tag);
 
       if (k.s && k.s.length) {
