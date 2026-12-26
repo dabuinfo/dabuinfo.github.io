@@ -801,8 +801,14 @@
     if (apiState === 'error' || !apiRawMatrix) {
       var pErr = document.createElement('p');
       pErr.className = 'modal-desc';
-      pErr.textContent = 'Nie udało się chwilowo pobrać terminów z API. Aktualną dostępność sprawdzisz na stronie głównej.';
+      pErr.textContent = 'Nie udało się chwilowo pobrać terminów z API. Możesz zapytać nas bezpośrednio o najbliższe terminy.';
       infoModalBody.appendChild(pErr);
+      var bAskErr = document.createElement('button');
+      bAskErr.type = 'button';
+      bAskErr.className = 'cta-report';
+      bAskErr.textContent = 'Zapytaj o najbliższe terminy';
+      bAskErr.addEventListener('click', function () { openInquiryModal(regionObj.n); });
+      infoModalBody.appendChild(bAskErr);
       return;
     }
 
@@ -812,8 +818,14 @@
     if (!matches.length) {
       var pEmpty = document.createElement('p');
       pEmpty.className = 'modal-desc';
-      pEmpty.textContent = 'Brak szczegółowych terminów w API dla tego rejonu. Sprawdź dostępność na stronie głównej.';
+      pEmpty.textContent = 'Brak szczegółowych terminów w API dla tego rejonu.';
       infoModalBody.appendChild(pEmpty);
+      var bAskEmpty = document.createElement('button');
+      bAskEmpty.type = 'button';
+      bAskEmpty.className = 'cta-report';
+      bAskEmpty.textContent = 'Zapytaj o najbliższe terminy';
+      bAskEmpty.addEventListener('click', function () { openInquiryModal(regionObj.n); });
+      infoModalBody.appendChild(bAskEmpty);
       return;
     }
 
@@ -915,8 +927,15 @@
     if (!anyTerms) {
       var pNo = document.createElement('p');
       pNo.className = 'info-freq';
+      pNo.style.marginBottom = '10px';
       pNo.textContent = 'Obecnie brak nadchodzących terminów w bazie dla tego rejonu.';
       bTerms.appendChild(pNo);
+      var bAskNo = document.createElement('button');
+      bAskNo.type = 'button';
+      bAskNo.className = 'cta-report';
+      bAskNo.textContent = 'Zapytaj o najbliższe terminy';
+      bAskNo.addEventListener('click', function () { openInquiryModal(regionObj.n); });
+      bTerms.appendChild(bAskNo);
     }
     infoModalBody.appendChild(bTerms);
   }
@@ -956,8 +975,28 @@
     repMailto.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
+  function openInquiryModal(regionName) {
+    closeInfoModal();
+    openReportModal(regionName);
+    document.getElementById('modal-title').textContent = 'Zapytaj o najbliższe terminy';
+    document.querySelector('#report-modal .modal-desc').innerHTML =
+      'Rejon <strong>' + regionName.replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      }) + '</strong> nie ma teraz widocznych terminów w bazie. Zostaw kontakt — sprawdzimy i odpiszemy z najbliższymi terminami.';
+    repUrl.closest('.field').hidden = true;
+    repNote.placeholder = 'Np. interesujący tydzień lub gmina...';
+    repSubmit.textContent = 'Wyślij zapytanie';
+  }
+
   function openReportModal(regionName) {
     currentReportRegion = regionName;
+    document.getElementById('modal-title').textContent = 'Zgłoś rejon do sprawdzenia';
+    document.querySelector('#report-modal .modal-desc').innerHTML =
+      'Rejon <strong>' + regionName.replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      }) + '</strong> nie jest jeszcze dostępny w serwisie. Jeśli wiesz, że harmonogram tego rejonu jest dostępny w internecie, wyślij nam prośbę o jego sprawdzenie.';
+    repUrl.closest('.field').hidden = false;
+    repNote.placeholder = 'Np. konkretna gmina, dzielnica lub uwaga...';
     modalRegionName.textContent = regionName;
     repUrl.value = '';
     repContact.value = '';
@@ -968,7 +1007,7 @@
     repSubmit.textContent = 'Wyślij zgłoszenie';
     updateMailto();
     modal.hidden = false;
-    setTimeout(function () { repUrl.focus(); }, 50);
+    setTimeout(function () { (repUrl.closest('.field').hidden ? repContact : repUrl).focus(); }, 50);
   }
 
   function closeReportModal() {
