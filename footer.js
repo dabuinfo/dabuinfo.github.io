@@ -632,6 +632,7 @@
                     <div class="dabu-footer-col">
                         <h4 class="dabu-footer-heading">DABU-INFO</h4>
                         <p class="dabu-footer-text">Twój Nawigator po Wystawkach na terenie Niemiec. Najdokładniejsze plany, rozpiski i terminy wywozu gabarytów na rok ${currentYear}.</p>
+                        <p style="margin:12px 0 0;"><a href="https://dabu-info.com/rejony.html" style="display:inline-flex;align-items:center;gap:6px;color:#2ecc71;font-weight:600;font-size:13.5px;text-decoration:none;">🗺️ Sprawdź dostępne rejony →</a></p>
                     </div>
 
                     <div class="dabu-footer-col">
