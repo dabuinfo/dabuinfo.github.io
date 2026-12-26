@@ -506,7 +506,7 @@
   <header>
     <div>
       <h1>Dostępne rejony – <span style="color:#1e8449">dabu-info.com</span></h1>
-      <p class="sub">Kliknij dostępny rejon, aby sprawdzić terminy na obecny i najbliższy tydzień, rodzaj i częstotliwość — lub zgłoś inny rejon do sprawdzenia.</p>
+      <p class="sub">Kliknij dostępny rejon, aby sprawdzić najbliższy dostępny tydzień, rodzaj i częstotliwość — lub zgłoś inny rejon do sprawdzenia.</p>
     </div>
     <a class="home-btn" href="https://dabu-info.com/">← Strona główna</a>
   </header>
@@ -709,17 +709,22 @@
     var candNorms = candidates.map(norm).filter(Boolean);
 
     var now = new Date();
-    var dayOfWeek = now.getDay(); // 0 = niedziela, 1 = poniedziałek
-    var diffToMonday = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
-    var mondayCurrent = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-    var sundayNext = new Date(mondayCurrent.getFullYear(), mondayCurrent.getMonth(), mondayCurrent.getDate() + 13);
     function toIso(d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
-    var startIso = toIso(mondayCurrent);
-    var endIso = toIso(sundayNext);
+    function weekBoundsOf(isoStr) {
+      var pts = isoStr.split('-');
+      var dt = new Date(Number(pts[0]), Number(pts[1]) - 1, Number(pts[2]));
+      var dw = dt.getDay();
+      var diff = dw === 0 ? -6 : (1 - dw);
+      var mon = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diff);
+      var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      return { start: toIso(mon), end: toIso(sun) };
+    }
+    var todayIso = toIso(now);
 
     var grouped = Object.create(null);
+    var earliestIso = null;
 
     Object.keys(apiRawMatrix || {}).forEach(function (w) {
       var list = apiRawMatrix[w];
@@ -752,7 +757,8 @@
           var dm = dl.match(/(\d{4}-\d{2}-\d{2})/);
           if (!dm) return;
           var iso = dm[1];
-          if (iso < startIso || iso > endIso) return;
+          if (iso < todayIso) return;
+          if (!earliestIso || iso < earliestIso) earliestIso = iso;
           var fr = fLines[i] || fLines[0] || 'Sperrmüll';
           if (!g.terms[iso]) {
             g.terms[iso] = { iso: iso, label: dl, fracSet: Object.create(null) };
@@ -765,7 +771,20 @@
       });
     });
 
-    return Object.keys(grouped).sort().map(function (k) { return grouped[k]; });
+    var weekRange = earliestIso ? weekBoundsOf(earliestIso) : null;
+    if (weekRange) {
+      Object.keys(grouped).forEach(function (k) {
+        var g = grouped[k];
+        Object.keys(g.terms).forEach(function (iso) {
+          if (iso < weekRange.start || iso > weekRange.end) delete g.terms[iso];
+        });
+      });
+    }
+
+    return {
+      weekRange: weekRange,
+      groups: Object.keys(grouped).sort().map(function (k) { return grouped[k]; })
+    };
   }
 
   function renderInfoModal(regionObj) {
@@ -775,7 +794,7 @@
     if (apiState === 'loading') {
       var pLoad = document.createElement('p');
       pLoad.className = 'modal-desc';
-      pLoad.textContent = 'Pobieranie aktualnych terminów na obecny i najbliższy tydzień...';
+      pLoad.textContent = 'Pobieranie najbliższego dostępnego tygodnia...';
       infoModalBody.appendChild(pLoad);
       return;
     }
@@ -787,11 +806,13 @@
       return;
     }
 
-    var matches = collectRegionMatches(regionObj);
+    var result = collectRegionMatches(regionObj);
+    var matches = result.groups;
+    var weekRange = result.weekRange;
     if (!matches.length) {
       var pEmpty = document.createElement('p');
       pEmpty.className = 'modal-desc';
-      pEmpty.textContent = 'Brak szczegółowych terminów w API na obecny i najbliższy tydzień dla tego rejonu. Sprawdź dostępność na stronie głównej.';
+      pEmpty.textContent = 'Brak szczegółowych terminów w API dla tego rejonu. Sprawdź dostępność na stronie głównej.';
       infoModalBody.appendChild(pEmpty);
       return;
     }
@@ -853,7 +874,9 @@
     bTerms.className = 'info-block';
     var tTerms = document.createElement('p');
     tTerms.className = 'info-block-title';
-    tTerms.textContent = 'Dostępne terminy (obecny i najbliższy tydzień)';
+    tTerms.textContent = weekRange
+      ? ('Najbliższy dostępny tydzień (' + weekRange.start + ' – ' + weekRange.end + ')')
+      : 'Najbliższy dostępny tydzień';
     bTerms.appendChild(tTerms);
 
     var anyTerms = false;
@@ -892,7 +915,7 @@
     if (!anyTerms) {
       var pNo = document.createElement('p');
       pNo.className = 'info-freq';
-      pNo.textContent = 'Brak zaplanowanych terminów w obecnym i najbliższym tygodniu.';
+      pNo.textContent = 'Obecnie brak nadchodzących terminów w bazie dla tego rejonu.';
       bTerms.appendChild(pNo);
     }
     infoModalBody.appendChild(bTerms);
