@@ -622,6 +622,57 @@
     padding: 2px 8px;
   }
 
+  /* --- ANIMOWANE ŁADOWANIE BAZY 2027 --- */
+  .api-loader {
+    background: #eefbf3;
+    border: 1px solid #a9e6c0;
+    border-radius: 12px;
+    padding: 16px 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .api-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #bdeccf;
+    border-top-color: var(--dabu-dark);
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    animation: dabuSpin 0.85s linear infinite;
+  }
+  @keyframes dabuSpin { to { transform: rotate(360deg); } }
+  .api-loader-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    font-size: 0.92em;
+    color: #141c27;
+  }
+  .api-progress-track {
+    width: 100%;
+    height: 6px;
+    background: #d5f2e1;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .api-progress-bar {
+    width: 42%;
+    height: 100%;
+    background: linear-gradient(90deg, #1e8449, #2ecc71, #1e8449);
+    border-radius: 999px;
+    animation: dabuSlide 1.5s ease-in-out infinite;
+  }
+  @keyframes dabuSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(250%); }
+  }
+  .api-tip {
+    margin: 0;
+    font-size: 0.82em;
+    color: #2c3b4f;
+    min-height: 2.2em;
+  }
+
   [hidden] { display: none !important; }
   footer { margin-top: 16px; font-size: 0.82em; color: var(--muted); text-align: center; }
   footer a { color: var(--dabu-dark); }
@@ -813,8 +864,48 @@
   var apiRawMatrix = null;
   var apiState = 'loading'; // 'loading' | 'ready' | 'error'
   var pendingInfoRegion = null;
+  var API_CACHE_KEY = 'dabu_avail_cache_v1';
+  var API_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minut
+  var loadingTipTimer = null;
+  var LOADING_TIPS = [
+    '💡 Łączę z pełnym harmonogramem na rok 2027 — to tylko chwila (przy kolejnej wizycie wczyta się błyskawicznie z pamięci przeglądarki).',
+    '📍 Wpisz swój kod pocztowy (PLZ) lub miasto w pasku nad mapą, aby sprawdzić najbliższe dostępne rejony w km.',
+    '⛶ Przycisk „Pełny ekran” powiększa mapę na cały ekran — wygodniej sprawdzisz ulice i numery domów.',
+    '🔎 Przy dużym przybliżeniu kolory rejonów automatycznie się rozjaśniają, aby ułatwić odczytanie mapy.'
+  ];
+  var tipIdx = 0;
+
+  function stopLoadingTips() {
+    if (loadingTipTimer) { clearInterval(loadingTipTimer); loadingTipTimer = null; }
+  }
+
+  function readApiCache() {
+    try {
+      var raw = localStorage.getItem(API_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.data || !parsed.ts) return null;
+      return parsed;
+    } catch (e) { return null; }
+  }
+
+  function writeApiCache(data) {
+    try {
+      localStorage.setItem(API_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+    } catch (e) {}
+  }
 
   function loadAvailabilityApi() {
+    var cached = readApiCache();
+    if (cached) {
+      apiRawMatrix = cached.data;
+      apiState = 'ready';
+      // Jeśli cache świeży (< 30 min), nie czekamy na sieć
+      if (Date.now() - cached.ts < API_CACHE_TTL_MS) {
+        return;
+      }
+    }
+
     var d = new Date();
     var m = String(d.getMonth() + 1).padStart(2, '0');
     var day = String(d.getDate()).padStart(2, '0');
@@ -822,10 +913,12 @@
     fetch(AVAILABILITY_API_URL + '?action=getAllAvailability&token=' + encodeURIComponent(tok))
       .then(function (r) { return r.json(); })
       .then(function (res) {
+        stopLoadingTips();
         if (res && res.status === 'OK' && res.data) {
           apiRawMatrix = res.data;
           apiState = 'ready';
-        } else {
+          writeApiCache(res.data);
+        } else if (!apiRawMatrix) {
           apiState = 'error';
         }
         if (!infoModal.hidden && pendingInfoRegion) {
@@ -834,7 +927,8 @@
         if (userPin) renderLocatorResults();
       })
       .catch(function () {
-        apiState = 'error';
+        stopLoadingTips();
+        if (!apiRawMatrix) apiState = 'error';
         if (!infoModal.hidden && pendingInfoRegion) {
           renderInfoModal(pendingInfoRegion);
         }
@@ -949,12 +1043,35 @@
     infoModalBody.textContent = '';
 
     if (apiState === 'loading') {
-      var pLoad = document.createElement('p');
-      pLoad.className = 'modal-desc';
-      pLoad.textContent = 'Pobieranie najbliższego dostępnego tygodnia...';
-      infoModalBody.appendChild(pLoad);
+      var box = document.createElement('div');
+      box.className = 'api-loader';
+      var spin = document.createElement('div');
+      spin.className = 'api-spinner';
+      var title = document.createElement('p');
+      title.className = 'api-loader-title';
+      title.textContent = 'Pobieranie bazy terminów 2027...';
+      var track = document.createElement('div');
+      track.className = 'api-progress-track';
+      var bar = document.createElement('div');
+      bar.className = 'api-progress-bar';
+      track.appendChild(bar);
+      var tip = document.createElement('p');
+      tip.className = 'api-tip';
+      tip.textContent = LOADING_TIPS[tipIdx % LOADING_TIPS.length];
+      box.appendChild(spin);
+      box.appendChild(title);
+      box.appendChild(track);
+      box.appendChild(tip);
+      infoModalBody.appendChild(box);
+      stopLoadingTips();
+      loadingTipTimer = setInterval(function () {
+        tipIdx = (tipIdx + 1) % LOADING_TIPS.length;
+        if (tip.isConnected) tip.textContent = LOADING_TIPS[tipIdx];
+        else stopLoadingTips();
+      }, 2800);
       return;
     }
+    stopLoadingTips();
     if (apiState === 'error' || !apiRawMatrix) {
       var pErr = document.createElement('p');
       pErr.className = 'modal-desc';
