@@ -187,6 +187,9 @@
   #offline-svg path.region.offer { fill: rgba(46, 204, 113, 0.76); stroke: #ffffff; stroke-width: 0.8; }
   #offline-svg a:hover path.region.offer,
   #offline-svg path.region.offer.active { fill: rgba(46, 204, 113, 0.96); stroke: #1e8449; stroke-width: 1.6; }
+  #offline-svg path.region.checked { fill: rgba(217, 119, 6, 0.42); stroke: #b45309; stroke-width: 0.9; }
+  #offline-svg a:hover path.region.checked,
+  #offline-svg path.region.checked.active { fill: rgba(217, 119, 6, 0.72); stroke: #92400e; stroke-width: 1.6; }
   #orte-karte {
     position: absolute;
     inset: 0;
@@ -263,6 +266,7 @@
   .leg-item strong { color: var(--text); }
   .swatch { display: inline-block; width: 16px; height: 13px; border-radius: 3px; vertical-align: middle; }
   .sw-offer { background: rgba(46, 204, 113, 0.72); border: 1.5px solid #1e8449; }
+  .sw-checked { background: rgba(217, 119, 6, 0.42); border: 1.5px solid #b45309; }
   .sw-other { background: rgba(44, 59, 79, 0.24); border: 1px solid rgba(44, 59, 79, 0.62); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .btn {
@@ -340,8 +344,81 @@
     background: var(--bg);
   }
   .grid li.is-offer { background: #eefbf3; border-color: #a9e6c0; }
+  .grid li.is-checked { background: #fffbeb; border-color: #fcd34d; }
   .grid li:hover { border-color: #2c3b4f; background: #edf2f7; }
   .grid li.is-offer:hover { border-color: var(--dabu-dark); background: #dcf6e6; }
+  .grid li.is-checked:hover { border-color: #b45309; background: #fef3c7; }
+  .grid li.is-checked a.main-link { color: #b45309; }
+  .status-note { font-size: 0.73em; color: #92400e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-mark {
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.76em;
+    color: #b45309;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-mark:hover { background: #fef3c7; border-color: #b45309; }
+  .item-btns { display: flex; gap: 5px; flex-shrink: 0; flex-direction: column; align-items: flex-end; }
+  .selected-bar.is-checked { background: #fffbeb; border-top-color: #fcd34d; }
+  .btn-sel-mark {
+    background: #d97706;
+    border: 1px solid #b45309;
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 0.83em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sel-mark:hover { background: #b45309; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(11, 16, 23, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .modal-head h3 { margin: 0; font-size: 1.08em; color: #141c27; }
+  .modal-close { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 16px; color: var(--muted); }
+  .reason-group { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 12px; }
+  .reason-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.89em;
+    background: var(--bg);
+  }
+  .reason-opt:has(input:checked) { background: #fffbeb; border-color: #d97706; font-weight: 600; color: #92400e; }
+  .modal-field label { display: block; font-size: 0.84em; font-weight: 600; margin-bottom: 4px; color: #141c27; }
+  .modal-field textarea { width: 100%; min-height: 68px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 0.88em; }
+  .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .btn-danger { background: #fff; border: 1px solid #f87171; color: #b91c1c; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 0.86em; cursor: pointer; margin-right: auto; }
+  .btn-danger:hover { background: #fef2f2; }
+  #status-msg { font-size: 0.84em; margin: 8px 0 0; min-height: 1.2em; }
+  #status-msg.err { color: #b91c1c; }
+  #status-msg.ok { color: #1e8449; font-weight: 600; }
   .item-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .item-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .grid a {
@@ -419,13 +496,15 @@
         <a id="selected-link" class="main-sel" href="#" target="_blank" rel="noopener" hidden></a>
         <a id="selected-order" class="order-link" href="#" target="_blank" rel="noopener" hidden></a>
         <a id="selected-muni" class="order-link" href="#" target="_blank" rel="noopener" hidden></a>
+        <button type="button" id="selected-mark" class="btn-sel-mark" hidden>Oznacz jako sprawdzony</button>
       </div>
     </div>
     <p id="osm-status" hidden></p>
     <div class="map-bar">
       <div class="legende">
         <span class="leg-item"><i class="swatch sw-offer" aria-hidden="true"></i><strong id="leg-offer">W ofercie (dabu-info.com)</strong></span>
-        <span class="leg-item"><i class="swatch sw-other" aria-hidden="true"></i><span id="leg-other">Pozostałe rejony</span></span>
+        <span class="leg-item"><i class="swatch sw-checked" aria-hidden="true"></i><span id="leg-checked">Sprawdzone – brak terminów</span></span>
+        <span class="leg-item"><i class="swatch sw-other" aria-hidden="true"></i><span id="leg-other">Do sprawdzenia</span></span>
       </div>
       <div class="actions">
         <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84em;color:var(--muted);">
@@ -447,7 +526,8 @@
     <div class="filters">
       <button type="button" class="filter-btn on" data-f="offer" id="f-offer">W ofercie</button>
       <button type="button" class="filter-btn" data-f="all" id="f-all">Wszystkie</button>
-      <button type="button" class="filter-btn" data-f="other" id="f-other">Pozostałe</button>
+      <button type="button" class="filter-btn" data-f="checked" id="f-checked">Sprawdzone – brak</button>
+      <button type="button" class="filter-btn" data-f="other" id="f-other">Do sprawdzenia</button>
       <button type="button" class="filter-btn" data-f="order" id="f-order">Z formularzem online</button>
     </div>
     <p id="count-info"></p>
@@ -458,6 +538,33 @@
     Prywatny panel: <a href="https://dabu-info.com" target="_blank" rel="noopener">dabu-info.com</a> · Podkład: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · openstreetmap.de
   </footer>
 </main>
+
+<!-- Modal oznaczania statusu sprawdzonego rejonu (tylko moderator) -->
+<div id="status-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="status-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="status-modal-title">Oznacz rejon jako sprawdzony</h3>
+      <button type="button" id="status-modal-close" class="modal-close" aria-label="Zamknij">×</button>
+    </div>
+    <p class="sub" style="margin:0 0 8px;">Rejon: <strong id="status-region-name"></strong></p>
+    <form id="status-form">
+      <div class="reason-group">
+        <label class="reason-opt"><input type="radio" name="reason" value="email" checked> 📧 Tylko odpowiedź e-mailowa</label>
+        <label class="reason-opt"><input type="radio" name="reason" value="post"> ✉️ Tylko poczta tradycyjna</label>
+        <label class="reason-opt"><input type="radio" name="reason" value="phone"> 📞 Tylko telefon / indywidualnie</label>
+      </div>
+      <div class="modal-field">
+        <label for="status-note">Notatka wewnętrzna (tylko dla Ciebie, opcjonalnie)</label>
+        <textarea id="status-note" maxlength="400" placeholder="Np. odpowiedź z urzędu z dnia..., brak kalendarza online..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="status-clear-btn" class="btn-danger" hidden>Cofnij oznaczenie</button>
+        <button type="submit" id="status-save-btn" class="btn btn-primary">Zapisz status</button>
+      </div>
+      <p id="status-msg" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -521,7 +628,7 @@
         authScreen.hidden = true;
         appEl.hidden = false;
         userEmailEl.textContent = data.email || '';
-        initMapApp(data.regions);
+        initMapApp(data.regions, data.statuses || {}, idToken);
       })
       .catch(function (err) {
         setStatus('Błąd połączenia z serwerem Google Apps Script: ' + err.message, 'err');
@@ -572,19 +679,35 @@
 
   bootGoogleAuth();
 
-  function initMapApp(regions) {
-    var offerCnt = regions.filter(function (x) { return x.o; }).length;
-    var otherCnt = regions.length - offerCnt;
-    var orderCnt = regions.filter(function (x) { return !!x.b; }).length;
+  function initMapApp(regions, initialStatuses, activeIdToken) {
+    var regionStatuses = initialStatuses || {};
+    var REASON_LABELS = {
+      email: '📧 Tylko e-mail',
+      post: '✉️ Tylko poczta tradycyjna',
+      phone: '📞 Tylko telefon / indywidualnie'
+    };
 
-    document.getElementById('summary-sub').textContent =
-      'Wszystkie ' + regions.length + ' rejonów — kliknij obszar na mapie, aby otworzyć oficjalną stronę operatora Abfall / Sperrmüll.';
-    document.getElementById('leg-offer').textContent = 'W ofercie (dabu-info.com): ' + offerCnt;
-    document.getElementById('leg-other').textContent = 'Pozostałe rejony: ' + otherCnt;
-    document.getElementById('f-offer').textContent = 'W ofercie dabu-info.com (' + offerCnt + ')';
-    document.getElementById('f-all').textContent = 'Wszystkie (' + regions.length + ')';
-    document.getElementById('f-other').textContent = 'Pozostałe (' + otherCnt + ')';
-    document.getElementById('f-order').textContent = 'Z formularzem online (' + orderCnt + ')';
+    function getStatus(regionName) {
+      return regionStatuses && regionStatuses[regionName] ? regionStatuses[regionName] : null;
+    }
+
+    function updateCounters() {
+      var offerCnt = regions.filter(function (x) { return x.o; }).length;
+      var checkedCnt = regions.filter(function (x) { return !x.o && !!getStatus(x.n); }).length;
+      var otherCnt = regions.length - offerCnt - checkedCnt;
+      var orderCnt = regions.filter(function (x) { return !!x.b; }).length;
+      document.getElementById('summary-sub').textContent =
+        'Wszystkie ' + regions.length + ' rejonów — kliknij obszar na mapie, aby otworzyć oficjalną stronę operatora Abfall / Sperrmüll.';
+      document.getElementById('leg-offer').textContent = 'W ofercie (dabu-info.com): ' + offerCnt;
+      document.getElementById('leg-checked').textContent = 'Sprawdzone – brak terminów: ' + checkedCnt;
+      document.getElementById('leg-other').textContent = 'Do sprawdzenia: ' + otherCnt;
+      document.getElementById('f-offer').textContent = 'W ofercie dabu-info.com (' + offerCnt + ')';
+      document.getElementById('f-all').textContent = 'Wszystkie (' + regions.length + ')';
+      document.getElementById('f-checked').textContent = 'Sprawdzone – brak (' + checkedCnt + ')';
+      document.getElementById('f-other').textContent = 'Do sprawdzenia (' + otherCnt + ')';
+      document.getElementById('f-order').textContent = 'Z formularzem online (' + orderCnt + ')';
+    }
+    updateCounters();
 
     var svg = document.getElementById('offline-svg');
     var osmDiv = document.getElementById('orte-karte');
@@ -598,6 +721,106 @@
     var selectedLink = document.getElementById('selected-link');
     var selectedOrder = document.getElementById('selected-order');
     var selectedMuni = document.getElementById('selected-muni');
+    var selectedMark = document.getElementById('selected-mark');
+    var statusModal = document.getElementById('status-modal');
+    var statusModalClose = document.getElementById('status-modal-close');
+    var statusRegionName = document.getElementById('status-region-name');
+    var statusForm = document.getElementById('status-form');
+    var statusNote = document.getElementById('status-note');
+    var statusClearBtn = document.getElementById('status-clear-btn');
+    var statusSaveBtn = document.getElementById('status-save-btn');
+    var statusMsg = document.getElementById('status-msg');
+    var editingRegion = null;
+
+    function openStatusModal(k) {
+      editingRegion = k;
+      var st = getStatus(k.n);
+      statusRegionName.textContent = k.n;
+      var reasonVal = st ? st.reason : 'email';
+      var rad = statusForm.querySelector('input[name="reason"][value="' + reasonVal + '"]');
+      if (rad) rad.checked = true;
+      statusNote.value = st ? (st.note || '') : '';
+      statusClearBtn.hidden = !st;
+      statusSaveBtn.disabled = false;
+      statusClearBtn.disabled = false;
+      statusMsg.textContent = '';
+      statusMsg.className = '';
+      statusModal.hidden = false;
+    }
+    function closeStatusModal() {
+      statusModal.hidden = true;
+      editingRegion = null;
+    }
+    statusModalClose.addEventListener('click', closeStatusModal);
+    statusModal.addEventListener('click', function (e) { if (e.target === statusModal) closeStatusModal(); });
+
+    function refreshAfterStatusChange() {
+      updateCounters();
+      regions.forEach(function (k, idx) {
+        if (pathsByIdx[idx]) {
+          var cls = k.o ? 'offer' : (getStatus(k.n) ? 'checked' : 'other');
+          pathsByIdx[idx].setAttribute('class', 'region ' + cls);
+        }
+      });
+      if (mode === 'online') updatePolyStyles();
+      renderList();
+      if (editingRegion) showSelected(editingRegion);
+    }
+
+    function sendStatusUpdate(payload) {
+      statusSaveBtn.disabled = true;
+      statusClearBtn.disabled = true;
+      statusMsg.textContent = 'Zapisywanie...';
+      statusMsg.className = '';
+      fetch(GAS_MAPA_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          statusSaveBtn.disabled = false;
+          statusClearBtn.disabled = false;
+          if (!data || !data.ok) {
+            statusMsg.textContent = (data && data.error) || 'Nie udało się zapisać statusu.';
+            statusMsg.className = 'err';
+            return;
+          }
+          regionStatuses = data.statuses || {};
+          refreshAfterStatusChange();
+          statusMsg.textContent = 'Zapisano ✓';
+          statusMsg.className = 'ok';
+          setTimeout(closeStatusModal, 500);
+        })
+        .catch(function (err) {
+          statusSaveBtn.disabled = false;
+          statusClearBtn.disabled = false;
+          statusMsg.textContent = 'Błąd połączenia: ' + err.message;
+          statusMsg.className = 'err';
+        });
+    }
+
+    statusForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!editingRegion) return;
+      var checkedRad = statusForm.querySelector('input[name="reason"]:checked');
+      sendStatusUpdate({
+        action: 'set_region_status',
+        id_token: activeIdToken || loadToken(),
+        region: editingRegion.n,
+        reason: checkedRad ? checkedRad.value : 'email',
+        note: statusNote.value.trim()
+      });
+    });
+    statusClearBtn.addEventListener('click', function () {
+      if (!editingRegion) return;
+      sendStatusUpdate({
+        action: 'set_region_status',
+        id_token: activeIdToken || loadToken(),
+        region: editingRegion.n,
+        clear: true
+      });
+    });
     var listEl = document.getElementById('region-list');
     var searchEl = document.getElementById('search');
     var countEl = document.getElementById('count-info');
@@ -618,10 +841,16 @@
     }
 
     function showSelected(k) {
+      var st = !k.o ? getStatus(k.n) : null;
       selectedBar.classList.toggle('is-offer', !!k.o);
-      selectedLabel.textContent = k.n + ' (' + k.d + ')' + (k.o ? ' — W OFERCIE dabu-info.com' : '');
+      selectedBar.classList.toggle('is-checked', !!st);
+      var suffix = k.o ? ' — W OFERCIE dabu-info.com' : (st ? (' — Sprawdzone: ' + (REASON_LABELS[st.reason] || st.reason)) : '');
+      selectedLabel.textContent = k.n + ' (' + k.d + ')' + suffix;
       if (k.s && k.s.length) {
         selectedSub.textContent = 'Miejscowości / wpisy z listy: ' + k.s.join(', ');
+        selectedSub.hidden = false;
+      } else if (st && st.note) {
+        selectedSub.textContent = 'Notatka: ' + st.note;
         selectedSub.hidden = false;
       } else {
         selectedSub.hidden = true;
@@ -642,6 +871,13 @@
         selectedMuni.hidden = false;
       } else {
         selectedMuni.hidden = true;
+      }
+      if (k.o) {
+        selectedMark.hidden = true;
+      } else {
+        selectedMark.hidden = false;
+        selectedMark.textContent = st ? 'Edytuj status' : 'Oznacz jako sprawdzony';
+        selectedMark.onclick = function () { openStatusModal(k); };
       }
     }
 
@@ -685,7 +921,7 @@
 
       var path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', dParts.join(''));
-      path.setAttribute('class', 'region ' + (k.o ? 'offer' : 'other'));
+      path.setAttribute('class', 'region ' + (k.o ? 'offer' : (getStatus(k.n) ? 'checked' : 'other')));
 
       link.addEventListener('mouseenter', function () {
         tooltip.textContent = k.n + (k.o ? ' ✓ W ofercie' : '') + ' · ' + k.d;
@@ -767,12 +1003,16 @@
     resetOfflineView();
 
     var leafletMap = null, leafletGroup = null, polygonsByIdx = [];
-    function styleFor(o, hot) {
+    function styleFor(o, hot, isChecked) {
       var z = leafletMap ? leafletMap.getZoom() : 6;
       var fade = z >= 16 ? 0.28 : (z >= 14 ? 0.55 : (z >= 12 ? 0.8 : 1.0));
       if (o) {
         var fo = hot ? Math.min(0.65, userOpacity + 0.28) : (userOpacity * fade);
         return { color: '#1e8449', weight: hot ? 2.2 : (z >= 12 ? 1.4 : 0.9), fillColor: '#2ecc71', fillOpacity: fo };
+      }
+      if (isChecked) {
+        var foc = hot ? Math.min(0.62, userOpacity + 0.2) : (userOpacity * 0.72 * fade);
+        return { color: hot ? '#92400e' : '#b45309', weight: hot ? 2.0 : (z >= 12 ? 1.3 : 0.8), fillColor: '#d97706', fillOpacity: foc };
       }
       var fo2 = hot ? Math.min(0.45, userOpacity * 0.6 + 0.18) : (userOpacity * 0.35 * fade);
       return { color: hot ? '#141c27' : '#2c3b4f', weight: hot ? 1.8 : (z >= 12 ? 1.1 : 0.6), fillColor: '#2c3b4f', fillOpacity: fo2 };
@@ -780,7 +1020,7 @@
     function updatePolyStyles() {
       if (!leafletMap) return;
       regions.forEach(function (k, idx) {
-        if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false));
+        if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false, !!getStatus(k.n)));
       });
     }
     opacitySlider.addEventListener('input', function () {
@@ -813,11 +1053,12 @@
 
       var layers = regions.map(function (k, idx) {
         var tip = document.createElement('span');
-        tip.textContent = k.n + (k.o ? ' ✓ W ofercie' : '') + ' · ' + k.d;
-        var poly = L.polygon(k.r, styleFor(k.o, false))
+        var st0 = getStatus(k.n);
+        tip.textContent = k.n + (k.o ? ' ✓ W ofercie' : (st0 ? ' · Sprawdzone' : '')) + ' · ' + k.d;
+        var poly = L.polygon(k.r, styleFor(k.o, false, !!st0))
           .bindTooltip(tip, { sticky: true })
-          .on('mouseover', function () { poly.setStyle(styleFor(k.o, true)); showSelected(k); })
-          .on('mouseout', function () { poly.setStyle(styleFor(k.o, false)); })
+          .on('mouseover', function () { poly.setStyle(styleFor(k.o, true, !!getStatus(k.n))); showSelected(k); })
+          .on('mouseout', function () { poly.setStyle(styleFor(k.o, false, !!getStatus(k.n))); })
           .on('click', function () { showSelected(k); window.open(k.u, '_blank', 'noopener'); })
           .addTo(leafletMap);
         polygonsByIdx[idx] = poly;
@@ -893,8 +1134,10 @@
     function renderList() {
       var q = norm(searchEl.value);
       var filtered = indexed.filter(function (x) {
+        var st = !x.item.o ? getStatus(x.item.n) : null;
         if (currentFilter === 'offer' && !x.item.o) return false;
-        if (currentFilter === 'other' && x.item.o) return false;
+        if (currentFilter === 'checked' && (x.item.o || !st)) return false;
+        if (currentFilter === 'other' && (x.item.o || !!st)) return false;
         if (currentFilter === 'order' && !x.item.b) return false;
         if (q && x.key.indexOf(q) < 0) return false;
         return true;
@@ -902,30 +1145,43 @@
       var frag = document.createDocumentFragment();
       filtered.forEach(function (x) {
         var k = x.item, idx = x.idx;
+        var st = !k.o ? getStatus(k.n) : null;
         var li = document.createElement('li');
-        li.className = k.o ? 'is-offer' : 'is-other';
+        li.className = k.o ? 'is-offer' : (st ? 'is-checked' : 'is-other');
         var main = document.createElement('div'); main.className = 'item-main';
         var links = document.createElement('div'); links.className = 'item-links';
         var a = document.createElement('a'); a.className = 'main-link'; a.href = k.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = k.n; a.title = k.u; links.appendChild(a);
         if (k.b) { var ab = document.createElement('a'); ab.className = 'sub-link'; ab.href = k.b; ab.target = '_blank'; ab.rel = 'noopener'; ab.textContent = '[formularz]'; ab.title = k.b; links.appendChild(ab); }
         if (k.m) { var am = document.createElement('a'); am.className = 'muni-link'; am.href = k.m; am.target = '_blank'; am.rel = 'noopener'; am.textContent = '[gmina]'; am.title = k.m; links.appendChild(am); }
-        var tag = document.createElement('span'); tag.className = 'item-tag'; tag.textContent = (k.o ? 'W ofercie · ' : '') + k.d;
+        var tag = document.createElement('span'); tag.className = 'item-tag';
+        tag.textContent = (k.o ? 'W ofercie · ' : (st ? ((REASON_LABELS[st.reason] || 'Sprawdzone') + ' · ') : '')) + k.d;
         main.appendChild(links); main.appendChild(tag);
+        if (st && st.note) { var sn = document.createElement('span'); sn.className = 'status-note'; sn.textContent = st.note; sn.title = st.note; main.appendChild(sn); }
         if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
+        var btns = document.createElement('div'); btns.className = 'item-btns';
         var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-locate'; btn.textContent = 'Pokaż';
         btn.addEventListener('click', function () {
           showSelected(k);
           if (mode === 'online' && leafletMap && polygonsByIdx[idx]) {
             var poly = polygonsByIdx[idx];
             leafletMap.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 11 });
-            poly.setStyle(styleFor(k.o, true)); poly.openTooltip();
-            setTimeout(function () { poly.setStyle(styleFor(k.o, false)); }, 1800);
+            poly.setStyle(styleFor(k.o, true, !!getStatus(k.n))); poly.openTooltip();
+            setTimeout(function () { poly.setStyle(styleFor(k.o, false, !!getStatus(k.n))); }, 1800);
           } else { setActive(idx); focusRegionOffline(idx); }
           stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
-        li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, true)); else setActive(idx); });
-        li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false)); else setActive(-1); });
-        li.appendChild(main); li.appendChild(btn); frag.appendChild(li);
+        btns.appendChild(btn);
+        if (!k.o) {
+          var markBtn = document.createElement('button');
+          markBtn.type = 'button';
+          markBtn.className = 'btn-mark';
+          markBtn.textContent = st ? 'Edytuj' : 'Sprawdzony';
+          markBtn.addEventListener('click', function () { openStatusModal(k); });
+          btns.appendChild(markBtn);
+        }
+        li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, true, !!getStatus(k.n))); else setActive(idx); });
+        li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false, !!getStatus(k.n))); else setActive(-1); });
+        li.appendChild(main); li.appendChild(btns); frag.appendChild(li);
       });
       listEl.textContent = ''; listEl.appendChild(frag);
       countEl.textContent = 'Wyświetlono ' + filtered.length + ' z ' + regions.length + ' rejonów.';
