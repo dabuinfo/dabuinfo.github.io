@@ -2302,15 +2302,23 @@
     locatorClearBtn.textContent = t('loc_clear');
 
     var offerCnt = regions.filter(function (x) { return x.o; }).length;
-    var otherCnt = regions.length - offerCnt;
+    var checkedCnt = regions.filter(function (x) { return !x.o && !!getRegionStatus(x.n); }).length;
+    var otherCnt = regions.length - offerCnt - checkedCnt;
     var legOffer = document.querySelector('.legende .leg-item strong');
     if (legOffer) legOffer.textContent = t('leg_offer', { c: offerCnt });
     var legItems = document.querySelectorAll('.legende .leg-item');
-    if (legItems.length > 1) {
-      var sw = legItems[1].querySelector('i');
+    if (legItems.length > 2) {
+      var sw1 = legItems[1].querySelector('i');
       legItems[1].textContent = '';
-      if (sw) legItems[1].appendChild(sw);
-      legItems[1].appendChild(document.createTextNode(t('leg_other', { c: otherCnt })));
+      if (sw1) legItems[1].appendChild(sw1);
+      var spChk = document.createElement('span');
+      spChk.id = 'leg-checked';
+      spChk.textContent = t('leg_checked', { c: checkedCnt });
+      legItems[1].appendChild(spChk);
+      var sw2 = legItems[2].querySelector('i');
+      legItems[2].textContent = '';
+      if (sw2) legItems[2].appendChild(sw2);
+      legItems[2].appendChild(document.createTextNode(t('leg_other', { c: otherCnt })));
     }
 
     var opLbl = opacitySlider.parentElement;
