@@ -1010,7 +1010,7 @@
   var apiRawMatrix = null;
   var apiState = 'loading'; // 'loading' | 'ready' | 'error'
   var pendingInfoRegion = null;
-  var API_CACHE_KEY = 'dabu_avail_cache_v1';
+  var API_CACHE_KEY = 'dabu_avail_cache_v2';
   var API_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minut
   var loadingTipTimer = null;
   var LOADING_TIPS = [
@@ -1046,10 +1046,7 @@
     if (cached) {
       apiRawMatrix = cached.data;
       apiState = 'ready';
-      // Jeśli cache świeży (< 30 min), nie czekamy na sieć
-      if (Date.now() - cached.ts < API_CACHE_TTL_MS) {
-        return;
-      }
+      // Stale-while-revalidate: pokazujemy cache od razu, a w tle zawsze odświeżamy z API
     }
 
     var d = new Date();
