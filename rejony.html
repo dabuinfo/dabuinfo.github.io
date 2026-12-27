@@ -1440,10 +1440,9 @@
       if (cached && cached.statuses) {
         regionStatuses = cached.statuses;
         refreshStatusesUI();
-        if (Date.now() - Number(cached.ts || 0) < STATUS_CACHE_TTL_MS) return;
       }
     } catch (e) {}
-    fetch(REPORT_ENDPOINT + '?action=getRegionStatuses')
+    fetch(REPORT_ENDPOINT + '?action=getRegionStatuses&t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.ok && data.statuses) {

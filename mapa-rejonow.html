@@ -787,6 +787,15 @@
             return;
           }
           regionStatuses = data.statuses || {};
+          try {
+            var pubSt = {};
+            Object.keys(regionStatuses).forEach(function (rn) {
+              if (regionStatuses[rn] && regionStatuses[rn].reason) {
+                pubSt[rn] = { reason: regionStatuses[rn].reason, updatedAt: regionStatuses[rn].updatedAt || '' };
+              }
+            });
+            localStorage.setItem('dabu_statuses_cache_v1', JSON.stringify({ ts: Date.now(), statuses: pubSt }));
+          } catch (e) {}
           refreshAfterStatusChange();
           statusMsg.textContent = 'Zapisano ✓';
           statusMsg.className = 'ok';
