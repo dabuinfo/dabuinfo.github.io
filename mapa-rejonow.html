@@ -549,6 +549,7 @@
     <p class="sub" style="margin:0 0 8px;">Rejon: <strong id="status-region-name"></strong></p>
     <form id="status-form">
       <div class="reason-group">
+        <label class="reason-opt"><input type="radio" name="reason" value="offer"> ✅ W ofercie (dodaj do dostępnych rejonów)</label>
         <label class="reason-opt"><input type="radio" name="reason" value="email" checked> 📧 Tylko odpowiedź e-mailowa</label>
         <label class="reason-opt"><input type="radio" name="reason" value="post"> ✉️ Tylko poczta tradycyjna</label>
         <label class="reason-opt"><input type="radio" name="reason" value="phone"> 📞 Tylko telefon / indywidualnie</label>
@@ -682,6 +683,7 @@
   function initMapApp(regions, initialStatuses, activeIdToken) {
     var regionStatuses = initialStatuses || {};
     var REASON_LABELS = {
+      offer: '✅ W ofercie',
       email: '📧 Tylko e-mail',
       post: '✉️ Tylko poczta tradycyjna',
       phone: '📞 Tylko telefon / indywidualnie'
@@ -690,10 +692,19 @@
     function getStatus(regionName) {
       return regionStatuses && regionStatuses[regionName] ? regionStatuses[regionName] : null;
     }
+    function isOffer(k) {
+      var st = getStatus(k.n);
+      return !!k.o || !!(st && st.reason === 'offer');
+    }
+    function getCheckedStatus(k) {
+      if (isOffer(k)) return null;
+      var st = getStatus(k.n);
+      return st && st.reason !== 'offer' ? st : null;
+    }
 
     function updateCounters() {
-      var offerCnt = regions.filter(function (x) { return x.o; }).length;
-      var checkedCnt = regions.filter(function (x) { return !x.o && !!getStatus(x.n); }).length;
+      var offerCnt = regions.filter(function (x) { return isOffer(x); }).length;
+      var checkedCnt = regions.filter(function (x) { return !!getCheckedStatus(x); }).length;
       var otherCnt = regions.length - offerCnt - checkedCnt;
       var orderCnt = regions.filter(function (x) { return !!x.b; }).length;
       document.getElementById('summary-sub').textContent =
@@ -758,7 +769,7 @@
       updateCounters();
       regions.forEach(function (k, idx) {
         if (pathsByIdx[idx]) {
-          var cls = k.o ? 'offer' : (getStatus(k.n) ? 'checked' : 'other');
+          var cls = isOffer(k) ? 'offer' : (getCheckedStatus(k) ? 'checked' : 'other');
           pathsByIdx[idx].setAttribute('class', 'region ' + cls);
         }
       });
@@ -850,16 +861,18 @@
     }
 
     function showSelected(k) {
-      var st = !k.o ? getStatus(k.n) : null;
-      selectedBar.classList.toggle('is-offer', !!k.o);
+      var off = isOffer(k);
+      var st = getCheckedStatus(k);
+      var dynSt = getStatus(k.n);
+      selectedBar.classList.toggle('is-offer', off);
       selectedBar.classList.toggle('is-checked', !!st);
-      var suffix = k.o ? ' — W OFERCIE dabu-info.com' : (st ? (' — Sprawdzone: ' + (REASON_LABELS[st.reason] || st.reason)) : '');
+      var suffix = off ? ' — W OFERCIE dabu-info.com' : (st ? (' — Sprawdzone: ' + (REASON_LABELS[st.reason] || st.reason)) : '');
       selectedLabel.textContent = k.n + ' (' + k.d + ')' + suffix;
       if (k.s && k.s.length) {
         selectedSub.textContent = 'Miejscowości / wpisy z listy: ' + k.s.join(', ');
         selectedSub.hidden = false;
-      } else if (st && st.note) {
-        selectedSub.textContent = 'Notatka: ' + st.note;
+      } else if (dynSt && dynSt.note) {
+        selectedSub.textContent = 'Notatka: ' + dynSt.note;
         selectedSub.hidden = false;
       } else {
         selectedSub.hidden = true;
@@ -885,7 +898,7 @@
         selectedMark.hidden = true;
       } else {
         selectedMark.hidden = false;
-        selectedMark.textContent = st ? 'Edytuj status' : 'Oznacz jako sprawdzony';
+        selectedMark.textContent = off ? 'Zarządzaj ofertą' : (st ? 'Edytuj status' : '+ Do oferty / Status');
         selectedMark.onclick = function () { openStatusModal(k); };
       }
     }
@@ -1029,7 +1042,7 @@
     function updatePolyStyles() {
       if (!leafletMap) return;
       regions.forEach(function (k, idx) {
-        if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false, !!getStatus(k.n)));
+        if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(isOffer(k), false, !!getCheckedStatus(k)));
       });
     }
     opacitySlider.addEventListener('input', function () {
@@ -1062,12 +1075,13 @@
 
       var layers = regions.map(function (k, idx) {
         var tip = document.createElement('span');
-        var st0 = getStatus(k.n);
-        tip.textContent = k.n + (k.o ? ' ✓ W ofercie' : (st0 ? ' · Sprawdzone' : '')) + ' · ' + k.d;
-        var poly = L.polygon(k.r, styleFor(k.o, false, !!st0))
+        var off0 = isOffer(k);
+        var st0 = getCheckedStatus(k);
+        tip.textContent = k.n + (off0 ? ' ✓ W ofercie' : (st0 ? ' · Sprawdzone' : '')) + ' · ' + k.d;
+        var poly = L.polygon(k.r, styleFor(off0, false, !!st0))
           .bindTooltip(tip, { sticky: true })
-          .on('mouseover', function () { poly.setStyle(styleFor(k.o, true, !!getStatus(k.n))); showSelected(k); })
-          .on('mouseout', function () { poly.setStyle(styleFor(k.o, false, !!getStatus(k.n))); })
+          .on('mouseover', function () { poly.setStyle(styleFor(isOffer(k), true, !!getCheckedStatus(k))); showSelected(k); })
+          .on('mouseout', function () { poly.setStyle(styleFor(isOffer(k), false, !!getCheckedStatus(k))); })
           .on('click', function () { showSelected(k); window.open(k.u, '_blank', 'noopener'); })
           .addTo(leafletMap);
         polygonsByIdx[idx] = poly;
@@ -1143,10 +1157,11 @@
     function renderList() {
       var q = norm(searchEl.value);
       var filtered = indexed.filter(function (x) {
-        var st = !x.item.o ? getStatus(x.item.n) : null;
-        if (currentFilter === 'offer' && !x.item.o) return false;
-        if (currentFilter === 'checked' && (x.item.o || !st)) return false;
-        if (currentFilter === 'other' && (x.item.o || !!st)) return false;
+        var off = isOffer(x.item);
+        var st = getCheckedStatus(x.item);
+        if (currentFilter === 'offer' && !off) return false;
+        if (currentFilter === 'checked' && !st) return false;
+        if (currentFilter === 'other' && (off || !!st)) return false;
         if (currentFilter === 'order' && !x.item.b) return false;
         if (q && x.key.indexOf(q) < 0) return false;
         return true;
@@ -1154,18 +1169,20 @@
       var frag = document.createDocumentFragment();
       filtered.forEach(function (x) {
         var k = x.item, idx = x.idx;
-        var st = !k.o ? getStatus(k.n) : null;
+        var off = isOffer(k);
+        var st = getCheckedStatus(k);
+        var dynSt = getStatus(k.n);
         var li = document.createElement('li');
-        li.className = k.o ? 'is-offer' : (st ? 'is-checked' : 'is-other');
+        li.className = off ? 'is-offer' : (st ? 'is-checked' : 'is-other');
         var main = document.createElement('div'); main.className = 'item-main';
         var links = document.createElement('div'); links.className = 'item-links';
         var a = document.createElement('a'); a.className = 'main-link'; a.href = k.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = k.n; a.title = k.u; links.appendChild(a);
         if (k.b) { var ab = document.createElement('a'); ab.className = 'sub-link'; ab.href = k.b; ab.target = '_blank'; ab.rel = 'noopener'; ab.textContent = '[formularz]'; ab.title = k.b; links.appendChild(ab); }
         if (k.m) { var am = document.createElement('a'); am.className = 'muni-link'; am.href = k.m; am.target = '_blank'; am.rel = 'noopener'; am.textContent = '[gmina]'; am.title = k.m; links.appendChild(am); }
         var tag = document.createElement('span'); tag.className = 'item-tag';
-        tag.textContent = (k.o ? 'W ofercie · ' : (st ? ((REASON_LABELS[st.reason] || 'Sprawdzone') + ' · ') : '')) + k.d;
+        tag.textContent = (off ? 'W ofercie · ' : (st ? ((REASON_LABELS[st.reason] || 'Sprawdzone') + ' · ') : '')) + k.d;
         main.appendChild(links); main.appendChild(tag);
-        if (st && st.note) { var sn = document.createElement('span'); sn.className = 'status-note'; sn.textContent = st.note; sn.title = st.note; main.appendChild(sn); }
+        if (dynSt && dynSt.note) { var sn = document.createElement('span'); sn.className = 'status-note'; sn.textContent = dynSt.note; sn.title = dynSt.note; main.appendChild(sn); }
         if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
         var btns = document.createElement('div'); btns.className = 'item-btns';
         var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-locate'; btn.textContent = 'Pokaż';
@@ -1174,8 +1191,8 @@
           if (mode === 'online' && leafletMap && polygonsByIdx[idx]) {
             var poly = polygonsByIdx[idx];
             leafletMap.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 11 });
-            poly.setStyle(styleFor(k.o, true, !!getStatus(k.n))); poly.openTooltip();
-            setTimeout(function () { poly.setStyle(styleFor(k.o, false, !!getStatus(k.n))); }, 1800);
+            poly.setStyle(styleFor(isOffer(k), true, !!getCheckedStatus(k))); poly.openTooltip();
+            setTimeout(function () { poly.setStyle(styleFor(isOffer(k), false, !!getCheckedStatus(k))); }, 1800);
           } else { setActive(idx); focusRegionOffline(idx); }
           stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
@@ -1184,12 +1201,12 @@
           var markBtn = document.createElement('button');
           markBtn.type = 'button';
           markBtn.className = 'btn-mark';
-          markBtn.textContent = st ? 'Edytuj' : 'Sprawdzony';
+          markBtn.textContent = off ? 'Edytuj ofertę' : (st ? 'Edytuj' : '+ Oferta / Status');
           markBtn.addEventListener('click', function () { openStatusModal(k); });
           btns.appendChild(markBtn);
         }
-        li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, true, !!getStatus(k.n))); else setActive(idx); });
-        li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false, !!getStatus(k.n))); else setActive(-1); });
+        li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(isOffer(k), true, !!getCheckedStatus(k))); else setActive(idx); });
+        li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(isOffer(k), false, !!getCheckedStatus(k))); else setActive(-1); });
         li.appendChild(main); li.appendChild(btns); frag.appendChild(li);
       });
       listEl.textContent = ''; listEl.appendChild(frag);

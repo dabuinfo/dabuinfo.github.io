@@ -1375,6 +1375,15 @@
   function getRegionStatus(name) {
     return regionStatuses && regionStatuses[name] ? regionStatuses[name] : null;
   }
+  function isInOffer(k) {
+    var st = getRegionStatus(k.n);
+    return !!k.o || !!(st && st.reason === 'offer');
+  }
+  function getCheckedStatus(k) {
+    if (isInOffer(k)) return null;
+    var st = getRegionStatus(k.n);
+    return st && st.reason !== 'offer' ? st : null;
+  }
   var checkedModal = document.getElementById('checked-modal');
   var checkedModalClose = document.getElementById('checked-modal-close');
   var checkedModalBadge = document.getElementById('checked-modal-badge');
@@ -1404,9 +1413,11 @@
   });
 
   function refreshStatusesUI() {
-    var offerCnt = regions.filter(function (x) { return x.o; }).length;
-    var checkedCnt = regions.filter(function (x) { return !x.o && !!getRegionStatus(x.n); }).length;
+    var offerCnt = regions.filter(function (x) { return isInOffer(x); }).length;
+    var checkedCnt = regions.filter(function (x) { return !!getCheckedStatus(x); }).length;
     var otherCnt = regions.length - offerCnt - checkedCnt;
+    var lo = document.querySelector('.legende .leg-item strong');
+    if (lo) lo.textContent = t('leg_offer', { c: offerCnt });
     var lc = document.getElementById('leg-checked');
     if (lc) lc.textContent = t('leg_checked', { c: checkedCnt });
     var legItems = document.querySelectorAll('.legende .leg-item');
@@ -1418,13 +1429,14 @@
     }
     filterBtns.forEach(function (b) {
       var f = b.getAttribute('data-f');
-      if (f === 'checked') b.textContent = t('f_checked', { c: checkedCnt });
+      if (f === 'offer') b.textContent = t('f_offer', { c: offerCnt });
+      else if (f === 'checked') b.textContent = t('f_checked', { c: checkedCnt });
       else if (f === 'other') b.textContent = t('f_other', { c: otherCnt });
     });
     if (typeof pathsByIdx !== 'undefined' && pathsByIdx.length) {
       regions.forEach(function (k, idx) {
         if (pathsByIdx[idx]) {
-          pathsByIdx[idx].setAttribute('class', 'region ' + (k.o ? 'offer' : (getRegionStatus(k.n) ? 'checked' : 'other')));
+          pathsByIdx[idx].setAttribute('class', 'region ' + (isInOffer(k) ? 'offer' : (getCheckedStatus(k) ? 'checked' : 'other')));
         }
       });
     }
@@ -1559,12 +1571,13 @@
   });
 
   function showSelected(k) {
-    var st = !k.o ? getRegionStatus(k.n) : null;
-    selectedBar.classList.toggle('is-offer', !!k.o);
+    var off = isInOffer(k);
+    var st = getCheckedStatus(k);
+    selectedBar.classList.toggle('is-offer', off);
     selectedBar.classList.toggle('is-checked', !!st);
-    selectedLabel.textContent = k.o ? t('sel_in_offer', { n: k.n }) : (st ? (k.n + ' — ' + t('chk_short')) : t('sel_not_offer', { n: k.n }));
+    selectedLabel.textContent = off ? t('sel_in_offer', { n: k.n }) : (st ? (k.n + ' — ' + t('chk_short')) : t('sel_not_offer', { n: k.n }));
     selectedSub.hidden = true;
-    if (k.o) {
+    if (off) {
       selectedGo.hidden = false;
       selectedGo.onclick = function () { openInfoModal(k); };
       selectedReport.hidden = true;
@@ -1615,10 +1628,10 @@
 
     var path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', dParts.join(''));
-    path.setAttribute('class', 'region ' + (k.o ? 'offer' : (getRegionStatus(k.n) ? 'checked' : 'other')));
+    path.setAttribute('class', 'region ' + (isInOffer(k) ? 'offer' : (getCheckedStatus(k) ? 'checked' : 'other')));
 
     function onEnter() {
-      var stT = !k.o ? getRegionStatus(k.n) : null; tooltip.textContent = k.o ? t('tip_offer', { n: k.n }) : (stT ? (k.n + ' — ' + t('chk_short')) : t('tip_other', { n: k.n }));
+      var offT = isInOffer(k); var stT = getCheckedStatus(k); tooltip.textContent = offT ? t('tip_offer', { n: k.n }) : (stT ? (k.n + ' — ' + t('chk_short')) : t('tip_other', { n: k.n }));
       tooltip.hidden = false;
       showSelected(k);
     }
@@ -1637,8 +1650,8 @@
       if (moved) return;
       setActive(idx);
       showSelected(k);
-      var stC = !k.o ? getRegionStatus(k.n) : null;
-      if (k.o) openInfoModal(k);
+      var stC = getCheckedStatus(k);
+      if (isInOffer(k)) openInfoModal(k);
       else if (stC) openCheckedModal(k, stC);
       else openReportModal(k.n);
     });
@@ -1723,7 +1736,7 @@
   function updatePolyStyles() {
     if (!leafletMap) return;
     regions.forEach(function (k, idx) {
-      if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(k.o, false, !!getRegionStatus(k.n)));
+      if (polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(isInOffer(k), false, !!getCheckedStatus(k)));
     });
   }
   opacitySlider.addEventListener('input', function () {
@@ -1757,14 +1770,14 @@
     var layers = regions.map(function (k, idx) {
       var tip = document.createElement('span');
       tip.textContent = k.o ? t('tip_offer_s', { n: k.n }) : t('tip_other', { n: k.n });
-      var poly = L.polygon(k.r, styleFor(k.o, false, !!getRegionStatus(k.n)))
+      var poly = L.polygon(k.r, styleFor(isInOffer(k), false, !!getCheckedStatus(k)))
         .bindTooltip(tip, { sticky: true })
-        .on('mouseover', function () { poly.setStyle(styleFor(k.o, true, !!getRegionStatus(k.n))); showSelected(k); })
-        .on('mouseout', function () { poly.setStyle(styleFor(k.o, false, !!getRegionStatus(k.n))); })
+        .on('mouseover', function () { poly.setStyle(styleFor(isInOffer(k), true, !!getCheckedStatus(k))); showSelected(k); })
+        .on('mouseout', function () { poly.setStyle(styleFor(isInOffer(k), false, !!getCheckedStatus(k))); })
         .on('click', function () {
           showSelected(k);
-          var stL = !k.o ? getRegionStatus(k.n) : null;
-          if (k.o) openInfoModal(k);
+          var stL = getCheckedStatus(k);
+          if (isInOffer(k)) openInfoModal(k);
           else if (stL) openCheckedModal(k, stL);
           else openReportModal(k.n);
         })
@@ -1869,10 +1882,10 @@
   function renderList() {
     var q = norm(searchEl.value);
     var filtered = indexed.filter(function (x) {
-      var stF = !x.item.o ? getRegionStatus(x.item.n) : null;
-      if (currentFilter === 'offer' && !x.item.o) return false;
-      if (currentFilter === 'checked' && (x.item.o || !stF)) return false;
-      if (currentFilter === 'other' && (x.item.o || !!stF)) return false;
+      var offF = isInOffer(x.item); var stF = getCheckedStatus(x.item);
+      if (currentFilter === 'offer' && !offF) return false;
+      if (currentFilter === 'checked' && !stF) return false;
+      if (currentFilter === 'other' && (offF || !!stF)) return false;
       if (q && x.key.indexOf(q) < 0) return false;
       return true;
     });
@@ -1880,8 +1893,8 @@
     filtered.forEach(function (x) {
       var k = x.item, idx = x.idx;
       var li = document.createElement('li');
-      var stCard = !k.o ? getRegionStatus(k.n) : null;
-      li.className = k.o ? 'is-offer' : (stCard ? 'is-checked' : 'is-other');
+      var offCard = isInOffer(k); var stCard = getCheckedStatus(k);
+      li.className = offCard ? 'is-offer' : (stCard ? 'is-checked' : 'is-other');
       var main = document.createElement('div'); main.className = 'item-main';
 
       var nameEl = document.createElement('span');
@@ -1891,15 +1904,15 @@
 
       var tag = document.createElement('span');
       tag.className = 'item-tag';
-      tag.textContent = (k.l ? (k.l + ' · ') : '') + (k.o ? t('card_offer') : (stCard ? t('chk_short') : t('card_other')));
+      tag.textContent = (k.l ? (k.l + ' · ') : '') + (offCard ? t('card_offer') : (stCard ? t('chk_short') : t('card_other')));
       main.appendChild(tag);
 
       li.setAttribute('role', 'button');
       li.setAttribute('tabindex', '0');
       li.addEventListener('click', function () {
         showSelected(k);
-        var stClk = !k.o ? getRegionStatus(k.n) : null;
-        if (k.o) openInfoModal(k);
+        var stClk = getCheckedStatus(k);
+        if (isInOffer(k)) openInfoModal(k);
         else if (stClk) openCheckedModal(k, stClk);
         else openReportModal(k.n);
       });
@@ -2116,7 +2129,7 @@
     // 2. Dokładny dystans do najbliższej granicy każdego dostępnego rejonu
     var offerList = [];
     for (var j = 0; j < regions.length; j++) {
-      if (!regions[j].o) continue;
+      if (!isInOffer(regions[j])) continue;
       var isHome = homeRegion && homeRegion.n === regions[j].n;
       var np = isHome ? { dist: 0, pt: { lat: userPin.lat, lon: userPin.lon } } : nearestPointOnRegion(userPin.lat, userPin.lon, regions[j]);
       var dist = isHome ? 0 : Math.round(np.dist);
@@ -2135,17 +2148,17 @@
     // Baner powiatu klienta
     if (homeRegion) {
       var banner = document.createElement('div');
-      banner.className = 'home-region-banner ' + (homeRegion.o ? 'in-offer' : 'not-offer');
+      banner.className = 'home-region-banner ' + (isInOffer(homeRegion) ? 'in-offer' : 'not-offer');
       var bText = document.createElement('span');
-      if (homeRegion.o) {
+      if (isInOffer(homeRegion)) {
         bText.textContent = t('home_in_offer', { n: homeRegion.n });
       } else {
         bText.textContent = t('home_not_offer', { n: homeRegion.n });
       }
       var bBtn = document.createElement('button');
       bBtn.type = 'button';
-      bBtn.className = homeRegion.o ? 'cta-go' : 'cta-report';
-      bBtn.textContent = t(homeRegion.o ? 'btn_see_terms' : 'btn_report_home');
+      bBtn.className = isInOffer(homeRegion) ? 'cta-go' : 'cta-report';
+      bBtn.textContent = t(isInOffer(homeRegion) ? 'btn_see_terms' : 'btn_report_home');
       bBtn.addEventListener('click', function () {
         if (homeRegion.o) openInfoModal(homeRegion);
         else openReportModal(homeRegion.n);
