@@ -1123,14 +1123,26 @@
     var grouped = Object.create(null);
     var earliestIso = null;
 
+    var regIsCounty = /\b(landkreis|kreis|lk|region|regionalverband)\b/i.test(regionObj.n || '');
     Object.keys(apiRawMatrix || {}).forEach(function (w) {
       var list = apiRawMatrix[w];
       if (!Array.isArray(list)) return;
       list.forEach(function (item) {
         if (!item || !item.nazwa) return;
         var itemNorm = norm(item.nazwa);
-        var itemClean = cleanKey(item.nazwa);
-        var matched = candNorms.indexOf(itemNorm) >= 0 || (itemClean && candKeys.indexOf(itemClean) >= 0);
+        var exactMatch = candNorms.indexOf(itemNorm) >= 0;
+        var matched = exactMatch;
+        if (!matched) {
+          var itemClean = cleanKey(item.nazwa);
+          if (itemClean && candKeys.indexOf(itemClean) >= 0) {
+            var itemIsCounty = /\b(landkreis|kreis|lk|region|regionalverband)\b/i.test(item.nazwa || '');
+            var itemIsCity = /\bstadt\b/i.test(item.nazwa || '');
+            // Nie mieszaj miasta z powiatem o tej samej nazwie (np. Augsburg vs Landkreis Augsburg)
+            if (regIsCounty && itemIsCity) matched = false;
+            else if (!regIsCounty && itemIsCounty) matched = false;
+            else matched = true;
+          }
+        }
         if (!matched) return;
 
         var g = grouped[item.nazwa];
