@@ -556,6 +556,10 @@
         <label class="reason-opt"><input type="radio" name="reason" value="phone"> 📞 Tylko telefon / indywidualnie</label>
       </div>
       <div class="modal-field">
+        <label for="status-gemeinden">Dostępne gminy w tym rejonie (widoczne dla klienta, opcjonalnie)</label>
+        <textarea id="status-gemeinden" maxlength="600" placeholder="Np. Schwedt/Oder lub kilka gmin po przecinku / w osobnych liniach..."></textarea>
+      </div>
+      <div class="modal-field">
         <label for="status-note">Notatka wewnętrzna (tylko dla Ciebie, opcjonalnie)</label>
         <textarea id="status-note" maxlength="400" placeholder="Np. odpowiedź z urzędu z dnia..., brak kalendarza online..."></textarea>
       </div>
@@ -740,6 +744,7 @@
     var statusModalClose = document.getElementById('status-modal-close');
     var statusRegionName = document.getElementById('status-region-name');
     var statusForm = document.getElementById('status-form');
+    var statusGemeinden = document.getElementById('status-gemeinden');
     var statusNote = document.getElementById('status-note');
     var statusClearBtn = document.getElementById('status-clear-btn');
     var statusSaveBtn = document.getElementById('status-save-btn');
@@ -753,6 +758,7 @@
       var reasonVal = st ? st.reason : (k.o ? 'offer' : 'email');
       var rad = statusForm.querySelector('input[name="reason"][value="' + reasonVal + '"]');
       if (rad) rad.checked = true;
+      statusGemeinden.value = st ? (st.gemeinden || '') : '';
       statusNote.value = st ? (st.note || '') : '';
       statusClearBtn.hidden = !st;
       statusSaveBtn.disabled = false;
@@ -805,7 +811,9 @@
             var pubSt = {};
             Object.keys(regionStatuses).forEach(function (rn) {
               if (regionStatuses[rn] && regionStatuses[rn].reason) {
-                pubSt[rn] = { reason: regionStatuses[rn].reason, updatedAt: regionStatuses[rn].updatedAt || '' };
+                var p = { reason: regionStatuses[rn].reason, updatedAt: regionStatuses[rn].updatedAt || '' };
+                if (regionStatuses[rn].gemeinden) p.gemeinden = regionStatuses[rn].gemeinden;
+                pubSt[rn] = p;
               }
             });
             localStorage.setItem('dabu_statuses_cache_v1', JSON.stringify({ ts: Date.now(), statuses: pubSt }));
@@ -832,6 +840,7 @@
         id_token: activeIdToken || loadToken(),
         region: editingRegion.n,
         reason: checkedRad ? checkedRad.value : 'email',
+        gemeinden: statusGemeinden.value.trim(),
         note: statusNote.value.trim()
       });
     });
@@ -871,7 +880,10 @@
       selectedBar.classList.toggle('is-checked', !!st);
       var suffix = off ? ' — W OFERCIE dabu-info.com' : (st ? (' — Sprawdzone: ' + (REASON_LABELS[st.reason] || st.reason)) : '');
       selectedLabel.textContent = k.n + ' (' + k.d + ')' + suffix;
-      if (k.s && k.s.length) {
+      if (dynSt && dynSt.gemeinden) {
+        selectedSub.textContent = 'Dostępne gminy: ' + dynSt.gemeinden + ((k.s && k.s.length) ? (' · Wpisy: ' + k.s.join(', ')) : '');
+        selectedSub.hidden = false;
+      } else if (k.s && k.s.length) {
         selectedSub.textContent = 'Miejscowości / wpisy z listy: ' + k.s.join(', ');
         selectedSub.hidden = false;
       } else if (dynSt && dynSt.note) {
@@ -1185,8 +1197,12 @@
         var tag = document.createElement('span'); tag.className = 'item-tag';
         tag.textContent = (off ? 'W ofercie · ' : (st ? ((REASON_LABELS[st.reason] || 'Sprawdzone') + ' · ') : '')) + k.d;
         main.appendChild(links); main.appendChild(tag);
+        if (dynSt && dynSt.gemeinden) { var sg = document.createElement('span'); sg.className = 'item-sub'; sg.textContent = 'Gminy: ' + dynSt.gemeinden; sg.title = dynSt.gemeinden; main.appendChild(sg); }
         if (dynSt && dynSt.note) { var sn = document.createElement('span'); sn.className = 'status-note'; sn.textContent = dynSt.note; sn.title = dynSt.note; main.appendChild(sn); }
-        if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
+        if (dynSt && dynSt.gemeinden) {
+        selectedSub.textContent = 'Dostępne gminy: ' + dynSt.gemeinden + ((k.s && k.s.length) ? (' · Wpisy: ' + k.s.join(', ')) : '');
+        selectedSub.hidden = false;
+      } else if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
         var btns = document.createElement('div'); btns.className = 'item-btns';
         var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-locate'; btn.textContent = 'Pokaż';
         btn.addEventListener('click', function () {

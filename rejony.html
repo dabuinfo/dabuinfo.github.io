@@ -1197,6 +1197,16 @@
     infoModalTitle.textContent = regionObj.n;
     infoModalBody.textContent = '';
 
+    var gmInit = getRegionGemeinden(regionObj);
+    if (gmInit) {
+      var pGm = document.createElement('p');
+      pGm.className = 'modal-desc';
+      pGm.style.marginBottom = '10px';
+      pGm.style.fontWeight = '600';
+      pGm.textContent = '📍 ' + gmInit;
+      infoModalBody.appendChild(pGm);
+    }
+
     if (apiState === 'loading') {
       var box = document.createElement('div');
       box.className = 'api-loader';
@@ -1429,8 +1439,16 @@
     openReportModal(name);
   });
 
+  function getRegionGemeinden(k) {
+    var st = getRegionStatus(k.n);
+    return (st && st.gemeinden) ? String(st.gemeinden).trim() : '';
+  }
   function regionTipText(k) {
-    if (isInOffer(k)) return t('tip_offer_s', { n: k.n });
+    var gm = getRegionGemeinden(k);
+    if (isInOffer(k)) {
+      var base = t('tip_offer_s', { n: k.n });
+      return gm ? (base + ' (' + (gm.length > 48 ? gm.slice(0, 45) + '…' : gm) + ')') : base;
+    }
     if (getCheckedStatus(k)) return k.n + ' — ' + t('chk_short');
     return t('tip_other', { n: k.n });
   }
@@ -1609,7 +1627,13 @@
     selectedBar.classList.toggle('is-offer', off);
     selectedBar.classList.toggle('is-checked', !!st);
     selectedLabel.textContent = off ? t('sel_in_offer', { n: k.n }) : (st ? (k.n + ' — ' + t('chk_short')) : t('sel_not_offer', { n: k.n }));
-    selectedSub.hidden = true;
+    var gmSel = getRegionGemeinden(k);
+    if (gmSel) {
+      selectedSub.textContent = '📍 ' + gmSel;
+      selectedSub.hidden = false;
+    } else {
+      selectedSub.hidden = true;
+    }
     if (off) {
       selectedGo.hidden = false;
       selectedGo.onclick = function () { openInfoModal(k); };
@@ -1914,7 +1938,7 @@
       if (currentFilter === 'offer' && !offF) return false;
       if (currentFilter === 'checked' && !stF) return false;
       if (currentFilter === 'other' && (offF || !!stF)) return false;
-      if (q && x.key.indexOf(q) < 0) return false;
+      if (q && x.key.indexOf(q) < 0 && norm(getRegionGemeinden(x.item)).indexOf(q) < 0) return false;
       return true;
     });
     var frag = document.createDocumentFragment();
@@ -1932,8 +1956,16 @@
 
       var tag = document.createElement('span');
       tag.className = 'item-tag';
+      var gmCard = getRegionGemeinden(k);
       tag.textContent = (k.l ? (k.l + ' · ') : '') + (offCard ? t('card_offer') : (stCard ? t('chk_short') : t('card_other')));
       main.appendChild(tag);
+      if (gmCard) {
+        var gmEl = document.createElement('span');
+        gmEl.className = 'item-tag';
+        gmEl.style.fontWeight = '600';
+        gmEl.textContent = '📍 ' + gmCard;
+        main.appendChild(gmEl);
+      }
 
       li.setAttribute('role', 'button');
       li.setAttribute('tabindex', '0');
@@ -1948,7 +1980,9 @@
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           showSelected(k);
-          if (k.o) openInfoModal(k);
+          var stKd = getCheckedStatus(k);
+          if (isInOffer(k)) openInfoModal(k);
+          else if (stKd) openCheckedModal(k, stKd);
           else openReportModal(k.n);
         }
       });
