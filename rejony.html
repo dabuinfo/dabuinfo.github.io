@@ -1428,6 +1428,12 @@
     openReportModal(name);
   });
 
+  function regionTipText(k) {
+    if (isInOffer(k)) return t('tip_offer_s', { n: k.n });
+    if (getCheckedStatus(k)) return k.n + ' — ' + t('chk_short');
+    return t('tip_other', { n: k.n });
+  }
+
   function refreshStatusesUI() {
     var offerCnt = regions.filter(function (x) { return isInOffer(x); }).length;
     var checkedCnt = regions.filter(function (x) { return !!getCheckedStatus(x); }).length;
@@ -1453,6 +1459,16 @@
       regions.forEach(function (k, idx) {
         if (pathsByIdx[idx]) {
           pathsByIdx[idx].setAttribute('class', 'region ' + (isInOffer(k) ? 'offer' : (getCheckedStatus(k) ? 'checked' : 'other')));
+        }
+      });
+    }
+    if (typeof polygonsByIdx !== 'undefined' && polygonsByIdx.length) {
+      regions.forEach(function (k, idx) {
+        var poly = polygonsByIdx[idx];
+        if (poly && poly.getTooltip()) {
+          var tipSpan = document.createElement('span');
+          tipSpan.textContent = regionTipText(k);
+          poly.setTooltipContent(tipSpan);
         }
       });
     }
@@ -1780,7 +1796,7 @@
 
     var layers = regions.map(function (k, idx) {
       var tip = document.createElement('span');
-      tip.textContent = k.o ? t('tip_offer_s', { n: k.n }) : t('tip_other', { n: k.n });
+      tip.textContent = regionTipText(k);
       var poly = L.polygon(k.r, styleFor(isInOffer(k), false, !!getCheckedStatus(k)))
         .bindTooltip(tip, { sticky: true })
         .on('mouseover', function () { poly.setStyle(styleFor(isInOffer(k), true, !!getCheckedStatus(k))); showSelected(k); })
