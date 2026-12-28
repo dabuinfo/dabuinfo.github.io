@@ -1426,6 +1426,20 @@
     checkedModalTitle.textContent = k.n;
     var rKey = st && st.reason === 'post' ? 'chk_post' : (st && st.reason === 'phone' ? 'chk_phone' : 'chk_email');
     checkedModalDesc.textContent = t(rKey);
+    var gmEl = document.getElementById('checked-modal-gemeinden');
+    var gm = (st && st.gemeinden) ? String(st.gemeinden).trim() : getRegionGemeinden(k);
+    if (!gmEl && gm) {
+      gmEl = document.createElement('p');
+      gmEl.id = 'checked-modal-gemeinden';
+      gmEl.className = 'modal-desc';
+      gmEl.style.fontWeight = '600';
+      gmEl.style.marginTop = '8px';
+      checkedModalDesc.parentNode.insertBefore(gmEl, checkedModalDesc.nextSibling);
+    }
+    if (gmEl) {
+      gmEl.textContent = gm ? ('📍 ' + gm) : '';
+      gmEl.hidden = !gm;
+    }
     checkedFallbackTxt.textContent = t('chk_fb_txt');
     checkedFallbackBtn.textContent = t('chk_fb_btn');
     checkedModal.hidden = false;
@@ -1449,7 +1463,10 @@
       var base = t('tip_offer_s', { n: k.n });
       return gm ? (base + ' (' + (gm.length > 48 ? gm.slice(0, 45) + '…' : gm) + ')') : base;
     }
-    if (getCheckedStatus(k)) return k.n + ' — ' + t('chk_short');
+    if (getCheckedStatus(k)) {
+      var chkBase = k.n + ' — ' + t('chk_short');
+      return gm ? (chkBase + ' (' + (gm.length > 48 ? gm.slice(0, 45) + '…' : gm) + ')') : chkBase;
+    }
     return t('tip_other', { n: k.n });
   }
 
