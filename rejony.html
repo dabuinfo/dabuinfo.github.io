@@ -1324,49 +1324,16 @@
       infoModalBody.appendChild(bFrac);
     }
 
-    var bTerms = document.createElement('div');
-    bTerms.className = 'info-block';
-    var tTerms = document.createElement('p');
-    tTerms.className = 'info-block-title';
-    tTerms.textContent = weekRange
-      ? (t('terms_title') + ' (' + weekRange.start + ' – ' + weekRange.end + ')')
-      : t('terms_title');
-    bTerms.appendChild(tTerms);
-
     var mergedTerms = Object.create(null);
     matches.forEach(function (g) {
       Object.keys(g.terms).forEach(function (iso) {
-        var src = g.terms[iso];
-        if (!mergedTerms[iso]) {
-          mergedTerms[iso] = { iso: iso, label: src.label, fracSet: Object.create(null) };
-        }
-        Object.keys(src.fracSet).forEach(function (f) { mergedTerms[iso].fracSet[f] = true; });
+        mergedTerms[iso] = true;
       });
     });
 
-    var tKeys = Object.keys(mergedTerms).sort();
-    var anyTerms = tKeys.length > 0;
-    if (anyTerms) {
-      var ul = document.createElement('ul');
-      ul.className = 'term-list';
-      tKeys.forEach(function (iso) {
-        var item = mergedTerms[iso];
-        var li = document.createElement('li');
-        li.className = 'term-row';
-        var spD = document.createElement('span');
-        spD.className = 'term-date';
-        spD.textContent = localizeDateLabel(item.label);
-        var spF = document.createElement('span');
-        spF.className = 'term-frac';
-        spF.textContent = Object.keys(item.fracSet).sort().join(' + ');
-        li.appendChild(spD);
-        li.appendChild(spF);
-        ul.appendChild(li);
-      });
-      bTerms.appendChild(ul);
-    }
-
-    if (!anyTerms) {
+    if (!Object.keys(mergedTerms).length) {
+      var bTerms = document.createElement('div');
+      bTerms.className = 'info-block';
       var pNo = document.createElement('p');
       pNo.className = 'info-freq';
       pNo.style.marginBottom = '10px';
@@ -1378,8 +1345,8 @@
       bAskNo.textContent = t('btn_ask_dates');
       bAskNo.addEventListener('click', function () { openInquiryModal(regionObj.n); });
       bTerms.appendChild(bAskNo);
+      infoModalBody.appendChild(bTerms);
     }
-    infoModalBody.appendChild(bTerms);
   }
 
   function openInfoModal(regionObj) {
@@ -2297,7 +2264,7 @@
       dt.className = 'near-date';
       if (apiState === 'ready' && apiRawMatrix) {
         var res = collectRegionMatches(k);
-        dt.textContent = res.weekRange ? t('near_week', { d: res.weekRange.start }) : t('near_ask');
+        dt.textContent = res.weekRange ? t('near_check') : t('near_ask');
       } else if (apiState === 'loading') {
         dt.textContent = t('near_checking');
       } else {
