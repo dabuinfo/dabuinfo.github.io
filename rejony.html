@@ -1398,8 +1398,19 @@
   var regionStatuses = Object.create(null);
   var STATUS_CACHE_KEY = 'dabu_statuses_cache_v1';
   var STATUS_CACHE_TTL_MS = 10 * 60 * 1000;
+  var STATUS_NAME_ALIASES = {
+    'Schwedt/Oder (tylko miasto)': ['Landkreis Uckermark']
+  };
   function getRegionStatus(name) {
-    return regionStatuses && regionStatuses[name] ? regionStatuses[name] : null;
+    if (!regionStatuses) return null;
+    if (regionStatuses[name]) return regionStatuses[name];
+    var al = STATUS_NAME_ALIASES[name];
+    if (al) {
+      for (var i = 0; i < al.length; i++) {
+        if (regionStatuses[al[i]]) return regionStatuses[al[i]];
+      }
+    }
+    return null;
   }
   function isInOffer(k) {
     var st = getRegionStatus(k.n);
