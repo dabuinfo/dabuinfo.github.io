@@ -1470,6 +1470,14 @@
     var st = getRegionStatus(k.n);
     return (st && st.gemeinden) ? String(st.gemeinden).trim() : '';
   }
+  function getRegionGemeindenList(k) {
+    var gm = getRegionGemeinden(k);
+    if (!gm) return [];
+    return gm.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function isPartialOffer(k) {
+    return !isInOffer(k) && getRegionGemeindenList(k).length > 0;
+  }
   function regionTipText(k) {
     var gm = getRegionGemeinden(k);
     if (isInOffer(k)) {
@@ -1485,10 +1493,12 @@
 
   function refreshStatusesUI() {
     var offerCnt = regions.filter(function (x) { return isInOffer(x); }).length;
+    var partialGmCnt = regions.reduce(function (sum, x) { return sum + (isPartialOffer(x) ? getRegionGemeindenList(x).length : 0); }, 0);
+    var displayOfferCnt = offerCnt + partialGmCnt;
     var checkedCnt = regions.filter(function (x) { return !!getCheckedStatus(x); }).length;
     var otherCnt = regions.length - offerCnt - checkedCnt;
     var lo = document.querySelector('.legende .leg-item strong');
-    if (lo) lo.textContent = t('leg_offer', { c: offerCnt });
+    if (lo) lo.textContent = t('leg_offer', { c: displayOfferCnt });
     var lc = document.getElementById('leg-checked');
     if (lc) lc.textContent = t('leg_checked', { c: checkedCnt });
     var legItems = document.querySelectorAll('.legende .leg-item');
@@ -1500,7 +1510,7 @@
     }
     filterBtns.forEach(function (b) {
       var f = b.getAttribute('data-f');
-      if (f === 'offer') b.textContent = t('f_offer', { c: offerCnt });
+      if (f === 'offer') b.textContent = t('f_offer', { c: displayOfferCnt });
       else if (f === 'checked') b.textContent = t('f_checked', { c: checkedCnt });
       else if (f === 'other') b.textContent = t('f_other', { c: otherCnt });
     });
@@ -1969,7 +1979,7 @@
     var q = norm(searchEl.value);
     var filtered = indexed.filter(function (x) {
       var offF = isInOffer(x.item); var stF = getCheckedStatus(x.item);
-      if (currentFilter === 'offer' && !offF) return false;
+      if (currentFilter === 'offer' && !offF && !isPartialOffer(x.item)) return false;
       if (currentFilter === 'checked' && !stF) return false;
       if (currentFilter === 'other' && (offF || !!stF)) return false;
       if (q && x.key.indexOf(q) < 0 && norm(getRegionGemeinden(x.item)).indexOf(q) < 0) return false;
@@ -1979,8 +1989,8 @@
     filtered.forEach(function (x) {
       var k = x.item, idx = x.idx;
       var li = document.createElement('li');
-      var offCard = isInOffer(k); var stCard = getCheckedStatus(k);
-      li.className = offCard ? 'is-offer' : (stCard ? 'is-checked' : 'is-other');
+      var offCard = isInOffer(k); var stCard = getCheckedStatus(k); var partCard = isPartialOffer(k);
+      li.className = (offCard || (currentFilter === 'offer' && partCard)) ? 'is-offer' : (stCard ? 'is-checked' : 'is-other');
       var main = document.createElement('div'); main.className = 'item-main';
 
       var nameEl = document.createElement('span');

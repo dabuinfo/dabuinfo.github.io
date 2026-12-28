@@ -710,18 +710,28 @@
       if (!st || st.reason === 'offer' || st.reason === 'other') return null;
       return st;
     }
+    function getGemeindenList(k) {
+      var st = getStatus(k.n);
+      if (!st || !st.gemeinden) return [];
+      return String(st.gemeinden).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    function isPartialOffer(k) {
+      return !isOffer(k) && getGemeindenList(k).length > 0;
+    }
 
     function updateCounters() {
       var offerCnt = regions.filter(function (x) { return isOffer(x); }).length;
+      var partialGmCnt = regions.reduce(function (sum, x) { return sum + (isPartialOffer(x) ? getGemeindenList(x).length : 0); }, 0);
+      var displayOfferCnt = offerCnt + partialGmCnt;
       var checkedCnt = regions.filter(function (x) { return !!getCheckedStatus(x); }).length;
       var otherCnt = regions.length - offerCnt - checkedCnt;
       var orderCnt = regions.filter(function (x) { return !!x.b; }).length;
       document.getElementById('summary-sub').textContent =
         'Wszystkie ' + regions.length + ' rejonów — kliknij obszar na mapie, aby otworzyć oficjalną stronę operatora Abfall / Sperrmüll.';
-      document.getElementById('leg-offer').textContent = 'W ofercie (dabu-info.com): ' + offerCnt;
+      document.getElementById('leg-offer').textContent = 'W ofercie (dabu-info.com): ' + displayOfferCnt;
       document.getElementById('leg-checked').textContent = 'Sprawdzone: ' + checkedCnt;
       document.getElementById('leg-other').textContent = 'Do sprawdzenia: ' + otherCnt;
-      document.getElementById('f-offer').textContent = 'W ofercie dabu-info.com (' + offerCnt + ')';
+      document.getElementById('f-offer').textContent = 'W ofercie dabu-info.com (' + displayOfferCnt + ')';
       document.getElementById('f-all').textContent = 'Wszystkie (' + regions.length + ')';
       document.getElementById('f-checked').textContent = 'Sprawdzone (' + checkedCnt + ')';
       document.getElementById('f-other').textContent = 'Do sprawdzenia (' + otherCnt + ')';
@@ -1176,11 +1186,12 @@
       var filtered = indexed.filter(function (x) {
         var off = isOffer(x.item);
         var st = getCheckedStatus(x.item);
-        if (currentFilter === 'offer' && !off) return false;
+        if (currentFilter === 'offer' && !off && !isPartialOffer(x.item)) return false;
         if (currentFilter === 'checked' && !st) return false;
         if (currentFilter === 'other' && (off || !!st)) return false;
         if (currentFilter === 'order' && !x.item.b) return false;
-        if (q && x.key.indexOf(q) < 0) return false;
+        var stQ = getStatus(x.item.n);
+        if (q && x.key.indexOf(q) < 0 && norm((stQ && stQ.gemeinden) || '').indexOf(q) < 0) return false;
         return true;
       });
       var frag = document.createDocumentFragment();
@@ -1190,7 +1201,8 @@
         var st = getCheckedStatus(k);
         var dynSt = getStatus(k.n);
         var li = document.createElement('li');
-        li.className = off ? 'is-offer' : (st ? 'is-checked' : 'is-other');
+        var part = isPartialOffer(k);
+        li.className = (off || (currentFilter === 'offer' && part)) ? 'is-offer' : (st ? 'is-checked' : 'is-other');
         var main = document.createElement('div'); main.className = 'item-main';
         var links = document.createElement('div'); links.className = 'item-links';
         var a = document.createElement('a'); a.className = 'main-link'; a.href = k.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = k.n; a.title = k.u; links.appendChild(a);
@@ -1201,10 +1213,7 @@
         main.appendChild(links); main.appendChild(tag);
         if (dynSt && dynSt.gemeinden) { var sg = document.createElement('span'); sg.className = 'item-sub'; sg.textContent = 'Gminy: ' + dynSt.gemeinden; sg.title = dynSt.gemeinden; main.appendChild(sg); }
         if (dynSt && dynSt.note) { var sn = document.createElement('span'); sn.className = 'status-note'; sn.textContent = dynSt.note; sn.title = dynSt.note; main.appendChild(sn); }
-        if (dynSt && dynSt.gemeinden) {
-        selectedSub.textContent = 'Dostępne gminy: ' + dynSt.gemeinden + ((k.s && k.s.length) ? (' · Wpisy: ' + k.s.join(', ')) : '');
-        selectedSub.hidden = false;
-      } else if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
+        if (k.s && k.s.length) { var sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = k.s.join(', '); sub.title = k.s.join(', '); main.appendChild(sub); }
         var btns = document.createElement('div'); btns.className = 'item-btns';
         var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-locate'; btn.textContent = 'Pokaż';
         btn.addEventListener('click', function () {
