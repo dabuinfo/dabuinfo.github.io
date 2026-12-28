@@ -1393,12 +1393,13 @@
   }
   function isInOffer(k) {
     var st = getRegionStatus(k.n);
-    return !!k.o || !!(st && st.reason === 'offer');
+    if (st) return st.reason === 'offer';
+    return !!k.o;
   }
   function getCheckedStatus(k) {
-    if (isInOffer(k)) return null;
     var st = getRegionStatus(k.n);
-    return st && st.reason !== 'offer' ? st : null;
+    if (!st || st.reason === 'offer' || st.reason === 'other') return null;
+    return st;
   }
   var checkedModal = document.getElementById('checked-modal');
   var checkedModalClose = document.getElementById('checked-modal-close');

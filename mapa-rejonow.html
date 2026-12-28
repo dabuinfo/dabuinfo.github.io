@@ -550,6 +550,7 @@
     <form id="status-form">
       <div class="reason-group">
         <label class="reason-opt"><input type="radio" name="reason" value="offer"> ✅ W ofercie (dodaj do dostępnych rejonów)</label>
+        <label class="reason-opt"><input type="radio" name="reason" value="other"> ⬜ Do sprawdzenia (usuń z oferty)</label>
         <label class="reason-opt"><input type="radio" name="reason" value="email" checked> 📧 Tylko odpowiedź e-mailowa</label>
         <label class="reason-opt"><input type="radio" name="reason" value="post"> ✉️ Tylko poczta tradycyjna</label>
         <label class="reason-opt"><input type="radio" name="reason" value="phone"> 📞 Tylko telefon / indywidualnie</label>
@@ -684,6 +685,7 @@
     var regionStatuses = initialStatuses || {};
     var REASON_LABELS = {
       offer: '✅ W ofercie',
+      other: '⬜ Do sprawdzenia',
       email: '📧 Tylko e-mail',
       post: '✉️ Tylko poczta tradycyjna',
       phone: '📞 Tylko telefon / indywidualnie'
@@ -694,12 +696,13 @@
     }
     function isOffer(k) {
       var st = getStatus(k.n);
-      return !!k.o || !!(st && st.reason === 'offer');
+      if (st) return st.reason === 'offer';
+      return !!k.o;
     }
     function getCheckedStatus(k) {
-      if (isOffer(k)) return null;
       var st = getStatus(k.n);
-      return st && st.reason !== 'offer' ? st : null;
+      if (!st || st.reason === 'offer' || st.reason === 'other') return null;
+      return st;
     }
 
     function updateCounters() {
@@ -747,7 +750,7 @@
       editingRegion = k;
       var st = getStatus(k.n);
       statusRegionName.textContent = k.n;
-      var reasonVal = st ? st.reason : 'email';
+      var reasonVal = st ? st.reason : (k.o ? 'offer' : 'email');
       var rad = statusForm.querySelector('input[name="reason"][value="' + reasonVal + '"]');
       if (rad) rad.checked = true;
       statusNote.value = st ? (st.note || '') : '';
@@ -894,13 +897,9 @@
       } else {
         selectedMuni.hidden = true;
       }
-      if (k.o) {
-        selectedMark.hidden = true;
-      } else {
-        selectedMark.hidden = false;
-        selectedMark.textContent = off ? 'Zarządzaj ofertą' : (st ? 'Edytuj status' : '+ Do oferty / Status');
-        selectedMark.onclick = function () { openStatusModal(k); };
-      }
+      selectedMark.hidden = false;
+      selectedMark.textContent = off ? 'Zmień status / usuń' : (st ? 'Edytuj status' : '+ Do oferty / Status');
+      selectedMark.onclick = function () { openStatusModal(k); };
     }
 
     var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -943,7 +942,7 @@
 
       var path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', dParts.join(''));
-      path.setAttribute('class', 'region ' + (k.o ? 'offer' : (getStatus(k.n) ? 'checked' : 'other')));
+      path.setAttribute('class', 'region ' + (isOffer(k) ? 'offer' : (getCheckedStatus(k) ? 'checked' : 'other')));
 
       link.addEventListener('mouseenter', function () {
         tooltip.textContent = k.n + (isOffer(k) ? ' ✓ W ofercie' : (getCheckedStatus(k) ? ' · Sprawdzone' : '')) + ' · ' + k.d;
@@ -1201,14 +1200,12 @@
           stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
         btns.appendChild(btn);
-        if (!k.o) {
-          var markBtn = document.createElement('button');
-          markBtn.type = 'button';
-          markBtn.className = 'btn-mark';
-          markBtn.textContent = off ? 'Edytuj ofertę' : (st ? 'Edytuj' : '+ Oferta / Status');
-          markBtn.addEventListener('click', function () { openStatusModal(k); });
-          btns.appendChild(markBtn);
-        }
+        var markBtn = document.createElement('button');
+        markBtn.type = 'button';
+        markBtn.className = 'btn-mark';
+        markBtn.textContent = off ? 'Zmień status' : (st ? 'Edytuj' : '+ Oferta / Status');
+        markBtn.addEventListener('click', function () { openStatusModal(k); });
+        btns.appendChild(markBtn);
         li.addEventListener('mouseenter', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(isOffer(k), true, !!getCheckedStatus(k))); else setActive(idx); });
         li.addEventListener('mouseleave', function () { if (mode === 'online' && polygonsByIdx[idx]) polygonsByIdx[idx].setStyle(styleFor(isOffer(k), false, !!getCheckedStatus(k))); else setActive(-1); });
         li.appendChild(main); li.appendChild(btns); frag.appendChild(li);
