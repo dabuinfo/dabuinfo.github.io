@@ -1344,10 +1344,6 @@
       <label for="quote-contact" id="quote-contact-lbl">Twój telefon / WhatsApp lub e-mail do odpowiedzi (opcjonalnie)</label>
       <input type="text" id="quote-contact" maxlength="160" placeholder="Np. +48 600... lub jan@example.com">
     </div>
-    <div class="field">
-      <label for="quote-note" id="quote-note-lbl">Gmina / kod pocztowy lub uwagi (opcjonalnie)</label>
-      <textarea id="quote-note" maxlength="400" placeholder="Np. konkretna miejscowość, PLZ, preferencje..."></textarea>
-    </div>
     <div class="field" style="margin-bottom:6px;">
       <label id="quote-preview-lbl">Podgląd wiadomości</label>
       <p class="quote-preview" id="quote-preview"></p>
@@ -1885,8 +1881,6 @@
   var quoteToLbl = document.getElementById('quote-to-lbl');
   var quoteContactLbl = document.getElementById('quote-contact-lbl');
   var quoteContact = document.getElementById('quote-contact');
-  var quoteNoteLbl = document.getElementById('quote-note-lbl');
-  var quoteNote = document.getElementById('quote-note');
   var quotePreviewLbl = document.getElementById('quote-preview-lbl');
   var quotePreview = document.getElementById('quote-preview');
   var quoteWaBtn = document.getElementById('quote-wa-btn');
@@ -2278,10 +2272,9 @@
     var noun = currentQuoteRegions.length === 1 ? 'rejonu' : 'rejonów';
     var pLabel = getQuotePeriodLabelPL();
     var contactTxt = quoteContact ? quoteContact.value.trim() : '';
-    var noteTxt = quoteNote.value.trim() || '-';
     var contactPart = contactTxt ? ('. Kontakt: ' + contactTxt) : '';
     var langTag = currentLang !== 'pl' ? (' (język klienta: ' + currentLang.toUpperCase() + ')') : '';
-    return 'Dzień dobry, proszę o wycenę ' + noun + ': ' + names + '. Okres: ' + pLabel + contactPart + '. Uwagi: ' + noteTxt + langTag;
+    return 'Dzień dobry, proszę o wycenę ' + noun + ': ' + names + '. Okres: ' + pLabel + contactPart + '.' + langTag;
   }
 
   function syncQuoteDateUI() {
@@ -2328,8 +2321,6 @@
     if (quoteToLbl) quoteToLbl.textContent = t('q_to');
     if (quoteContactLbl) quoteContactLbl.textContent = t('q_contact_lbl');
     if (quoteContact) quoteContact.placeholder = t('q_contact_ph');
-    if (quoteNoteLbl) quoteNoteLbl.textContent = t('q_note_lbl');
-    if (quoteNote) quoteNote.placeholder = t('q_note_ph');
     if (quotePreviewLbl) quotePreviewLbl.textContent = currentLang === 'pl' ? t('q_preview_lbl') : t('q_preview_pl');
     if (quoteWaBtn) quoteWaBtn.textContent = t('q_wa');
     if (quoteSmsBtn) quoteSmsBtn.textContent = t('q_sms');
@@ -2382,7 +2373,7 @@
         gemeinden: gms,
         period: getQuotePeriodLabelPL(),
         contact: quoteContact ? quoteContact.value.trim() : '',
-        note: quoteNote.value.trim(),
+        note: '',
         channel: channel,
         lang: currentLang
       })
@@ -2453,7 +2444,6 @@
     updateQuotePreview();
   });
   if (quoteContact) quoteContact.addEventListener('input', updateQuotePreview);
-  quoteNote.addEventListener('input', updateQuotePreview);
 
   function handleQuoteChannelClick(e, channel) {
     if (!isQuoteRangeValid()) {
