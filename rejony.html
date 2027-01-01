@@ -2828,6 +2828,34 @@
     quoteVipPriceBox.hidden = false;
   }
 
+  function getVipPriceSummaryPL() {
+    if (!isVipInSheet()) return '';
+    var disc = getActiveVipDiscount();
+    var msgDiscOk = (currentQuotePeriod === '1w' || currentQuotePeriod === '2w');
+    var dl = disc ? window.DabuVipAuth.formatDiscountLabel(disc) : '0% (pula do -25%)';
+    if (currentQuotePeriod === '1d') {
+      return 'Cennik VIP bez rabatu: 60 PLN / 15 €';
+    }
+    if (currentQuotePeriod === '2027' && !hasOnCallQuoteRegion()) {
+      var dCntY = countAvailDaysInPeriod();
+      return dCntY > 0
+        ? ('Cennik VIP bez rabatu: ' + dCntY + ' dni × 10 PLN / 2,5 € = ' + formatVipAmt(dCntY * 10) + ' PLN / ' + formatVipAmt(dCntY * 2.5) + ' €')
+        : 'Cennik VIP bez rabatu: 10 PLN / 2,5 € za dzień na rok 2027';
+    }
+    var isM = (currentQuotePeriod === '1m');
+    var uP = isM ? 20 : 40;
+    var uE = isM ? 5 : 10;
+    var dCnt = countAvailDaysInPeriod();
+    if (msgDiscOk) {
+      return dCnt > 0
+        ? ('VIP ' + dl + ': ' + dCnt + ' dni × ' + uP + ' PLN / ' + uE + ' € -> ' + formatVipAmt(window.DabuVipAuth.applyDiscount(dCnt * uP).amount) + ' PLN / ' + formatVipAmt(window.DabuVipAuth.applyDiscount(dCnt * uE).amount) + ' €')
+        : ('VIP ' + dl + ': ' + uP + ' PLN / ' + uE + ' € za dzień bez wyboru dnia');
+    }
+    return dCnt > 0
+      ? ('Cennik VIP bez rabatu: ' + dCnt + ' dni × ' + uP + ' PLN / ' + uE + ' € = ' + formatVipAmt(dCnt * uP) + ' PLN / ' + formatVipAmt(dCnt * uE) + ' €')
+      : ('Cennik VIP bez rabatu: ' + uP + ' PLN / ' + uE + ' € za dzień' + (isM ? ' (miesiąc)' : ''));
+  }
+
   function buildQuoteMessage() {
     if (!currentQuoteRegions.length) return '';
     var names = currentQuoteRegions.map(formatQuoteRegionName).join(', ');
@@ -2835,34 +2863,8 @@
     var pLabel = getQuotePeriodLabelPL();
     var contactTxt = getEffectiveQuoteContact();
     var contactPart = contactTxt ? ('. Kontakt: ' + contactTxt) : '';
-    var disc = getActiveVipDiscount();
-    var vipPart = '';
-    if (isVipInSheet()) {
-      var msgDiscOk = (currentQuotePeriod === '1w' || currentQuotePeriod === '2w');
-      var dl = disc ? window.DabuVipAuth.formatDiscountLabel(disc) : '0% (pula do -25%)';
-      if (currentQuotePeriod === '1d') {
-        vipPart = ' [Cennik VIP bez rabatu: 60 PLN / 15 €]';
-      } else if (currentQuotePeriod === '2027' && !hasOnCallQuoteRegion()) {
-        var dCntY = countAvailDaysInPeriod();
-        vipPart = dCntY > 0
-          ? (' [Cennik VIP bez rabatu: ' + dCntY + ' dni × 10 PLN / 2,5 € = ' + formatVipAmt(dCntY * 10) + ' PLN / ' + formatVipAmt(dCntY * 2.5) + ' €]')
-          : ' [Cennik VIP bez rabatu: 10 PLN / 2,5 € za dzień na rok 2027]';
-      } else {
-        var isM = (currentQuotePeriod === '1m');
-        var uP = isM ? 20 : 40;
-        var uE = isM ? 5 : 10;
-        var dCnt = countAvailDaysInPeriod();
-        if (msgDiscOk) {
-          vipPart = dCnt > 0
-            ? (' [VIP ' + dl + ': ' + dCnt + ' dni × ' + uP + ' PLN / ' + uE + ' € -> ' + formatVipAmt(window.DabuVipAuth.applyDiscount(dCnt * uP).amount) + ' PLN / ' + formatVipAmt(window.DabuVipAuth.applyDiscount(dCnt * uE).amount) + ' €]')
-            : (' [VIP ' + dl + ': ' + uP + ' PLN / ' + uE + ' € za dzień bez wyboru dnia]');
-        } else {
-          vipPart = dCnt > 0
-            ? (' [Cennik VIP bez rabatu: ' + dCnt + ' dni × ' + uP + ' PLN / ' + uE + ' € = ' + formatVipAmt(dCnt * uP) + ' PLN / ' + formatVipAmt(dCnt * uE) + ' €]')
-            : (' [Cennik VIP bez rabatu: ' + uP + ' PLN / ' + uE + ' € za dzień' + (isM ? ' (miesiąc)' : '') + ']');
-        }
-      }
-    }
+    var vipSummary = getVipPriceSummaryPL();
+    var vipPart = vipSummary ? (' [' + vipSummary + ']') : '';
     var langTag = currentLang !== 'pl' ? (' (język klienta: ' + currentLang.toUpperCase() + ')') : '';
     if (isVipInSheet()) {
       var vipNoun = currentQuoteRegions.length === 1 ? 'rejon' : 'rejony';
@@ -2987,7 +2989,7 @@
         gemeinden: gms,
         period: getQuotePeriodLabelPL(),
         contact: getEffectiveQuoteContactRaw(),
-        note: '',
+        price: getVipPriceSummaryPL(),
         channel: channel,
         lang: currentLang
       })
