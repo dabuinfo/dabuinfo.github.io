@@ -423,10 +423,16 @@
               esc(opts.subtitle || T.defaultSub) +
             '</div>' +
           '</div>' +
-          '<div class="dabu-gsi-slot" style="min-height:40px;display:flex;align-items:center;"></div>' +
+          '<div class="dabu-gsi-slot" style="min-height:40px;display:flex;align-items:center;color-scheme:light;background:transparent;"></div>' +
         '</div>';
 
       var slot = el.querySelector(".dabu-gsi-slot");
+      if (!document.getElementById("dabu-gsi-fix-style")) {
+        var st = document.createElement("style");
+        st.id = "dabu-gsi-fix-style";
+        st.textContent = ".dabu-gsi-slot, .dabu-gsi-slot iframe { color-scheme: light !important; background: transparent !important; }";
+        document.head.appendChild(st);
+      }
       loadGsi().then(function () {
         initGsiOnce();
         if (!slot || !global.google || !global.google.accounts) return;
