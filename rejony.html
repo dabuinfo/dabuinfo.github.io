@@ -1498,7 +1498,7 @@
   </div>
 </div>
 
-<script src="vip-auth.js?v=20261224b"></script>
+<script src="vip-auth.js?v=20270101"></script>
 <script>
 (function () {
 
@@ -2773,11 +2773,15 @@
     return String(Math.round(val * 100) / 100).replace('.', ',');
   }
 
+  function isVipInSheet() {
+    var gs = getGoogleQuoteSession();
+    return Boolean(gs && gs.email && gs.vip && gs.vip.found);
+  }
+
   function renderQuoteVipPrice() {
     if (!quoteVipPriceBox) return;
-    var gs = getGoogleQuoteSession();
     var disc = getActiveVipDiscount();
-    if (!gs || !gs.email) {
+    if (!isVipInSheet()) {
       quoteVipPriceBox.hidden = true;
       quoteVipPriceBox.textContent = '';
       return;
@@ -2831,10 +2835,9 @@
     var pLabel = getQuotePeriodLabelPL();
     var contactTxt = getEffectiveQuoteContact();
     var contactPart = contactTxt ? ('. Kontakt: ' + contactTxt) : '';
-    var gsMsg = getGoogleQuoteSession();
     var disc = getActiveVipDiscount();
     var vipPart = '';
-    if (gsMsg && gsMsg.email) {
+    if (isVipInSheet()) {
       var msgDiscOk = (currentQuotePeriod === '1w' || currentQuotePeriod === '2w');
       var dl = disc ? window.DabuVipAuth.formatDiscountLabel(disc) : '0% (pula do -25%)';
       if (currentQuotePeriod === '1d') {

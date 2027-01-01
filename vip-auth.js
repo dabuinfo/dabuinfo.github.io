@@ -169,6 +169,7 @@
           cur.vip = {
             checked: true,
             found: Boolean(data.found),
+            inSheet: Boolean(data.inSheet),
             clientId: data.clientId || "",
             clientName: data.clientName || "",
             discountType: data.discountType || "PROCENT",
