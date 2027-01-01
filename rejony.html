@@ -851,6 +851,27 @@
   }
   .quote-phone-toggle:hover { color: var(--dabu-dark); }
   [data-theme="dark"] .quote-phone-toggle:hover { color: #6aeb95; }
+  .quote-phone-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .quote-phone-prefix {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 108px;
+    padding: 8px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .quote-phone-row input { flex: 1 1 auto; min-width: 0; }
+  [data-theme="dark"] .quote-phone-prefix { background: #1b2636; border-color: #2c3b4f; color: #e2e8f0; }
   .quote-msg-status {
     margin: 9px 0 0;
     font-size: 0.82em;
@@ -1366,7 +1387,21 @@
       <button type="button" id="quote-phone-toggle" class="quote-phone-toggle">Nie możesz się zalogować przez Google? Podaj numer telefonu</button>
       <div id="quote-contact-fallback" hidden style="margin-top:8px;">
         <label for="quote-contact" id="quote-contact-lbl">Twój telefon / WhatsApp *</label>
-        <input type="tel" id="quote-contact" maxlength="160" placeholder="Np. +48 600 123 456">
+        <div class="quote-phone-row">
+          <select id="quote-phone-prefix" class="quote-phone-prefix notranslate" translate="no" aria-label="Prefiks kraju">
+            <option value="+48">🇵🇱 +48</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+421">🇸🇰 +421</option>
+            <option value="+420">🇨🇿 +420</option>
+            <option value="+36">🇭🇺 +36</option>
+            <option value="+40">🇷🇴 +40</option>
+            <option value="+387">🇧🇦 +387</option>
+            <option value="+380">🇺🇦 +380</option>
+            <option value="+359">🇧🇬 +359</option>
+            <option value="+90">🇹🇷 +90</option>
+          </select>
+          <input type="tel" id="quote-contact" maxlength="160" placeholder="600 123 456">
+        </div>
       </div>
     </div>
     <div class="field" style="margin-bottom:6px;">
@@ -2165,6 +2200,12 @@
   var quoteToLbl = document.getElementById('quote-to-lbl');
   var quotePhoneToggle = document.getElementById('quote-phone-toggle');
   var quoteContactFallback = document.getElementById('quote-contact-fallback');
+  var quotePhonePrefix = document.getElementById('quote-phone-prefix');
+  var quotePhonePrefixUserSet = false;
+  var LANG_PHONE_PREFIX = {
+    pl: '+48', de: '+49', sk: '+421', cs: '+420', hu: '+36',
+    ro: '+40', bs: '+387', uk: '+380', bg: '+359', tr: '+90'
+  };
   var quoteContactLbl = document.getElementById('quote-contact-lbl');
   var quoteContact = document.getElementById('quote-contact');
   var quotePreviewLbl = document.getElementById('quote-preview-lbl');
@@ -2305,18 +2346,27 @@
       : null;
   }
 
+  function formatFallbackPhone() {
+    var raw = quoteContact ? quoteContact.value.trim() : '';
+    if (!raw) return '';
+    if (raw.charAt(0) === '+') return raw;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return raw;
+    var pref = quotePhonePrefix ? quotePhonePrefix.value : (LANG_PHONE_PREFIX[currentLang] || '+48');
+    return pref + ' ' + raw;
+  }
+
   function getEffectiveQuoteContact() {
     var gs = getGoogleQuoteSession();
     if (gs && gs.email) {
       return gs.name ? (gs.name + ' <' + gs.email + '>') : gs.email;
     }
-    return quoteContact ? quoteContact.value.trim() : '';
+    return formatFallbackPhone();
   }
 
   function getEffectiveQuoteContactRaw() {
     var gs = getGoogleQuoteSession();
     if (gs && gs.email) return gs.email;
-    return quoteContact ? quoteContact.value.trim() : '';
+    return formatFallbackPhone();
   }
 
   function isQuoteContactValid() {
@@ -2691,6 +2741,9 @@
     if (quotePhoneToggle && quoteContactFallback) {
       quotePhoneToggle.textContent = quoteContactFallback.hidden ? t('q_phone_toggle') : t('q_phone_hide');
     }
+    if (quotePhonePrefix && !quotePhonePrefixUserSet && LANG_PHONE_PREFIX[currentLang]) {
+      quotePhonePrefix.value = LANG_PHONE_PREFIX[currentLang];
+    }
     if (quoteContactLbl) quoteContactLbl.textContent = t('q_contact_lbl');
     if (quoteContact) quoteContact.placeholder = t('q_contact_ph');
     mountQuoteGoogleAuth();
@@ -2834,6 +2887,12 @@
       quoteContactFallback.hidden = !quoteContactFallback.hidden;
       quotePhoneToggle.textContent = quoteContactFallback.hidden ? t('q_phone_toggle') : t('q_phone_hide');
       if (!quoteContactFallback.hidden && quoteContact) quoteContact.focus();
+      updateQuotePreview();
+    });
+  }
+  if (quotePhonePrefix) {
+    quotePhonePrefix.addEventListener('change', function () {
+      quotePhonePrefixUserSet = true;
       updateQuotePreview();
     });
   }
