@@ -3013,10 +3013,46 @@
     };
   }
 
+  var QUOTE_DEDUPE_KEY = 'dabu_quote_sent_v1';
+  var QUOTE_DEDUPE_TTL_MS = 180000; // 3 minuty — bez duplikatów przy wielokliku / zmianie kanału
+  var quoteSentMem = {};
+
+  function claimQuoteSendSlot(sig) {
+    var now = Date.now();
+    var map = quoteSentMem;
+    try {
+      var raw = sessionStorage.getItem(QUOTE_DEDUPE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(function (k) {
+            if (now - Number(parsed[k] || 0) < QUOTE_DEDUPE_TTL_MS) {
+              if (!map[k] || parsed[k] > map[k]) map[k] = parsed[k];
+            }
+          });
+        }
+      }
+    } catch (e) {}
+    Object.keys(map).forEach(function (k) {
+      if (now - Number(map[k] || 0) >= QUOTE_DEDUPE_TTL_MS) delete map[k];
+    });
+    if (map[sig] && (now - map[sig] < QUOTE_DEDUPE_TTL_MS)) {
+      return false;
+    }
+    map[sig] = now;
+    try { sessionStorage.setItem(QUOTE_DEDUPE_KEY, JSON.stringify(map)); } catch (e) {}
+    return true;
+  }
+
   function sendQuoteEmailCopy(channel) {
     if (!currentQuoteRegion || !REPORT_ENDPOINT) return;
     var rNames = currentQuoteRegions.map(function (r) { return r.n; }).join(', ');
     var gms = currentQuoteRegions.map(function (r) { return getRegionGemeinden(r); }).filter(Boolean).join('; ');
+    var periodLbl = getQuotePeriodLabelPL();
+    var contactRaw = getEffectiveQuoteContactRaw();
+    var priceLbl = getVipPriceSummaryPL();
+    var sig = (rNames + '|' + gms + '|' + periodLbl + '|' + contactRaw + '|' + priceLbl).toLowerCase();
+    if (!claimQuoteSendSlot(sig)) return;
     var nums = getVipOrderNumbers();
     fetch(REPORT_ENDPOINT, {
       method: 'POST',
@@ -3025,9 +3061,9 @@
         action: 'quote_request',
         region: rNames,
         gemeinden: gms,
-        period: getQuotePeriodLabelPL(),
-        contact: getEffectiveQuoteContactRaw(),
-        price: getVipPriceSummaryPL(),
+        period: periodLbl,
+        contact: contactRaw,
+        price: priceLbl,
         isVip: nums.isVip,
         amountBase: nums.amountBase,
         amountFinal: nums.amountFinal,
