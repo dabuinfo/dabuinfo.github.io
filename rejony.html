@@ -2187,7 +2187,7 @@
       infoModalBody.appendChild(bFrac);
     }
 
-    if (!getRegionGemeinden(regionObj)) {
+    if (!shouldHideApiDates(regionObj)) {
       var bTerms = document.createElement('div');
       bTerms.className = 'info-block';
       var tTerms = document.createElement('p');
@@ -3464,6 +3464,10 @@
     if (!gm) return [];
     return gm.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   }
+  var SHOW_API_DATES_WITH_GEMEINDEN = { 'Wetteraukreis': true };
+  function shouldHideApiDates(k) {
+    return !!(k && getRegionGemeinden(k) && !SHOW_API_DATES_WITH_GEMEINDEN[k.n]);
+  }
   function isPartialOffer(k) {
     return !isInOffer(k) && getRegionGemeindenList(k).length > 0;
   }
@@ -4299,7 +4303,7 @@
       dt.className = 'near-date';
       if (apiState === 'ready' && apiRawMatrix) {
         var res = collectRegionMatches(k);
-        dt.textContent = res.weekRange ? (!getRegionGemeinden(k) ? t('near_week', { d: res.weekRange.start }) : t('near_check')) : t('near_ask');
+        dt.textContent = res.weekRange ? (!shouldHideApiDates(k) ? t('near_week', { d: res.weekRange.start }) : t('near_check')) : t('near_ask');
       } else if (apiState === 'loading') {
         dt.textContent = t('near_checking');
       } else {
