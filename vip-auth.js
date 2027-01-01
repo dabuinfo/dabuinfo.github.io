@@ -460,7 +460,7 @@
       }
     } else if (s.vip && s.vip.offline) {
       badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#F59E0B;">' + esc(T.offline) + '</span>';
-    } else {
+    } else if (s.vip && (s.vip.found || s.vip.inSheet)) {
       badgeHtml = '<span style="display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#94A3B8;">' + esc(T.loggedNoVip.replace("{n}", String(orders2027))) + '</span>';
     }
 
