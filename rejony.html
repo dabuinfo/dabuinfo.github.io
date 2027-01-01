@@ -2976,10 +2976,44 @@
     syncQuoteButtonsState();
   }
 
+  function getVipOrderNumbers() {
+    if (!isVipInSheet()) return { isVip: false, amountBase: '', amountFinal: '', currency: '', daysCount: '', vipClientId: '' };
+    var gs = getGoogleQuoteSession();
+    var isPL = (currentLang === 'pl');
+    var currency = isPL ? 'PLN' : 'EUR';
+    var discEligible = (currentQuotePeriod === '1w' || currentQuotePeriod === '2w');
+    var vipClientId = (gs && gs.vip && gs.vip.clientId) ? String(gs.vip.clientId) : '';
+    var daysCnt = 0;
+    var base = '';
+    if (currentQuotePeriod === '1d') {
+      daysCnt = 1;
+      base = isPL ? 60 : 15;
+    } else if (currentQuotePeriod === '2027' && !hasOnCallQuoteRegion()) {
+      daysCnt = countAvailDaysInPeriod();
+      if (daysCnt > 0) base = daysCnt * (isPL ? 10 : 2.5);
+    } else {
+      daysCnt = countAvailDaysInPeriod();
+      var isM = (currentQuotePeriod === '1m');
+      if (daysCnt > 0) base = daysCnt * (isM ? (isPL ? 20 : 5) : (isPL ? 40 : 10));
+    }
+    var fin = (base !== '' && discEligible && window.DabuVipAuth && typeof window.DabuVipAuth.applyDiscount === 'function')
+      ? window.DabuVipAuth.applyDiscount(base).amount
+      : base;
+    return {
+      isVip: true,
+      amountBase: base,
+      amountFinal: fin,
+      currency: currency,
+      daysCount: daysCnt || '',
+      vipClientId: vipClientId
+    };
+  }
+
   function sendQuoteEmailCopy(channel) {
     if (!currentQuoteRegion || !REPORT_ENDPOINT) return;
     var rNames = currentQuoteRegions.map(function (r) { return r.n; }).join(', ');
     var gms = currentQuoteRegions.map(function (r) { return getRegionGemeinden(r); }).filter(Boolean).join('; ');
+    var nums = getVipOrderNumbers();
     fetch(REPORT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2990,6 +3024,12 @@
         period: getQuotePeriodLabelPL(),
         contact: getEffectiveQuoteContactRaw(),
         price: getVipPriceSummaryPL(),
+        isVip: nums.isVip,
+        amountBase: nums.amountBase,
+        amountFinal: nums.amountFinal,
+        currency: nums.currency,
+        daysCount: nums.daysCount,
+        vipClientId: nums.vipClientId,
         channel: channel,
         lang: currentLang
       })
